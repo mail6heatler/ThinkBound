@@ -23,13 +23,12 @@ Models: R1-Distill-Qwen-1.5B on ~4K questions (main) and Qwen3-4B thinking on ~2
 ## Where we are now
 
 - **Stage:** Setup, phase P0 of the timeline (Explainer → 🗓️ Timeline)
-- **Focus:** Git and venv done (12/12 tests pass in `.venv`); next the GitHub repo, the dataset and Kaggle.
+- **Focus:** Code on GitHub (https://github.com/mail6heatler/ThinkBound, commit `33740d8`) and package reinstalled as `thinkbound` (12/12 tests pass); next the dataset and Kaggle.
 - **Next up:**
-  1. You: create an empty private GitHub repo and send the URL; Claude connects and pushes
-  2. Build the dataset on the laptop CPU (`thinkbound.data`) and log the counts
-  3. You: verify the Kaggle account by phone so GPUs unlock
+  1. Build the dataset on the laptop CPU (`thinkbound.data`) and log the counts
+  2. You: verify the Kaggle account by phone so GPUs unlock
+  3. You: switch the GitHub repo to private (it is public right now)
   4. Read Learning to Stop (v3 PDF), Conformal Thinking and Knowing When to Quit in full
-  5. Reinstall the package in `.venv` under its new name (`pip install -e .`); until then tests run with `PYTHONPATH=src`
 - **Blockers:** Free GPU quota limits collection speed, so collection must resume across Kaggle sessions.
 
 ## Novelty in one line (after the 21 Nov finding)
@@ -44,10 +43,10 @@ Certified stopping and KV continuation are now prior work (Learning to Stop, arX
 
 | Date | Type | Entry |
 | --- | --- | --- |
+| 2026-11-21 | Progress | Explainer: new header and a live (simulated) demo on the Paper tab |
+| 2026-11-21 | Progress | Code on GitHub and package reinstalled as `thinkbound`: subphases 0.2 and 0.3 done (repo still public) |
 | 2026-11-21 | Finding | Abstention also appears in "Knowing When to Quit" (ICML 2026); our abstention claim needs checking |
 | 2026-11-21 | Progress | Explainer became the single main file (`ThinkBound.html`): Why now + references, Timeline (phases, subphases, gates), Toolkit |
 | 2026-11-21 | Progress | Setup started: option A confirmed, git repo, `.venv` with 12/12 tests passing |
 | 2026-11-21 | Progress | Problem statement merged into the explainer (🎯 Problem tab); start options rewritten for free compute |
 | 2026-11-21 | Decision | Free compute only: laptop + Kaggle (Colab backup); Qwen3-4B replaces Qwen3-8B |
-| 2026-11-21 | Finding | Novelty narrowed: "Learning to Stop" (arXiv 2606.30852 v3) already covers certified stopping + KV continuation; project repositioned |
-| 2026-11-21 | Progress | Claude working files added: CLAUDE.md, PROGRESS.md, session-start hook, log-progress and trust-check skills |

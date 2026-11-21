@@ -5,7 +5,7 @@ description: Record ThinkBound progress everywhere at once — lab journal entry
 
 # Log progress
 
-Claude does this itself, in the same turn as the work. The user never edits the pages.
+Claude makes these updates; the user never edits the pages. But the user must approve first: propose in one or two lines what will be logged and where, wait for a yes, then do it.
 
 Journal: https://claude.ai/artifact/9XUoPmAXTzh7wBFYR5oGZo
 Checklist: https://claude.ai/artifact/775tnmLvaWBw6WtRfU6P1H
@@ -22,7 +22,7 @@ Checklist: https://claude.ai/artifact/775tnmLvaWBw6WtRfU6P1H
    Use `batch` when touching more than two documents.
 5. **PROGRESS.md**: update "Last updated", "Where we are now", checklist counts (`list` items, count core/stretch done), and put the new entry at the top of "Recent journal entries" (keep the last 8).
 6. **Experiment log**: if a run happened, add/finish its row in `notes/experiment-log.md`.
-7. **Explainer**: only if the method or headline results changed, edit `Risk-Controlled-Reasoning-Interactive.html` and republish it.
+7. **Explainer**: if a subphase finished, mark it done in the Timeline tab data (`PH` in `ThinkBound.html`); if the method or headline results changed, update the Paper/Problem tabs. Republish with `url` = https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n.
 8. Tell the user in one or two lines what was logged.
 
 Stages: 0 Setup, 1 Reading, 2 Pilot, 3 Full collection, 4 Probe + calibration, 5 Baselines, 6 Serving benchmark, 7 Shift test, 8 Writing, 9 Submission, 10 Release.

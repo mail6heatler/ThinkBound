@@ -6,7 +6,7 @@ Risk-controlled reasoning for LLMs: decide how many reasoning tokens each reques
 accuracy loss versus the full-budget model within ε (with probability ≥ 1 − δ), and measure the
 savings inside a real serving system (vLLM), not only in token counts.
 
-The full plan, landscape and reading list live in the research plan document (Claude Doc).
+The problem statement, novelty, references, full A-to-Z timeline (phases and subphases) and toolkit live in one page: the explainer (`ThinkBound.html`, link below).
 
 ## Project pages
 
@@ -15,22 +15,13 @@ Current status, links and recent progress: [PROGRESS.md](PROGRESS.md). Claude ke
 - Lab journal: https://claude.ai/artifact/9XUoPmAXTzh7wBFYR5oGZo
 - Publication checklist: https://claude.ai/artifact/775tnmLvaWBw6WtRfU6P1H
 - Start options: https://claude.ai/artifact/5vNuuZ7bDFp722WPYKKvou
-- Explainer: https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n (source: `Risk-Controlled-Reasoning-Interactive.html`)
+- Explainer: https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n (source: `ThinkBound.html`)
 
-## Rough plan (about 2 months, an estimate rather than a deadline)
+## Plan
 
-Dates below are a guide only; real progress is tracked in the lab journal and the publication checklist.
+The timeline (about 10 weeks with overlaps from Mon 23 Nov 2026, an estimate rather than a deadline) is the 🗓️ Timeline tab of the explainer,
+with every phase, subphase, gate and "done when". Real progress is tracked in the lab journal and the publication checklist.
 The paper is meant to stay useful through about 2029.
-
-| Week | Dates | Work | Done when |
-| --- | --- | --- | --- |
-| 1 | 23–29 Nov | Free GPU setup (Kaggle T4), read the must-read papers, `data` + 200-question pilot on the 1.5B model | Answers parse correctly on 50 hand-checked checkpoints |
-| 2–3 | 30 Nov – 13 Dec | Full collection on Kaggle: R1-Distill-1.5B on ~4K questions, Qwen3-4B on ~2K | `trajectories.jsonl` for both models |
-| 3–4 | 7–20 Dec | Probe, calibration over 20 splits, baselines (fixed caps, naive calibration, restart ablation, Conformal Thinking code) | `report.json`: realised risk ≤ ε in ≥ 90% of splits |
-| 5–6 | 21 Dec – 3 Jan | vLLM load test (3–4 request rates), shift test (MATH → GPQA) | Throughput, p50/p99, goodput table |
-| 7 | 4–10 Jan | Write the paper; make the 4 main figures | Full draft |
-| 8 | 11–17 Jan | Revise; decide on ICML 2027 (abstract 14 Jan, full paper 22 Jan, confirm on icml.cc) | Submission-ready PDF |
-| – | by 20 Jan | arXiv preprint + public code release | Links on CV and LinkedIn |
 
 **Compute:** free only: laptop (CPU work, writing) + Kaggle free T4s (pilot, collection, probe, load test); Colab free as backup. No paid GPUs.
 **In scope:** two models (R1-Distill-1.5B, Qwen3-4B), one pool of math data, confidence and prefill-probe signals, serving benchmark, one shift test.
@@ -43,7 +34,7 @@ Fallback if ICML is too tight: an ICLR 2027 or COLM 2027 workshop, or TMLR (roll
 
 ```
 ThinkBound/
-  Risk-Controlled-Reasoning-Interactive.html   interactive explainer of the method
+  ThinkBound.html   interactive explainer of the method
   configs/default.yaml      models, budgets, datasets, ε/δ, policy grid
   src/thinkbound/
     data.py                 load + dedupe datasets, grade answers, make splits
@@ -59,7 +50,6 @@ ThinkBound/
   CLAUDE.md                 rules Claude follows in this project
   .claude/                  settings (permissions, session-start hook) and skills (log-progress, trust-check)
   notes/                    experiment log and reading notes
-  pages/                    sources of the lab journal, publication checklist and start-options pages
 ```
 
 ## Pipeline

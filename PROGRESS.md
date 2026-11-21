@@ -1,6 +1,6 @@
 # ThinkBound progress
 
-Claude keeps this file and the pages below up to date (rules in `CLAUDE.md`). Last updated: **21 Nov 2026**.
+Claude keeps this file and the pages below up to date, after asking you first (rules in `CLAUDE.md`). Last updated: **21 Nov 2026**.
 
 ## Project pages
 
@@ -11,10 +11,9 @@ Ctrl+click a link to open it in the browser. All four are pinned in the claude.a
 | Lab journal | What happened on which day, findings, decisions, current focus | https://claude.ai/artifact/9XUoPmAXTzh7wBFYR5oGZo |
 | Publication checklist | Everything needed to publish, as tick boxes | https://claude.ai/artifact/775tnmLvaWBw6WtRfU6P1H |
 | Start options | Machine audit and 4 free ways to run the GPU work | https://claude.ai/artifact/5vNuuZ7bDFp722WPYKKvou |
-| Explainer + problem statement | Paper overview, 🎯 Problem tab (problem, novelty, impact, success criteria, risks), method walkthroughs | https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n |
+| Explainer (the one main file) | Paper, 🎯 Problem, 🔥 Why now + references, 🗓️ Timeline (phases + subphases), 🧰 Toolkit, method walkthroughs | https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n |
 
-Page sources: `pages/` (journal, checklist, start options) and `Risk-Controlled-Reasoning-Interactive.html` (explainer).
-The journal and checklist keep their data on claude.ai, so the local HTML copies only show the layout.
+Local source: `ThinkBound.html` (explainer, incl. problem statement, timeline and toolkit). The other pages live only on claude.ai.
 
 ## Compute: free only
 
@@ -23,14 +22,14 @@ Models: R1-Distill-Qwen-1.5B on ~4K questions (main) and Qwen3-4B thinking on ~2
 
 ## Where we are now
 
-- **Stage:** Setup (stage 1 of 11)
-- **Focus:** Free-compute plan set (laptop + Kaggle). Next: confirm the novelty positioning and option A, then set up the project.
+- **Stage:** Setup, phase P0 of the timeline (Explainer → 🗓️ Timeline)
+- **Focus:** Git and venv done (12/12 tests pass in `.venv`); next the GitHub repo, the dataset and Kaggle.
 - **Next up:**
-  1. Confirm the repositioned novelty and start option A (or say if a university GPU exists)
-  2. `git init` + private repo; `pip install -e .` and run the tests
-  3. Build the dataset on the laptop CPU and log the counts
-  4. Verify the Kaggle account (phone) and run the 200-question pilot on a T4
-  5. Verify open claims: Learning to Stop v3 PDF, Conformal Thinking, Dynasor
+  1. You: create an empty private GitHub repo and send the URL; Claude connects and pushes
+  2. Build the dataset on the laptop CPU (`thinkbound.data`) and log the counts
+  3. You: verify the Kaggle account by phone so GPUs unlock
+  4. Read Learning to Stop (v3 PDF) and Conformal Thinking in full
+  5. Decide whether the title keeps "KV-Cache Continuation"
 - **Blockers:** Free GPU quota limits collection speed, so collection must resume across Kaggle sessions.
 
 ## Novelty in one line (after the 21 Nov finding)
@@ -45,12 +44,11 @@ Certified stopping and KV continuation are now prior work (Learning to Stop, arX
 
 | Date | Type | Entry |
 | --- | --- | --- |
+| 2026-11-21 | Progress | Explainer became the single main file (`ThinkBound.html`): Why now + references, Timeline (phases, subphases, gates), Toolkit |
+| 2026-11-21 | Progress | Setup started: option A confirmed, git repo, `.venv` with 12/12 tests passing |
 | 2026-11-21 | Progress | Problem statement merged into the explainer (🎯 Problem tab); start options rewritten for free compute |
 | 2026-11-21 | Decision | Free compute only: laptop + Kaggle (Colab backup); Qwen3-4B replaces Qwen3-8B |
 | 2026-11-21 | Finding | Novelty narrowed: "Learning to Stop" (arXiv 2606.30852 v3) already covers certified stopping + KV continuation; ThinkBound repositioned |
 | 2026-11-21 | Progress | Claude working files added: CLAUDE.md, PROGRESS.md, session-start hook, log-progress and trust-check skills |
 | 2026-11-21 | Progress | All four pages published, pinned and linked from the project |
 | 2026-11-21 | Progress | Tracking pages set up (journal, checklist, start options; explainer published) |
-| 2026-11-21 | Decision | The 2-month plan is an estimate, not a deadline |
-| 2026-11-21 | Finding | Machine audit: the laptop can do the pilot, not the main runs |
-| 2026-11-21 | Progress | Project scaffold created; 12/12 unit tests pass |

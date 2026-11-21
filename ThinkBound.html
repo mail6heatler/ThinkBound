@@ -1,4 +1,5 @@
-<title>ThinkBound Explainer</title>
+<meta charset="utf-8">
+<title>ThinkBound: Certified Reasoning Compute at Serving Time via Risk-Controlled KV-Cache Continuation</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
 <style>
@@ -24,7 +25,7 @@ html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.45;overflow:hidden}
 main{height:100%;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-h1{font-family:var(--serif);font-size:1.25rem;line-height:1.2;margin:0;white-space:nowrap}
+h1{font-family:var(--serif);font-size:1.25rem;line-height:1.25;margin:0;flex:1 1 100%;text-wrap:balance}
 .tabs{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 auto}
 .tabs button{border-radius:999px;padding:5px 12px}
 .tools{display:flex;gap:6px}
@@ -252,8 +253,9 @@ svg#hw{min-width:0}
 .d-dia{fill:var(--paper);stroke:var(--fg);stroke-width:1.4}
 
 /* ---- paper overview ---- */
-h1 small{font-family:var(--sans);font-size:.8rem;font-weight:500;color:var(--muted);margin-left:6px}
-#v-paper{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-content:start;overflow:auto}
+h1 small{font-family:var(--serif);font-size:1.02rem;font-weight:600;color:var(--fg);margin-left:8px}
+h1 small em{font-family:var(--sans);font-style:normal;font-size:.72rem;font-weight:500;color:var(--muted);margin-left:8px;white-space:nowrap}
+#v-paper{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-auto-rows:max-content;align-content:start;overflow:auto}
 #v-paper .panel{display:grid;gap:10px;align-content:start}
 .ptitle{font-family:var(--serif);font-size:1.55rem;line-height:1.22;margin:0;text-wrap:balance}
 .ptitle span{color:var(--accent)}
@@ -270,7 +272,7 @@ h1 small{font-family:var(--sans);font-size:.8rem;font-weight:500;color:var(--mut
 .alts{font-family:var(--serif);font-size:14.5px;margin:0;padding-left:20px;display:grid;gap:6px}
 
 /* ---- problem statement ---- */
-#v-problem{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:start;overflow:auto}
+#v-problem{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-auto-rows:max-content;align-content:start;overflow:auto}
 #v-problem .panel{display:grid;gap:10px;align-content:start}
 .formula{font-family:var(--mono);font-size:12.5px;background:var(--soft);border-radius:8px;padding:10px 12px;margin:0;white-space:pre-wrap;overflow-x:auto;line-height:1.6}
 .formula b{color:var(--accent)}
@@ -281,10 +283,103 @@ h1 small{font-family:var(--sans);font-size:.8rem;font-weight:500;color:var(--mut
 .run.cpu{background:var(--offline)} .run.gpu{background:var(--online)} .run.lap{background:var(--goldbg)}
 @media (max-width:640px){.runs{grid-template-columns:1fr}}
 
+main a{color:var(--accent);text-underline-offset:2px}
+main a:hover{text-decoration-thickness:2px}
+
+/* ---- entrance animation for every tab ---- */
+.view.enter>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) backwards}
+.view.enter>*:nth-child(2){animation-delay:.09s}
+.view.enter>*:nth-child(3){animation-delay:.18s}
+.view.enter .rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*70ms + 120ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+
+/* ---- why now ---- */
+#v-why{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-auto-rows:max-content;align-content:start;overflow:auto}
+#v-why .panel{display:grid;gap:10px;align-content:start}
+.reasons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.reason{background:var(--soft);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 8px;align-items:start;transition:transform .2s,background .2s}
+.reason:hover{transform:translateY(-2px);background:var(--hi)}
+.reason .ico{font-size:22px;grid-row:span 2;line-height:1.1}
+.reason b{font-size:13.5px}
+.reason span{font-size:12.5px;color:var(--muted)}
+.ftl{list-style:none;margin:0;padding:0 0 0 22px;position:relative;display:grid;gap:9px}
+.ftl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line);transform-origin:top}
+.view.enter .ftl::before{animation:growtl 1.4s ease-out backwards}
+@keyframes growtl{from{transform:scaleY(0)}}
+.ftl li{position:relative;font-size:13px}
+.ftl li::before{content:"";position:absolute;left:-21px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--accent)}
+.ftl li.close::before{background:var(--violet);border-color:var(--violet)}
+.ftl li.us::before{background:var(--ok);border-color:var(--ok);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--okbg)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.ftl .when{font-family:var(--mono);font-size:10.5px;color:var(--muted);display:block;letter-spacing:.03em}
+.refs{margin:0;padding-left:20px;display:grid;gap:5px;font-size:12.5px}
+.refs li{overflow-wrap:anywhere}
+.tg{font-family:var(--mono);font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--soft);color:var(--muted);margin-left:4px;white-space:nowrap}
+.tg.ok{background:var(--okbg);color:var(--ok)} .tg.warn{background:var(--goldbg);color:var(--gold)} .tg.vio{background:var(--violetbg);color:var(--violet)}
+
+/* ---- timeline ---- */
+#v-timeline{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;overflow:auto}
+#v-timeline .panel{display:grid;gap:10px;align-content:start}
+.tl-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.gwrap{overflow-x:auto;overflow-y:hidden;padding-block:4px}
+.gantt{display:grid;grid-template-columns:minmax(230px,260px) minmax(440px,1fr);gap:5px 10px;align-items:center;min-width:690px}
+.gweeks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));font-family:var(--mono);font-size:10px;color:var(--muted);text-align:center;position:relative}
+.gweeks span{border-left:1px dashed var(--line);padding:2px 0;line-height:1.25}
+.gname{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;text-align:left;border-radius:8px;padding:4px 8px;justify-content:flex-start;border:1px solid transparent;background:transparent}
+.gname:hover{border-color:var(--line);background:var(--soft)}
+.gname[aria-pressed="true"]{background:var(--hi);border-color:var(--accent);color:var(--fg)}
+.gname .st{margin-left:auto;white-space:nowrap;font-family:var(--mono);font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--soft);color:var(--muted)}
+.gname .st.now{background:var(--hi);color:var(--accent)} .gname .st.done{background:var(--okbg);color:var(--ok)}
+.gtrack{position:relative;height:28px;background:var(--soft);border-radius:7px;background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),var(--line) calc(10% - 1px),var(--line) 10%)}
+.gbar{position:absolute;top:3px;bottom:3px;border-radius:6px;background:var(--pc);color:var(--paper);font-size:11px;font-weight:600;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;transform-origin:left center;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.08);border:0;font-family:var(--sans)}
+.gbar:hover{filter:brightness(1.08)}
+.gbar.sel{outline:2px solid var(--fg);outline-offset:1px}
+.view.enter .gbar{animation:growbar .8s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*85ms + 250ms)}
+@keyframes growbar{from{transform:scaleX(0);opacity:.3}}
+.gnow{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--bad);border-radius:1px;z-index:2}
+.gnowlbl{position:absolute;top:-1px;transform:translateX(-50%);font-family:var(--mono);font-size:10px;font-weight:600;color:var(--bad);white-space:nowrap}
+.tl-bottom{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.pd-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pd-ico{font-size:30px;line-height:1}
+.pd-head h2{margin:0;font-size:19px}
+.pd-meta{display:flex;flex-wrap:wrap;gap:6px}
+.subs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.subs li{display:grid;grid-template-columns:26px 44px minmax(0,1fr);gap:6px;align-items:start;background:var(--soft);border-radius:8px;padding:7px 10px;font-size:13px}
+.subs li.done{background:var(--okbg)} .subs li.now{background:var(--hi)}
+.subs .sid{font-family:var(--mono);font-size:11px;color:var(--muted);padding-top:2px}
+.subs small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+.view.enter .subs li,.subs.flip li{animation:rise .4s ease-out backwards;animation-delay:calc(var(--i)*60ms)}
+.gates{list-style:none;margin:0;padding:0;display:grid;gap:0;position:relative}
+.gates li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;position:relative}
+.gates li::after{content:"";position:absolute;left:16px;top:34px;bottom:-6px;width:2px;background:var(--line)}
+.gates li:last-child::after{display:none}
+.gates .gk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:11px;font-weight:600;background:var(--soft);color:var(--muted);border:2px solid var(--line);z-index:1}
+.gates li.key .gk{background:var(--violetbg);color:var(--violet);border-color:var(--violet)}
+.gates b{font-size:13.5px} .gates span{display:block;font-size:12px;color:var(--muted)}
+
+/* ---- toolkit ---- */
+#v-toolkit{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;overflow:auto}
+.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.kcard{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;align-content:start;min-width:0;transition:transform .2s,border-color .2s}
+.kcard:hover{transform:translateY(-3px);border-color:var(--accent)}
+.kcard h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}
+.kcard h3 .ki{font-size:20px}
+.kitems{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.kitems li{font-size:12.5px;display:grid;gap:1px}
+.kitems li b{font-size:13px}
+.kitems li span{color:var(--muted)}
+.free{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--ok);background:var(--okbg);border-radius:4px;padding:0 5px;margin-left:5px}
+.budget{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) 70px;gap:6px 10px;align-items:center;font-size:12.5px}
+.btrack{position:relative;height:14px;background:var(--soft);border-radius:7px}
+.brange{position:absolute;top:2px;bottom:2px;border-radius:5px;background:var(--accent);opacity:.75;transform-origin:left}
+.view.enter .brange{animation:growbar .9s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*90ms + 300ms)}
+.budget .num{font-family:var(--mono);font-size:11.5px;text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:900px){.tl-bottom,.reasons{grid-template-columns:1fr}}
+
 /* ---- small screens: stack and allow scrolling ---- */
 @media (max-width:900px),(max-height:540px){
   body{overflow:auto} main{height:auto}
-  .stage,#v-playground,#v-paper,#v-problem{grid-template-columns:1fr}
+  .stage,#v-playground,#v-paper,#v-problem,#v-why{grid-template-columns:1fr}
   .fig{min-height:300px}
   #story-fig,#off-fig{height:62vw;max-height:520px}
   #hw-fig{height:75vw}
@@ -295,15 +390,20 @@ h1 small{font-family:var(--sans);font-size:.8rem;font-weight:500;color:var(--mut
 @media (prefers-reduced-motion:reduce){
   .sedge.on,.sn.on .fan,.bot-bob,.bot-eye,.bot-led,.bot-dots circle,.bot-spark path{animation:none!important}
   .shake,.burst,.oc.play .ogrow,.oc.play .orise,.oc.play .ocell,.oc.play .odraw,.oc.play .opop{animation:none}
+  .view.enter>*,.view.enter .rise,.view.enter .gbar,.view.enter .brange,.view.enter .ftl::before,.ftl li.us::before,.view.enter .subs li,.subs.flip li{animation:none!important}
+  .reason,.kcard{transition:none}
 }
 </style>
 
 <main id="app">
 <div class="top">
-  <h1>🤖 ThinkBound<small>certified reasoning compute at serving time</small></h1>
+  <h1>🤖 ThinkBound:<small>Certified Reasoning Compute at Serving Time via Risk-Controlled KV-Cache Continuation<em>working title</em></small></h1>
   <nav class="tabs" role="tablist" aria-label="Views">
     <button role="tab" id="tab-paper" data-tab="paper" aria-selected="true">📄 Paper</button>
     <button role="tab" id="tab-problem" data-tab="problem" aria-selected="false">🎯 Problem</button>
+    <button role="tab" id="tab-why" data-tab="why" aria-selected="false">🔥 Why now</button>
+    <button role="tab" id="tab-timeline" data-tab="timeline" aria-selected="false">🗓️ Timeline</button>
+    <button role="tab" id="tab-toolkit" data-tab="toolkit" aria-selected="false">🧰 Toolkit</button>
     <button role="tab" id="tab-story" data-tab="story" aria-selected="false">🎬 Story</button>
     <button role="tab" id="tab-playground" data-tab="playground" aria-selected="false">🧪 Playground</button>
     <button role="tab" id="tab-race" data-tab="race" aria-selected="false">🏁 Restart vs continue</button>
@@ -319,7 +419,7 @@ h1 small{font-family:var(--sans);font-size:.8rem;font-weight:500;color:var(--mut
 <!-- ================= PAPER ================= -->
 <section id="v-paper" class="view" role="tabpanel" aria-labelledby="tab-paper">
   <div class="panel">
-    <div class="chips"><span class="badge run">about 2 months · an estimate, not a deadline</span><span class="badge ok">free compute only: laptop + Kaggle / Colab</span><span class="badge">then arXiv preprint + public code</span><span class="badge warn">target: ICML 2027 · fallback: workshop or TMLR</span></div>
+    <div class="chips"><span class="badge run">about 10 weeks · an estimate, not a deadline</span><span class="badge ok">free compute only: laptop + Kaggle / Colab</span><span class="badge">then arXiv preprint + public code</span><span class="badge warn">target: ICML 2027 · fallback: workshop or TMLR</span></div>
     <h2 class="ptitle"><span>ThinkBound:</span> Certified Reasoning Compute at Serving Time via Risk-Controlled KV-Cache Continuation</h2>
     <p class="pitch">Reasoning models spend most of their cost thinking, and most questions need far less than the full budget. ThinkBound decides per request where to start on a ladder of token caps, when an answer is good enough, when to keep thinking from the KV cache, and when to abstain. It is calibrated so that, with probability at least 1 − δ, accuracy drops by at most ε compared with always running the full budget, and it is measured inside a vLLM server under real load.</p>
     <span class="lbl">What is new</span>
@@ -357,7 +457,7 @@ h1 small{font-family:var(--sans);font-size:.8rem;font-weight:500;color:var(--mut
       <li>Think Just Enough, With a Guarantee: Risk-Controlled Reasoning Budgets for Latency-Bound LLM Serving</li>
       <li>From Token Savings to Latency Savings: Certified Adaptive Reasoning Compute in Production LLM Serving</li>
     </ul>
-    <p class="note">The other tabs: 🎯 the full problem statement (why it matters, impact, success criteria, risks), 🎬 one request end to end, 🧪 the knobs and the guarantee, 🏁 restart vs. continue, 🏗️ the offline preparation, 🗺️ the figure for the paper.</p>
+    <p class="note">The other tabs: 🎯 the full problem statement (why it matters, impact, success criteria, risks), 🔥 why it is a hot topic with references, 🗓️ the A-to-Z timeline with phases and gates, 🧰 every free tool and resource, 🎬 one request end to end, 🧪 the knobs and the guarantee, 🏁 restart vs. continue, 🏗️ the offline preparation, 🗺️ the figure for the paper.</p>
   </div>
 </section>
 
@@ -444,6 +544,139 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
       <li>Whether the title should still lead with "KV-Cache Continuation".</li>
     </ul>
     <p class="note">Sources opened 21 Nov 2026: <a href="https://arxiv.org/abs/2606.30852">2606.30852</a>, <a href="https://arxiv.org/abs/2609.27981">2609.27981</a>, <a href="https://arxiv.org/abs/2605.26849">2605.26849</a>; abstract pages: <a href="https://arxiv.org/abs/2602.03814">2602.03814</a>, <a href="https://arxiv.org/abs/2412.20993">2412.20993</a>.</p>
+  </div>
+</section>
+
+<!-- ================= WHY NOW ================= -->
+<section id="v-why" class="view" role="tabpanel" aria-labelledby="tab-why" hidden>
+  <div class="panel">
+    <span class="lbl">Why this is a hot topic in AI, now and over the next few years</span>
+    <p class="pitch"><b>Thinking at inference time has become the main way models get smarter, so deciding how much to think, safely and cheaply, is becoming a core problem of AI deployment.</b></p>
+    <div class="reasons">
+      <div class="reason rise" style="--i:0"><span class="ico">📈</span><b>Test-time compute is a new scaling axis</b><span>Spending more compute while answering can beat a bigger model (<a href="https://arxiv.org/abs/2408.03314">Snell et al., 2024</a>). Reasoning models like o1 and DeepSeek-R1 are built on it.</span></div>
+      <div class="reason rise" style="--i:1"><span class="ico">💸</span><b>Inference cost now dominates</b><span>Every thinking token is a decode step and holds KV-cache memory. Long thinking lowers how many users one GPU can serve.</span></div>
+      <div class="reason rise" style="--i:2"><span class="ico">🤖</span><b>Agents multiply the bill</b><span>An agent reasons at every step of a task, so overthinking compounds. Per-step budget control is a direct follow-up.</span></div>
+      <div class="reason rise" style="--i:3"><span class="ico">🧯</span><b>Models overthink easy questions</b><span>Efficient reasoning became its own research area in 2025 (<a href="https://arxiv.org/abs/2503.16419">Sui et al.</a>), with a stream of 2026 papers on when to stop.</span></div>
+      <div class="reason rise" style="--i:4"><span class="ico">🛡️</span><b>Deployment needs guarantees</b><span>Distribution-free risk control is moving into LLM serving: early exit, stopping rules, even KV-cache eviction (2026).</span></div>
+      <div class="reason rise" style="--i:5"><span class="ico">🔓</span><b>Open small reasoning models</b><span>R1-Distill-1.5B and Qwen3-4B make serious research possible on free GPUs, so results are reproducible by anyone.</span></div>
+    </div>
+    <span class="lbl">Why ThinkBound is novel, in four lines</span>
+    <ol class="plist">
+      <li><b>It chooses where to start,</b> not only when to stop: a prefill probe picks each request's first cap, certified jointly with the accept rule.</li>
+      <li><b>It can say "not confident"</b> inside the guarantee; the closest certified work excludes abstention.</li>
+      <li><b>It checks the guarantee where it is used:</b> throughput, p99, goodput and realised risk on served traffic in vLLM.</li>
+      <li><b>It runs on free hardware</b> and releases checkpointed trajectories so others can calibrate new policies without GPUs.</li>
+    </ol>
+    <p class="note">Details and the comparison table: 📄 Paper tab. Full problem statement: 🎯 Problem tab.</p>
+  </div>
+  <div class="panel">
+    <span class="lbl">How the field got here (recent references)</span>
+    <ul class="ftl">
+      <li class="rise" style="--i:0"><span class="when">2021–2022 · statistics</span><a href="https://arxiv.org/abs/2110.01052">Learn then Test</a> and <a href="https://arxiv.org/abs/2208.02814">Conformal Risk Control</a>: finite-sample risk guarantees for any tuned threshold.</li>
+      <li class="rise" style="--i:1"><span class="when">2022 · NeurIPS</span><a href="https://arxiv.org/abs/2207.07061">CALM</a>: confident early exit for language models, with risk control.</li>
+      <li class="rise" style="--i:2"><span class="when">Aug 2024</span><a href="https://arxiv.org/abs/2408.03314">Snell et al.</a>: scaling test-time compute can beat scaling parameters.</li>
+      <li class="rise" style="--i:3"><span class="when">Sep 2024</span><a href="https://openai.com/index/learning-to-reason-with-llms/">OpenAI o1</a>: reasoning models that think before they answer.</li>
+      <li class="rise" style="--i:4"><span class="when">Dec 2024 → NeurIPS 2025</span><a href="https://arxiv.org/abs/2412.20993">Dynasor / Certaindex</a>: serving reasoning programs, cutting compute on easy queries.</li>
+      <li class="rise" style="--i:5"><span class="when">Jan 2025</span><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> (open, with distilled 1.5B) and <a href="https://arxiv.org/abs/2501.19393">s1 budget forcing</a>.</li>
+      <li class="rise" style="--i:6"><span class="when">2025 · surveys</span><a href="https://arxiv.org/abs/2503.16419">Stop Overthinking</a>; <a href="https://arxiv.org/abs/2505.09388">Qwen3</a> ships thinking budgets in an open model.</li>
+      <li class="close rise" style="--i:7"><span class="when">Feb 2026 · ICML 2026</span><a href="https://arxiv.org/abs/2602.03814">Conformal Thinking</a>: risk-controlled stopping thresholds for reasoning.</li>
+      <li class="close rise" style="--i:8"><span class="when">May–Sep 2026</span><a href="https://arxiv.org/abs/2605.26849">UAB</a> (budget allocation, no guarantee) and <a href="https://arxiv.org/abs/2609.27981">risk-controlled KV eviction</a> (LTT for memory).</li>
+      <li class="close rise" style="--i:9"><span class="when">Jun → Nov 2026 (v3)</span><a href="https://arxiv.org/abs/2606.30852">Learning to Stop</a>: certified stopping with KV continuation; no start cap, no abstention, no load test.</li>
+      <li class="us rise" style="--i:10"><span class="when">2027 · this project</span><b>ThinkBound:</b> certified start + stop + abstain, verified under serving load, on free GPUs.</li>
+    </ul>
+    <span class="lbl">Reference list</span>
+    <ol class="refs">
+      <li>Dong, Qin, Shah. <a href="https://arxiv.org/abs/2606.30852">When Does Learning to Stop Help?</a> arXiv 2606.30852, v3 Nov 2026. <span class="tg ok">read</span><span class="tg vio">closest</span></li>
+      <li>Wang et al. <a href="https://arxiv.org/abs/2602.03814">Conformal Thinking</a>. ICML 2026 (PMLR 306). <span class="tg warn">abstract only</span><span class="tg vio">closest</span></li>
+      <li>Fu et al. <a href="https://arxiv.org/abs/2412.20993">Efficiently Scaling LLM Reasoning with Certaindex</a>. NeurIPS 2025. <span class="tg warn">abstract only</span></li>
+      <li>Kang et al. <a href="https://arxiv.org/abs/2609.27981">Risk-Controlled KV-Cache Eviction</a>. arXiv 2609.27981, Sep 2026. <span class="tg ok">read</span></li>
+      <li>Nguyen, Gupta, Le. <a href="https://arxiv.org/abs/2605.26849">Uncertainty-Aware Budget Allocation</a>. arXiv 2605.26849, 2026. <span class="tg ok">read</span></li>
+      <li>Angelopoulos et al. <a href="https://arxiv.org/abs/2110.01052">Learn then Test</a>. arXiv 2110.01052. <span class="tg">foundation</span></li>
+      <li>Angelopoulos et al. <a href="https://arxiv.org/abs/2208.02814">Conformal Risk Control</a>. arXiv 2208.02814. <span class="tg">foundation</span></li>
+      <li>Schuster et al. <a href="https://arxiv.org/abs/2207.07061">Confident Adaptive Language Modeling</a>. NeurIPS 2022. <span class="tg">foundation</span></li>
+      <li>Snell et al. <a href="https://arxiv.org/abs/2408.03314">Scaling LLM Test-Time Compute Optimally</a>. arXiv 2408.03314. <span class="tg">background</span></li>
+      <li>DeepSeek-AI. <a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a>. arXiv 2501.12948. <span class="tg">background</span></li>
+      <li>Muennighoff et al. <a href="https://arxiv.org/abs/2501.19393">s1: Simple test-time scaling</a>. arXiv 2501.19393. <span class="tg">background</span></li>
+      <li>Sui et al. <a href="https://arxiv.org/abs/2503.16419">Stop Overthinking: a survey</a>. arXiv 2503.16419. <span class="tg">background</span></li>
+      <li>Qwen Team. <a href="https://arxiv.org/abs/2505.09388">Qwen3 Technical Report</a>. arXiv 2505.09388. <span class="tg warn">to verify</span></li>
+      <li>Zhang et al. <a href="https://arxiv.org/abs/2504.05419">Reasoning Models Know When They're Right</a>. arXiv 2504.05419. <span class="tg warn">to verify</span></li>
+    </ol>
+    <p class="note">"read" = full text opened on 21 Nov 2026; "abstract only" and "to verify" must be checked before the paper cites them.</p>
+  </div>
+</section>
+
+<!-- ================= TIMELINE ================= -->
+<section id="v-timeline" class="view" role="tabpanel" aria-labelledby="tab-timeline" hidden>
+  <div class="panel">
+    <div class="tl-head">
+      <span class="lbl">Project timeline, A to Z · phases and subphases</span>
+      <div class="row"><span class="badge run">about 10 weeks with overlaps</span><span class="badge">starts Mon 23 Nov 2026</span><span class="badge ok">free compute only</span><span class="badge warn">an estimate, not a deadline</span></div>
+    </div>
+    <p class="note">Click a phase name or bar to see its subphases, where it runs and what "done" means. The red line is today. Phases overlap where work can run in parallel, for example reading during collection.</p>
+    <div class="gwrap"><div class="gantt" id="gantt" role="group" aria-label="Project phases on a 10-week timeline"></div></div>
+  </div>
+  <div class="tl-bottom">
+    <div class="panel" id="pd" aria-live="polite"></div>
+    <div class="panel">
+      <span class="lbl">Gates: each must pass before the next phase relies on it</span>
+      <ul class="gates" id="gates"></ul>
+      <p class="note">If a gate fails, the plan changes, not the claims: for example, if G4 fails the paper becomes a serving-evaluation paper. ICML 2027 is the first target; if the pilot runs late, the fallback is a 2027 workshop or TMLR (rolling). Confirm all venue dates on their own sites.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOLKIT ================= -->
+<section id="v-toolkit" class="view" role="tabpanel" aria-labelledby="tab-toolkit" hidden>
+  <div class="panel">
+    <span class="lbl">Everything the project needs · all free</span>
+    <div class="kit">
+      <div class="kcard rise" style="--i:0"><h3><span class="ki">🖥️</span>Compute</h3><ul class="kitems">
+        <li><b>Your laptop<span class="free">free</span></b><span>RTX 3060 6 GB, 7.4 GB RAM: CPU stages, calibration, writing; GPU for debugging only</span></li>
+        <li><b><a href="https://www.kaggle.com">Kaggle notebooks</a><span class="free">free</span></b><span>T4 × 2 or P100, roughly 30 GPU-hours a week: pilot, collection, probe, load test</span></li>
+        <li><b><a href="https://colab.research.google.com">Google Colab</a><span class="free">free</span></b><span>Backup T4 when available</span></li></ul></div>
+      <div class="kcard rise" style="--i:1"><h3><span class="ki">🧠</span>Models</h3><ul class="kitems">
+        <li><b><a href="https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B">DeepSeek-R1-Distill-Qwen-1.5B</a></b><span>Main model, ~4K questions, fp16 on T4</span></li>
+        <li><b><a href="https://huggingface.co/Qwen/Qwen3-4B">Qwen3-4B</a> (thinking mode)</b><span>Second model, ~2K questions</span></li></ul></div>
+      <div class="kcard rise" style="--i:2"><h3><span class="ki">🗂️</span>Data</h3><ul class="kitems">
+        <li><b><a href="https://huggingface.co/datasets/DigitalLearningGmbH/MATH-lighteval">MATH</a> + <a href="https://huggingface.co/datasets/agentica-org/DeepScaleR-Preview-Dataset">DeepScaleR</a></b><span>Pool for train, calibration and test splits</span></li>
+        <li><b><a href="https://huggingface.co/datasets/HuggingFaceH4/MATH-500">MATH-500</a></b><span>Held-out test only</span></li>
+        <li><b><a href="https://huggingface.co/datasets/Idavidrein/gpqa">GPQA</a></b><span>Shift test; gated, accept its terms on Hugging Face</span></li></ul></div>
+      <div class="kcard rise" style="--i:3"><h3><span class="ki">🧪</span>Software</h3><ul class="kitems">
+        <li><b>Python 3.14 + .venv</b><span>Laptop: pyyaml, numpy, datasets for the CPU pipeline and tests</span></li>
+        <li><b><a href="https://github.com/vllm-project/vllm">vLLM</a></b><span>Kaggle: fast generation, prefix/KV caching, the serving benchmark</span></li>
+        <li><b>PyTorch + transformers</b><span>Kaggle: hidden-state features for the probe</span></li>
+        <li><b><a href="https://github.com/huggingface/Math-Verify">math-verify</a></b><span>Robust answer checking</span></li></ul></div>
+      <div class="kcard rise" style="--i:4"><h3><span class="ki">🔑</span>Accounts</h3><ul class="kitems">
+        <li><b>Kaggle</b><span>Phone verification unlocks GPUs</span></li>
+        <li><b>GitHub</b><span>Private repo now, public at release</span></li>
+        <li><b>Hugging Face</b><span>Token for models, datasets, released trajectories</span></li>
+        <li><b>OpenReview + arXiv</b><span>Submission; arXiv may need an endorsement for cs.LG</span></li></ul></div>
+      <div class="kcard rise" style="--i:5"><h3><span class="ki">✍️</span>Writing</h3><ul class="kitems">
+        <li><b>Overleaf (free) or local LaTeX</b><span>paper/main.tex, venue style file at submission</span></li>
+        <li><b>paper/refs.bib</b><span>Every entry checked against arXiv / proceedings</span></li>
+        <li><b>Zotero (optional, free)</b><span>Reading library</span></li></ul></div>
+      <div class="kcard rise" style="--i:6"><h3><span class="ki">📌</span>Project pages</h3><ul class="kitems">
+        <li><b><a href="https://claude.ai/artifact/9XUoPmAXTzh7wBFYR5oGZo">Lab journal</a></b><span>Dated log of progress, findings, decisions</span></li>
+        <li><b><a href="https://claude.ai/artifact/775tnmLvaWBw6WtRfU6P1H">Publication checklist</a></b><span>Every item needed to publish</span></li>
+        <li><b><a href="https://claude.ai/artifact/5vNuuZ7bDFp722WPYKKvou">Start options</a></b><span>Machine audit and free ways to run the GPU work</span></li></ul></div>
+      <div class="kcard rise" style="--i:7"><h3><span class="ki">🎓</span>Skills to build</h3><ul class="kitems">
+        <li><b>Risk control</b><span>Learn-then-Test, exact binomial tests, fixed-sequence testing</span></li>
+        <li><b>LLM serving</b><span>vLLM, KV cache, prefix caching, Poisson load tests, p99 and goodput</span></li>
+        <li><b>Probing</b><span>Reading hidden states, small classifiers, AUROC</span></li>
+        <li><b>Paper writing</b><span>Claims tied to run ids, honest limitations</span></li></ul></div>
+    </div>
+  </div>
+  <div class="panel">
+    <span class="lbl">Free GPU budget · rough plan in Kaggle GPU-hours (the pilot replaces these)</span>
+    <div class="budget">
+      <span>Pilot (200 q)</span><div class="btrack"><i class="brange" style="--i:0;left:2.2%;width:4.4%"></i></div><span class="num">1–3 h</span>
+      <span>R1-Distill-1.5B, ~4K q</span><div class="btrack"><i class="brange" style="--i:1;left:22.2%;width:33.3%"></i></div><span class="num">10–25 h</span>
+      <span>Qwen3-4B, ~2K q</span><div class="btrack"><i class="brange" style="--i:2;left:44.4%;width:44.4%"></i></div><span class="num">20–40 h</span>
+      <span>Probe features</span><div class="btrack"><i class="brange" style="--i:3;left:4.4%;width:6.7%"></i></div><span class="num">2–5 h</span>
+      <span>vLLM load test</span><div class="btrack"><i class="brange" style="--i:4;left:8.9%;width:8.9%"></i></div><span class="num">4–8 h</span>
+      <span>Shift test + 2nd seed</span><div class="btrack"><i class="brange" style="--i:5;left:6.7%;width:6.7%"></i></div><span class="num">3–6 h</span>
+    </div>
+    <p class="note">Bars show a low–high range on a 0–45 h scale. Total roughly 40–87 GPU-hours, about 2–3 weeks of Kaggle's free weekly quota. Check the quota on your own account.</p>
   </div>
 </section>
 
@@ -1226,15 +1459,104 @@ const botPkt=mountBot($('pkt-bot'));
 const runA=mountBot($('runner-a').querySelector('svg')),runB=mountBot($('runner-b').querySelector('svg'));
 
 /* ================= TABS ================= */
-const TABS=['paper','problem','story','playground','race','offline','figure'];
+const TABS=['paper','problem','why','timeline','toolkit','story','playground','race','offline','figure'];
 let curTab='paper';
 function showTab(t,push){
   if(!TABS.includes(t))t='paper';
   curTab=t;
   TABS.forEach(x=>{$('v-'+x).hidden=x!==t;$('tab-'+x).setAttribute('aria-selected',x===t?'true':'false')});
   if(push){try{history.replaceState(null,'','#'+t)}catch(e){location.hash=t}}
+  const v=$('v-'+t);v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');
   if(t==='offline')oRender(oIdx,false);
 }
+
+/* ================= TIMELINE (phases + subphases) ================= */
+const T0=new Date(2026,10,23),WEEKS=10;   /* Mon 23 Nov 2026, 10 weeks shown */
+const PH=[
+ {id:'P0',name:'Setup',ico:'🧰',w:0,len:1,c:'var(--accent)',where:'Laptop + Kaggle account',goal:'A versioned project, a working laptop environment, the dataset, and a free GPU ready.',
+  subs:[['0.1','Git repo and first commit','done','Local commit c04cde7'],['0.2','Private GitHub repo and push','todo','You create the repo; Claude connects and pushes'],['0.3','Laptop environment: core packages, 12 tests pass','now','Tests green in .venv'],['0.4','Build the dataset on the CPU','todo','questions.jsonl + splits.json, counts in the journal'],['0.5','Kaggle: phone verified, GPU notebook, code uploaded','todo','A T4 visible in a notebook']]},
+ {id:'R',name:'Reading & related work',ico:'📚',w:0,len:3,c:'var(--violet)',where:'Laptop',goal:'Know the closest work exactly, so the novelty claim is safe.',
+  subs:[['R.1','Learning to Stop (v3 PDF) and Conformal Thinking in full','todo','Verified gap table'],['R.2','Learn-then-Test and Conformal Risk Control','todo','Proof sketch for the guarantee'],['R.3','Skim Dynasor, UAB, KV eviction, surveys','todo','One paragraph each'],['R.4','Settle the title and the one-paragraph novelty','todo','Title chosen'],['R.5','Re-scan arXiv every month','todo','New close work logged']]},
+ {id:'P1',name:'Pilot',ico:'🧪',w:1,len:1,c:'var(--gold)',where:'Kaggle T4',goal:'Prove the collector works before spending real GPU hours.',gate:'G1',
+  subs:[['1.1','Collect 200 questions with R1-Distill-1.5B, read-outs at 1K–16K','todo','Trajectories for 200 questions'],['1.2','Hand-check 50 random read-outs against the grader','todo','Parser error rate known and fixed'],['1.3','Check fp16 stability on the T4','todo','No NaNs or garbage outputs'],['1.4','Measure throughput; plan GPU hours and pool sizes','todo','Tokens/s and hours per 1K questions'],['1.5','Stop a session mid-run and resume','todo','No duplicates, no gaps']]},
+ {id:'P2',name:'Collection',ico:'🏭',w:2,len:3,c:'var(--ok)',where:'Kaggle T4 × 2',goal:'All trajectories collected once; every later experiment reuses them.',gate:'G2',
+  subs:[['2.1','R1-Distill-1.5B on ~4K questions','todo','trajectories.jsonl (1.5B)'],['2.2','Qwen3-4B (thinking) on ~2K questions','todo','trajectories.jsonl (4B)'],['2.3','Prefill hidden-state features for the probe','todo','Features saved'],['2.4','Back up outputs (Kaggle dataset, private Hugging Face)','todo','Two copies'],['2.5','Log GPU-hours every week','todo','Quota under control']]},
+ {id:'P3',name:'Probe & calibration',ico:'🎛️',w:3,len:2,c:'var(--accent)',where:'Laptop CPU',goal:'Show the guarantee holds and what it saves.',gate:'G3',
+  subs:[['3.1','Train the success probe on the train split','todo','AUROC per cap'],['3.2','Order the (τ, λ) grid on train; fixed-sequence LTT','todo','Certified policies'],['3.3','Repeat over 20 random calibration/test splits','todo','Realised risk per split'],['3.4','Sensitivity to ε (1–5%) and n','todo','Cost–risk curve'],['3.5','Trust-check every number','todo','All checks pass']]},
+ {id:'P4',name:'Baselines & ablations',ico:'⚖️',w:4,len:2,c:'var(--bad)',where:'Laptop CPU',goal:'Prove the start cap and abstention add something.',gate:'G4',
+  subs:[['4.1','Fixed caps and naive calibration','todo','Baseline rows'],['4.2','Certified stop-only policy (Learning to Stop style)','todo','The key comparison'],['4.3','Conformal Thinking with its own code','todo','Comparison row'],['4.4','Ablations: no start cap, no abstention, restart vs continue','todo','Ablation table'],['4.5','Signals: probe vs confidence (verifier = stretch)','todo','Cost-counted comparison']]},
+ {id:'P5',name:'Serving benchmark',ico:'🚦',w:5,len:1,c:'var(--violet)',where:'Kaggle T4, one clean session',goal:'Show the savings and the guarantee survive a real server.',gate:'G5',
+  subs:[['5.1','Controller inside vLLM: start cap, read-outs, continue, abstain','todo','serve_bench runs end to end'],['5.2','Poisson load test at 3–4 request rates','todo','Throughput, p50/p99, goodput'],['5.3','Re-measure realised risk on served requests','todo','Online risk ≤ ε'],['5.4','Record GPU, vLLM version and settings','todo','Reproducible setup']]},
+ {id:'P6',name:'Robustness',ico:'🌪️',w:6,len:1,c:'var(--gold)',where:'Kaggle T4 + laptop',goal:'Show honestly where the guarantee breaks.',
+  subs:[['6.1','Shift test: calibrate on MATH, test on GPQA','todo','Risk under shift'],['6.2','Second sampling seed for the main result','todo','Variance'],['6.3','AIME stress test (stretch)','todo','Optional']]},
+ {id:'P7',name:'Writing',ico:'✍️',w:5,len:3,c:'var(--ok)',where:'Laptop + Overleaf',goal:'A full, honest draft where every number has a run id.',gate:'G6',
+  subs:[['7.1','Four main figures and the tables','todo','Built from report.json'],['7.2','Method, theorem and proof','todo','Section done'],['7.3','Experiments and results','todo','Section done'],['7.4','Intro, related work, limitations; abstract last','todo','Full draft'],['7.5','Proofread by someone else','todo','Comments addressed']]},
+ {id:'P8',name:'Submission & release',ico:'🚀',w:8,len:2,c:'var(--accent)',where:'Laptop',goal:'Submitted, on arXiv, code and data public.',gate:'G7',
+  subs:[['8.1','Choose the venue; confirm dates on its own site','todo','ICML 2027 if on time, else a workshop or TMLR'],['8.2','Style file, page limit, anonymise, venue checklist','todo','Submission-ready PDF'],['8.3','arXiv preprint (check policy, endorsement)','todo','arXiv id'],['8.4','Public code (licence, README) and trajectories on Hugging Face','todo','Links live'],['8.5','CV and LinkedIn','todo','Done']]}
+];
+const GATES=[
+ ['G1','Pilot passes','Parser checked, fp16 stable, throughput measured, resume works',false],
+ ['G2','Trajectories collected','Both models, backed up twice',false],
+ ['G3','Guarantee holds','Realised risk ≤ ε in ≥ 90% of 20+ splits',false],
+ ['G4','Start cap beats stop-only','Fewer tokens at the same ε: the novelty gate',true],
+ ['G5','Savings survive serving','Goodput and p99 better than full budget; online risk ≤ ε',false],
+ ['G6','Full draft','Every number tied to a run id',false],
+ ['G7','Submitted and released','Paper, arXiv, code, data',false]
+];
+const STL={done:'done',now:'in progress',todo:'to do'};
+function phStatus(p){const s=p.subs.map(x=>x[2]);return s.every(x=>x==='done')?'done':(s.some(x=>x!=='todo')?'now':'todo')}
+function wkDate(w){const d=new Date(T0);d.setDate(d.getDate()+w*7);return d}
+const fmtD=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+let selPh=0;
+function buildGantt(){
+  const g=$('gantt');g.innerHTML='';
+  const nowW=(Date.now()-T0)/(7*864e5),nowPct=Math.max(0,Math.min(100,nowW/WEEKS*100));
+  const hd=document.createElement('div');hd.className='lbl';hd.textContent='Phase';g.appendChild(hd);
+  const wk=document.createElement('div');wk.className='gweeks';
+  for(let i=0;i<WEEKS;i++){const s=document.createElement('span');s.textContent='W'+(i+1)+' · '+fmtD(wkDate(i));wk.appendChild(s)}
+  const nl=document.createElement('b');nl.className='gnowlbl';nl.style.left=nowPct+'%';nl.style.top='-14px';nl.textContent='▼ today';
+  wk.style.marginTop='14px';wk.appendChild(nl);g.appendChild(wk);
+  PH.forEach((p,i)=>{
+    const st=phStatus(p);
+    const b=document.createElement('button');b.type='button';b.className='gname';b.setAttribute('aria-pressed',i===selPh?'true':'false');
+    b.innerHTML='<span>'+p.ico+'</span><span></span><span class="st '+st+'">'+STL[st]+'</span>';b.children[1].textContent=p.name;
+    b.addEventListener('click',()=>{sfx('click');selectPh(i)});g.appendChild(b);
+    const tr=document.createElement('div');tr.className='gtrack';
+    const bar=document.createElement('button');bar.type='button';bar.className='gbar'+(i===selPh?' sel':'');
+    bar.style.cssText='--pc:'+p.c+';--i:'+i+';left:'+(p.w/WEEKS*100)+'%;width:'+(p.len/WEEKS*100)+'%';
+    const span=fmtD(wkDate(p.w))+' – '+fmtD(new Date(wkDate(p.w+p.len).getTime()-864e5));
+    bar.textContent=p.len>1?p.id+' · '+span:p.id;
+    bar.title=p.name+': '+span;bar.setAttribute('aria-label',p.name+', '+span);
+    bar.addEventListener('click',()=>{sfx('click');selectPh(i)});tr.appendChild(bar);
+    const nw=document.createElement('i');nw.className='gnow';nw.style.left=nowPct+'%';tr.appendChild(nw);
+    g.appendChild(tr);
+  });
+}
+function selectPh(i){
+  selPh=i;const p=PH[i],st=phStatus(p);
+  document.querySelectorAll('#gantt .gname').forEach((b,k)=>b.setAttribute('aria-pressed',k===i?'true':'false'));
+  document.querySelectorAll('#gantt .gbar').forEach((b,k)=>b.classList.toggle('sel',k===i));
+  const end=new Date(wkDate(p.w+p.len).getTime()-864e5);
+  const pd=$('pd');
+  pd.innerHTML='<div class="pd-head"><span class="pd-ico"></span><div><span class="lbl"></span><h2></h2></div></div><p class="pitch"></p><div class="pd-meta"></div><ul class="subs flip"></ul>';
+  pd.querySelector('.pd-ico').textContent=p.ico;
+  pd.querySelector('.lbl').textContent='Phase '+p.id+' · '+fmtD(wkDate(p.w))+' – '+fmtD(end)+' · about '+p.len+(p.len>1?' weeks':' week');
+  pd.querySelector('h2').textContent=p.name;
+  pd.querySelector('.pitch').textContent=p.goal;
+  const meta=pd.querySelector('.pd-meta');
+  [['run','📍 '+p.where],[st==='done'?'ok':st==='now'?'run':'',STL[st]],p.gate?['warn','gate '+p.gate]:null].forEach(m=>{if(!m)return;const s=document.createElement('span');s.className='badge'+(m[0]?' '+m[0]:'');s.textContent=m[1];meta.appendChild(s)});
+  const ul=pd.querySelector('.subs');
+  p.subs.forEach((s,k)=>{const li=document.createElement('li');li.className=s[2];li.style.setProperty('--i',k);
+    li.innerHTML='<span>'+(s[2]==='done'?'✅':s[2]==='now'?'⏳':'⬜')+'</span><span class="sid"></span><span><span class="t"></span><small></small></span>';
+    li.querySelector('.sid').textContent=s[0];li.querySelector('.t').textContent=s[1];li.querySelector('small').textContent='Done when: '+s[3];ul.appendChild(li)});
+}
+(function buildGates(){
+  const ul=$('gates');
+  GATES.forEach((g,k)=>{const li=document.createElement('li');li.className='rise'+(g[3]?' key':'');li.style.setProperty('--i',k);
+    li.innerHTML='<span class="gk"></span><div><b></b><span></span></div>';
+    li.querySelector('.gk').textContent=g[0];li.querySelector('b').textContent=g[1];li.querySelector('div span').textContent=g[2];ul.appendChild(li)});
+})();
+buildGantt();selectPh(0);
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{sfx('click');showTab(b.dataset.tab,true)}));
 window.addEventListener('hashchange',()=>showTab(location.hash.slice(1),false));
 $('fs').addEventListener('click',()=>{

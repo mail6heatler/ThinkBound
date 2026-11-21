@@ -1,6 +1,6 @@
 # ThinkBound
 
-**Paper title:** *ThinkBound: Certified Reasoning Compute at Serving Time via Risk-Controlled KV-Cache Continuation*
+**Paper title:** *ThinkBound: Certified Per-Request Reasoning Budgets, from Prefill to Production Serving*
 
 Risk-controlled reasoning for LLMs: decide how many reasoning tokens each request gets, keep the
 accuracy loss versus the full-budget model within ε (with probability ≥ 1 − δ), and measure the
@@ -33,7 +33,7 @@ Fallback if ICML is too tight: an ICLR 2027 or COLM 2027 workshop, or TMLR (roll
 ## Layout
 
 ```
-ThinkBound/
+ThinkBound/                 project folder
   ThinkBound.html   interactive explainer of the method
   configs/default.yaml      models, budgets, datasets, ε/δ, policy grid
   src/thinkbound/

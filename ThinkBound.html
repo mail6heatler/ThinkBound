@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>ThinkBound: Certified Reasoning Compute at Serving Time via Risk-Controlled KV-Cache Continuation</title>
+<title>ThinkBound</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
 <style>
@@ -25,9 +25,13 @@ html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.45;overflow:hidden}
 main{height:100%;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-h1{font-family:var(--serif);font-size:1.25rem;line-height:1.25;margin:0;flex:1 1 100%;text-wrap:balance}
-.tabs{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 auto}
-.tabs button{border-radius:999px;padding:5px 12px}
+.brand{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
+.brand>div{min-width:0}
+.brand h1{font-family:var(--serif);font-size:1.4rem;line-height:1.1;margin:0;letter-spacing:-.01em}
+.brand h1 span{color:var(--accent)}
+.brand p{margin:2px 0 0;font-size:12.5px;line-height:1.3;color:var(--muted);text-wrap:balance}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 100%;order:3;position:relative}
+.tabs button{border-radius:999px;padding:5px 12px;position:relative;z-index:1;transition:color .25s,border-color .2s}
 .tools{display:flex;gap:6px}
 button,select{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:8px;padding:6px 11px;cursor:pointer}
 button:hover{border-color:var(--accent)}
@@ -253,12 +257,8 @@ svg#hw{min-width:0}
 .d-dia{fill:var(--paper);stroke:var(--fg);stroke-width:1.4}
 
 /* ---- paper overview ---- */
-h1 small{font-family:var(--serif);font-size:1.02rem;font-weight:600;color:var(--fg);margin-left:8px}
-h1 small em{font-family:var(--sans);font-style:normal;font-size:.72rem;font-weight:500;color:var(--muted);margin-left:8px;white-space:nowrap}
 #v-paper{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-auto-rows:max-content;align-content:start;overflow:auto}
 #v-paper .panel{display:grid;gap:10px;align-content:start}
-.ptitle{font-family:var(--serif);font-size:1.55rem;line-height:1.22;margin:0;text-wrap:balance}
-.ptitle span{color:var(--accent)}
 .pitch{font-size:14.5px;margin:0;max-width:68ch}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .plist{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px}
@@ -387,7 +387,77 @@ main a:hover{text-decoration-thickness:2px}
   .pgtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* ---- header mark: a token bar fills to its cap, then the answer is accepted ---- */
+.mark{width:34px;height:34px;flex:none}
+.mk-bg{fill:var(--hi)}
+.mk-rail{fill:var(--paper);stroke:var(--line);stroke-width:1}
+.mk-fill{fill:var(--accent);transform-box:fill-box;transform-origin:left center;animation:mkfill 4.8s cubic-bezier(.4,.1,.3,1) infinite}
+.mk-cap{stroke:var(--fg);stroke-width:1.6;stroke-linecap:round}
+.mk-ok{transform-box:fill-box;transform-origin:center;animation:mkok 4.8s ease-out infinite}
+.mk-ok circle{fill:var(--ok)}
+.mk-tick{fill:none;stroke:var(--paper);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes mkfill{0%{transform:scaleX(0)}38%,82%{transform:scaleX(1)}92%,100%{transform:scaleX(0)}}
+@keyframes mkok{0%,40%{transform:scale(0)}48%{transform:scale(1.18)}54%,82%{transform:scale(1)}92%,100%{transform:scale(0)}}
+
+/* ---- sliding highlight behind the active tab ---- */
+.tab-ink{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;background:var(--accent);z-index:0;pointer-events:none;transition:transform .38s cubic-bezier(.3,.8,.25,1),width .38s cubic-bezier(.3,.8,.25,1),height .38s}
+.tabs.has-ink button{background:transparent}
+.tabs.has-ink button[aria-selected="true"]{background:transparent;border-color:var(--accent);color:var(--paper)}
+
+/* ---- paper hero: simulated requests on the cap ladder ---- */
+.ladder{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,250px);gap:10px 20px;align-items:start}
+.ladder-head{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
+.ladder-head p{margin:0;font-size:12px;color:var(--muted)}
+.lanes{display:grid;gap:8px;min-width:0}
+.lane,.lscale{display:grid;grid-template-columns:48px minmax(0,1fr) 150px;gap:10px;align-items:center}
+.lscale .lcaps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-family:var(--mono);font-size:10px;color:var(--muted);text-align:right}
+.lscale .lcaps span{padding-right:2px}
+.lq{font-family:var(--mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ltrack{position:relative;height:14px;border-radius:7px;background:var(--soft);background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1px),var(--line) calc(20% - 1px),var(--line) 20%)}
+.lbox{position:absolute;top:-3px;bottom:-3px;left:0;width:0;box-sizing:border-box;border:1.5px dashed var(--accent);border-radius:9px;transition:width .4s cubic-bezier(.3,.8,.25,1),border-color .3s}
+.lfill{position:absolute;left:0;top:2px;bottom:2px;width:0;border-radius:5px;background:var(--accent);transition:background-color .3s}
+.lane{transition:opacity .3s}
+.lane.fade{opacity:.2}
+.lane.read .lfill{animation:readout .4s ease-in-out infinite alternate}
+@keyframes readout{to{opacity:.45}}
+.lane.ok .lfill{background:var(--ok)} .lane.ok .lbox{border-color:var(--ok)}
+.lane.loss .lfill{background:var(--bad)} .lane.loss .lbox{border-color:var(--bad)}
+.lane.abst .lfill{background:var(--muted)} .lane.abst .lbox{border-color:var(--muted)}
+.lane.same .lfill{background:var(--gold)} .lane.same .lbox{border-color:var(--gold)}
+.lout{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-variant-numeric:tabular-nums}
+.lane.ok .lout{color:var(--ok)} .lane.loss .lout{color:var(--bad)} .lane.same .lout{color:var(--gold)}
+.lout.pop{animation:lpop .3s ease-out}
+@keyframes lpop{from{opacity:0;transform:translateX(-6px)}}
+.lstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lstat{background:var(--soft);border-radius:10px;padding:8px 10px;display:grid;gap:1px;min-width:0}
+.lstat b{font-family:var(--mono);font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
+.lstat span{font-size:11.5px;color:var(--muted);line-height:1.3}
+.lstat.good b{color:var(--ok)} .lstat.over b{color:var(--bad)}
+.lstat b.tick{animation:tickflash .6s ease-out}
+@keyframes tickflash{from{color:var(--accent)}}
+@media (max-width:640px){
+  .ladder{grid-template-columns:1fr}
+  .lane,.lscale{grid-template-columns:40px minmax(0,1fr) 112px;gap:8px}
+  .lout{font-size:11px}
+}
+
+/* ---- badges arrive one after another ---- */
+.chips>:nth-child(2){--i:1} .chips>:nth-child(3){--i:2} .chips>:nth-child(4){--i:3} .chips>:nth-child(5){--i:4}
+.view.enter .chips>*{animation:chipin .45s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*90ms + 160ms)}
+@keyframes chipin{from{opacity:0;transform:translateY(6px) scale(.92)}}
+
+/* ---- hover feedback ---- */
+.run{transition:transform .2s,border-color .2s}
+.run:hover{transform:translateY(-2px);border-color:var(--accent)}
+.ptbl td{transition:background-color .2s}
+.ptbl tbody tr:not(.us):hover td{background:var(--soft)}
+
+/* ---- items lower down rise in as they scroll into view (visible at rest) ---- */
+.view.enter .reveal{animation:rise .55s cubic-bezier(.2,.7,.2,1) backwards}
+
 @media (prefers-reduced-motion:reduce){
+  .mk-fill,.mk-ok,.lane.read .lfill,.lout.pop,.lstat b.tick,.view.enter .chips>*,.view.enter .reveal{animation:none!important}
+  .tab-ink,.lbox,.lane,.run,.ptbl td{transition:none!important}
   .sedge.on,.sn.on .fan,.bot-bob,.bot-eye,.bot-led,.bot-dots circle,.bot-spark path{animation:none!important}
   .shake,.burst,.oc.play .ogrow,.oc.play .orise,.oc.play .ocell,.oc.play .odraw,.oc.play .opop{animation:none}
   .view.enter>*,.view.enter .rise,.view.enter .gbar,.view.enter .brange,.view.enter .ftl::before,.ftl li.us::before,.view.enter .subs li,.subs.flip li{animation:none!important}
@@ -397,7 +467,19 @@ main a:hover{text-decoration-thickness:2px}
 
 <main id="app">
 <div class="top">
-  <h1>🤖 ThinkBound:<small>Certified Reasoning Compute at Serving Time via Risk-Controlled KV-Cache Continuation<em>working title</em></small></h1>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 34 34" aria-hidden="true">
+      <rect class="mk-bg" x="0" y="0" width="34" height="34" rx="9"/>
+      <rect class="mk-rail" x="6" y="20" width="22" height="6" rx="3"/>
+      <rect class="mk-fill" x="6" y="20" width="11" height="6" rx="3"/>
+      <path class="mk-cap" d="M17 16.5v13"/>
+      <g class="mk-ok"><circle cx="17" cy="10" r="5"/><path class="mk-tick" d="M14.6 10.1l1.7 1.7 3.2-3.4"/></g>
+    </svg>
+    <div>
+      <h1>Think<span>Bound</span></h1>
+      <p>Certified per-request reasoning budgets, from prefill to production serving</p>
+    </div>
+  </div>
   <nav class="tabs" role="tablist" aria-label="Views">
     <button role="tab" id="tab-paper" data-tab="paper" aria-selected="true">📄 Paper</button>
     <button role="tab" id="tab-problem" data-tab="problem" aria-selected="false">🎯 Problem</button>
@@ -418,18 +500,32 @@ main a:hover{text-decoration-thickness:2px}
 
 <!-- ================= PAPER ================= -->
 <section id="v-paper" class="view" role="tabpanel" aria-labelledby="tab-paper">
+  <div class="panel ladder" aria-label="Simulated requests on the cap ladder">
+    <div class="ladder-head">
+      <span class="lbl">Live demo · simulated requests, not results</span>
+      <p>Dashed box = the cap a request has now · fill = thinking tokens spent · ↻ = keep thinking from the KV cache</p>
+    </div>
+    <div class="lanes" id="h-lanes">
+      <div class="lscale" aria-hidden="true"><span></span><span class="lcaps"><span>1K</span><span>2K</span><span>4K</span><span>8K</span><span>16K</span></span><span></span></div>
+    </div>
+    <div class="lstats">
+      <div class="lstat"><b id="hs-n">0</b><span>requests served</span></div>
+      <div class="lstat"><b id="hs-tok">–</b><span>of full-budget tokens used</span></div>
+      <div class="lstat" id="hs-risk-box"><b id="hs-risk">–</b><span>excess error · ε = 5% here</span></div>
+      <div class="lstat"><b id="hs-abst">–</b><span>abstained</span></div>
+    </div>
+  </div>
   <div class="panel">
     <div class="chips"><span class="badge run">about 10 weeks · an estimate, not a deadline</span><span class="badge ok">free compute only: laptop + Kaggle / Colab</span><span class="badge">then arXiv preprint + public code</span><span class="badge warn">target: ICML 2027 · fallback: workshop or TMLR</span></div>
-    <h2 class="ptitle"><span>ThinkBound:</span> Certified Reasoning Compute at Serving Time via Risk-Controlled KV-Cache Continuation</h2>
     <p class="pitch">Reasoning models spend most of their cost thinking, and most questions need far less than the full budget. ThinkBound decides per request where to start on a ladder of token caps, when an answer is good enough, when to keep thinking from the KV cache, and when to abstain. It is calibrated so that, with probability at least 1 − δ, accuracy drops by at most ε compared with always running the full budget, and it is measured inside a vLLM server under real load.</p>
     <span class="lbl">What is new</span>
     <ol class="plist">
       <li><b>Certified start, stop and abstain in one policy.</b> A prefill probe picks each request's starting cap (τ), a read-out score decides acceptance (λ), the request continues from the KV cache or abstains. The (τ, λ) grid is certified jointly with fixed-sequence Learn-then-Test. Prior certified work only stops; none chooses where to start.</li>
-      <li><b>Abstention inside the guarantee.</b> Abstaining counts as a loss, so the bound still holds, and wrong-but-accepted answers are reported separately. The closest paper excludes abstention by design.</li>
+      <li><b>Abstention inside the guarantee.</b> Abstaining counts as a loss, so the bound still holds, and wrong-but-accepted answers are reported separately. Learning to Stop excludes abstention by design; Knowing When to Quit (ICML 2026) abstains with a learned threshold, and whether it carries a finite-sample guarantee is still to verify.</li>
       <li><b>The guarantee checked where it is used.</b> A vLLM load test reports throughput, p50/p99 and goodput and re-measures the realised risk on served requests. The closest paper reports only time per token and does not test its bound online.</li>
       <li><b>Which signal pays for itself.</b> Prefill probe vs. answer confidence vs. a small verifier, each with its own cost counted.</li>
     </ol>
-    <p class="note">Certified stopping and continuing from the KV cache are now prior work (Learning to Stop, Nov 2026) and are used here as building blocks. The 🎯 Problem tab has the full problem statement.</p>
+    <p class="note">Certified stopping and continuing from the KV cache are now prior work (Learning to Stop, Nov 2026) and are used here as building blocks. Abstention during reasoning also appears in Knowing When to Quit (ICML 2026, to verify). The 🎯 Problem tab has the full problem statement.</p>
     <span class="lbl">Research questions</span>
     <ol class="plist">
       <li>Can accuracy loss stay ≤ ε with a finite-sample guarantee while choosing among many (τ, λ) policies?</li>
@@ -446,6 +542,7 @@ main a:hover{text-decoration-thickness:2px}
       <tbody>
         <tr><td><a href="https://arxiv.org/abs/2606.30852">Learning to Stop</a> (arXiv, Nov 2026)</td><td class="y">Yes</td><td class="n">No</td><td class="y">Yes</td><td class="n">No</td><td class="p">Time per token only</td></tr>
         <tr><td><a href="https://arxiv.org/abs/2602.03814">Conformal Thinking</a> (ICML 2026)</td><td class="y">Yes</td><td class="n">No</td><td>–</td><td class="p">Stops "unsolvable"</td><td class="n">No</td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2604.18419">Knowing When to Quit</a> (ICML 2026)</td><td>–</td><td>–</td><td>–</td><td class="y">Yes, learned threshold</td><td>–</td></tr>
         <tr><td><a href="https://arxiv.org/abs/2412.20993">Dynasor / Certaindex</a> (NeurIPS 2025)</td><td class="n">No</td><td class="p">Adapts while reasoning</td><td>–</td><td class="p">Ends unpromising queries</td><td class="y">Yes</td></tr>
         <tr><td><a href="https://arxiv.org/abs/2609.27981">Risk-controlled KV eviction</a> (arXiv, Sep 2026)</td><td class="p">Yes, for KV retention</td><td class="n">No</td><td>–</td><td class="n">No</td><td class="n">No</td></tr>
         <tr class="us"><td><b>ThinkBound (ours)</b></td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes, risk re-measured</td></tr>
@@ -454,7 +551,7 @@ main a:hover{text-decoration-thickness:2px}
     <p class="note">– = not checked yet. Learning to Stop (Dong et al., v3) certifies lost-correct risk with Learn-then-Test and continues by KV-cache fork, but uses one static budget, excludes abstention, and its vLLM run reports mean time per token without testing the bound.</p>
     <span class="lbl">Alternative titles</span>
     <ul class="alts">
-      <li>Think Just Enough, With a Guarantee: Risk-Controlled Reasoning Budgets for Latency-Bound LLM Serving</li>
+      <li>Where to Start, When to Stop: Certified Reasoning Budgets for Latency-Bound LLM Serving</li>
       <li>From Token Savings to Latency Savings: Certified Adaptive Reasoning Compute in Production LLM Serving</li>
     </ul>
     <p class="note">The other tabs: 🎯 the full problem statement (why it matters, impact, success criteria, risks), 🔥 why it is a hot topic with references, 🗓️ the A-to-Z timeline with phases and gates, 🧰 every free tool and resource, 🎬 one request end to end, 🧪 the knobs and the guarantee, 🏁 restart vs. continue, 🏗️ the offline preparation, 🗺️ the figure for the paper.</p>
@@ -541,7 +638,7 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
       <li>Learning to Stop v3: method and vLLM details, read partly from a summary.</li>
       <li>Conformal Thinking and Dynasor: KV continuation, and whether early termination is abstention.</li>
       <li>Any other 2026 paper choosing a start budget per request with a guarantee.</li>
-      <li>Whether the title should still lead with "KV-Cache Continuation".</li>
+      <li>Knowing When to Quit (ICML 2026): how its abstention works, whether it has a guarantee, how ours differs.</li>
     </ul>
     <p class="note">Sources opened 21 Nov 2026: <a href="https://arxiv.org/abs/2606.30852">2606.30852</a>, <a href="https://arxiv.org/abs/2609.27981">2609.27981</a>, <a href="https://arxiv.org/abs/2605.26849">2605.26849</a>; abstract pages: <a href="https://arxiv.org/abs/2602.03814">2602.03814</a>, <a href="https://arxiv.org/abs/2412.20993">2412.20993</a>.</p>
   </div>
@@ -563,7 +660,7 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
     <span class="lbl">Why ThinkBound is novel, in four lines</span>
     <ol class="plist">
       <li><b>It chooses where to start,</b> not only when to stop: a prefill probe picks each request's first cap, certified jointly with the accept rule.</li>
-      <li><b>It can say "not confident"</b> inside the guarantee; the closest certified work excludes abstention.</li>
+      <li><b>It can say "not confident"</b> inside the guarantee: the closest certified work excludes abstention, and abstention without a certificate exists (Knowing When to Quit, ICML 2026; to verify).</li>
       <li><b>It checks the guarantee where it is used:</b> throughput, p99, goodput and realised risk on served traffic in vLLM.</li>
       <li><b>It runs on free hardware</b> and releases checkpointed trajectories so others can calibrate new policies without GPUs.</li>
     </ol>
@@ -580,6 +677,7 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
       <li class="rise" style="--i:5"><span class="when">Jan 2025</span><a href="https://arxiv.org/abs/2501.12948">DeepSeek-R1</a> (open, with distilled 1.5B) and <a href="https://arxiv.org/abs/2501.19393">s1 budget forcing</a>.</li>
       <li class="rise" style="--i:6"><span class="when">2025 · surveys</span><a href="https://arxiv.org/abs/2503.16419">Stop Overthinking</a>; <a href="https://arxiv.org/abs/2505.09388">Qwen3</a> ships thinking budgets in an open model.</li>
       <li class="close rise" style="--i:7"><span class="when">Feb 2026 · ICML 2026</span><a href="https://arxiv.org/abs/2602.03814">Conformal Thinking</a>: risk-controlled stopping thresholds for reasoning.</li>
+      <li class="close rise" style="--i:7"><span class="when">Apr 2026 · ICML 2026</span><a href="https://arxiv.org/abs/2604.18419">Knowing When to Quit</a>: dynamic abstention during reasoning via a learned confidence threshold.</li>
       <li class="close rise" style="--i:8"><span class="when">May–Sep 2026</span><a href="https://arxiv.org/abs/2605.26849">UAB</a> (budget allocation, no guarantee) and <a href="https://arxiv.org/abs/2609.27981">risk-controlled KV eviction</a> (LTT for memory).</li>
       <li class="close rise" style="--i:9"><span class="when">Jun → Nov 2026 (v3)</span><a href="https://arxiv.org/abs/2606.30852">Learning to Stop</a>: certified stopping with KV continuation; no start cap, no abstention, no load test.</li>
       <li class="us rise" style="--i:10"><span class="when">2027 · this project</span><b>ThinkBound:</b> certified start + stop + abstain, verified under serving load, on free GPUs.</li>
@@ -588,6 +686,7 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
     <ol class="refs">
       <li>Dong, Qin, Shah. <a href="https://arxiv.org/abs/2606.30852">When Does Learning to Stop Help?</a> arXiv 2606.30852, v3 Nov 2026. <span class="tg ok">read</span><span class="tg vio">closest</span></li>
       <li>Wang et al. <a href="https://arxiv.org/abs/2602.03814">Conformal Thinking</a>. ICML 2026 (PMLR 306). <span class="tg warn">abstract only</span><span class="tg vio">closest</span></li>
+      <li>Davidov et al. <a href="https://arxiv.org/abs/2604.18419">Knowing When to Quit: A Principled Framework for Dynamic Abstention in LLM Reasoning</a>. ICML 2026. <span class="tg warn">to verify</span><span class="tg vio">closest on abstention</span></li>
       <li>Fu et al. <a href="https://arxiv.org/abs/2412.20993">Efficiently Scaling LLM Reasoning with Certaindex</a>. NeurIPS 2025. <span class="tg warn">abstract only</span></li>
       <li>Kang et al. <a href="https://arxiv.org/abs/2609.27981">Risk-Controlled KV-Cache Eviction</a>. arXiv 2609.27981, Sep 2026. <span class="tg ok">read</span></li>
       <li>Nguyen, Gupta, Le. <a href="https://arxiv.org/abs/2605.26849">Uncertainty-Aware Budget Allocation</a>. arXiv 2605.26849, 2026. <span class="tg ok">read</span></li>
@@ -1468,7 +1567,142 @@ function showTab(t,push){
   if(push){try{history.replaceState(null,'','#'+t)}catch(e){location.hash=t}}
   const v=$('v-'+t);v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');
   if(t==='offline')oRender(oIdx,false);
+  moveInk(false);armReveal(v);hWake();
 }
+
+/* ---- sliding highlight behind the active tab ---- */
+const tabNav=document.querySelector('.tabs');
+const ink=document.createElement('span');ink.className='tab-ink';ink.setAttribute('aria-hidden','true');
+tabNav.prepend(ink);tabNav.classList.add('has-ink');
+function moveInk(instant){
+  const b=$('tab-'+curTab);if(!b)return;
+  if(instant)ink.style.transition='none';
+  ink.style.width=b.offsetWidth+'px';ink.style.height=b.offsetHeight+'px';
+  ink.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+  if(instant){void ink.offsetWidth;ink.style.transition=''}
+}
+try{new ResizeObserver(()=>moveInk(true)).observe(tabNav)}catch(e){addEventListener('resize',()=>moveInk(true))}
+try{document.fonts&&document.fonts.ready.then(()=>moveInk(true))}catch(e){}
+
+/* ---- items below the fold rise in when scrolled to; everything is visible at rest ---- */
+const REVEAL_SEL='.reason,.ftl>li,.refs>li,.kcard,.run,.plist>li,.alts>li,.ptbl tbody tr,.formula,.gates>li';
+const revealIO=(!reduce&&'IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{
+  const el=e.target;
+  if(!el._rv){el._rv=1;if(e.isIntersecting)revealIO.unobserve(el);return}   /* first report = already on screen: leave it */
+  if(e.isIntersecting){el.classList.remove('reveal');void el.offsetWidth;el.classList.add('reveal');revealIO.unobserve(el)}
+}),{threshold:.15}):null;
+function armReveal(v){
+  if(!revealIO)return;
+  v.querySelectorAll(REVEAL_SEL).forEach(el=>{el.classList.remove('reveal');el._rv=0;revealIO.unobserve(el);revealIO.observe(el)});
+}
+
+/* ---- paper hero: simulated requests on the cap ladder (illustrative, not results) ---- */
+const HCAPS=[1000,2000,4000,8000,16000],HREAD=100,HSPEED=1.5;   /* read-out branch cost in tokens; cap segments per second */
+const hS={n:0,tok:0,full:0,loss:0,abst:0};
+let hId=140;
+const hK=t=>t>=1000?(t/1000).toFixed(t%1000&&t<10000?1:0).replace(/\.0$/,'')+'K':String(Math.round(t));
+function hReq(){
+  /* need = first cap whose budget reaches the answer; -1 = the full budget gets it wrong too */
+  const P=[.3,.25,.18,.1,.07];let r=Math.random(),need=-1;
+  for(let k=0;k<5;k++){if(r<P[k]){need=k;break}r-=P[k]}
+  let A=Infinity,L=16000;
+  if(need>=0){const lo=need?HCAPS[need-1]:300,hi=HCAPS[need];A=lo+(hi-lo)*Math.random();L=Math.min(16000,A*(1.3+Math.random()*2.2))}
+  const base=need<0?2+(Math.random()<.5?1:0):need,u=Math.random();
+  const start=Math.max(0,Math.min(4,base+(u<.3?-1:u<.75?0:1)));   /* the prefill probe is right about half the time */
+  return {id:++hId,need,A,L,start};
+}
+function hReadout(q,k){
+  if(q.need>=0&&HCAPS[k]>=q.A)return Math.random()<.93?'ok':'cont';
+  if(q.need>=0&&Math.random()<.02)return 'wrong';
+  if(k>=2&&Math.random()<(q.need<0?.55:.06))return 'abst';
+  return 'cont';
+}
+function hPlan(){
+  const q=hReq(),steps=[];let k=q.start,reads=0;
+  for(;;){
+    if(q.L<=HCAPS[k]){steps.push({k,end:'nat'});return {q,steps,k,out:q.need<0?'same':'ok',tok:q.L+reads*HREAD}}
+    reads++;const d=hReadout(q,k);steps.push({k,end:d});
+    if(d==='cont'){k++;continue}
+    return {q,steps,k,out:d,tok:HCAPS[k]+reads*HREAD};
+  }
+}
+const hPos=t=>{let k=0;while(k<4&&t>HCAPS[k])k++;const lo=k?HCAPS[k-1]:0;return k+(t-lo)/(HCAPS[k]-lo)};
+function hTally(p){
+  hS.n++;hS.tok+=p.tok;hS.full+=p.q.L;
+  if(p.out==='wrong'||(p.out==='abst'&&p.q.need>=0))hS.loss++;
+  if(p.out==='abst')hS.abst++;
+}
+function hPaint(flash){
+  const set=(id,txt)=>{const el=$(id);if(el.textContent===txt)return;el.textContent=txt;if(flash&&!reduce){el.classList.remove('tick');void el.offsetWidth;el.classList.add('tick')}};
+  const risk=hS.loss/hS.n;
+  set('hs-n',fmt(hS.n));set('hs-tok',Math.round(100*hS.tok/hS.full)+'%');
+  set('hs-risk',(100*risk).toFixed(1)+'%');set('hs-abst',Math.round(100*hS.abst/hS.n)+'%');
+  $('hs-risk-box').className='lstat '+(risk<=.05?'good':'over');
+}
+function hOutText(p){
+  const c=hK(HCAPS[p.k]);
+  return p.out==='ok'?(p.steps[p.steps.length-1].end==='nat'?'✓ done at '+hK(p.q.L):'✓ accepted at '+c)
+        :p.out==='same'?'= wrong, like full':p.out==='wrong'?'✗ accepted, wrong':'⊘ abstained at '+c;
+}
+const hLanes=[];
+(function hBuild(){
+  for(let i=0;i<150;i++)hTally(hPlan());   /* warm-up so the counters start from a sensible number */
+  const host=$('h-lanes'),now=performance.now();
+  for(let i=0;i<5;i++){
+    const el=document.createElement('div');el.className='lane';
+    el.innerHTML='<span class="lq"></span><div class="ltrack"><i class="lbox"></i><i class="lfill"></i></div><span class="lout"></span>';
+    host.appendChild(el);
+    const L={el,q:el.querySelector('.lq'),box:el.querySelector('.lbox'),fill:el.querySelector('.lfill'),out:el.querySelector('.lout')};
+    hFinish(L,hPlan(),false);                     /* the page opens on finished examples, then starts moving */
+    L.phase='hold';L.until=now+500+i*650;
+    hLanes.push(L);
+  }
+  hPaint(false);
+})();
+function hSay(L,txt){L.out.textContent=txt;if(!reduce){L.out.classList.remove('pop');void L.out.offsetWidth;L.out.classList.add('pop')}}
+function hFinish(L,p,count){
+  L.p=p;L.q.textContent='#'+String(p.q.id).padStart(4,'0');
+  L.box.style.width=(p.k+1)*20+'%';
+  L.pos=p.steps[p.steps.length-1].end==='nat'?hPos(p.q.L):p.k+1;L.fill.style.width=L.pos*20+'%';
+  L.el.classList.remove('read','fade');
+  L.el.classList.add(p.out==='wrong'||(p.out==='abst'&&p.q.need>=0)?'loss':p.out==='abst'?'abst':p.out);
+  hSay(L,hOutText(p));
+  if(count){hTally(p);hPaint(true)}
+}
+function hStep(L,now,dt){
+  if(L.phase==='hold'){if(now>=L.until){L.phase='fade';L.until=now+350;L.el.classList.add('fade')}return}
+  if(L.phase==='fade'){
+    if(now<L.until)return;
+    const p=hPlan();L.p=p;L.si=0;L.pos=0;
+    L.el.className='lane';L.fill.style.width='0';L.box.style.width=(p.q.start+1)*20+'%';
+    L.q.textContent='#'+String(p.q.id).padStart(4,'0');hSay(L,'probe → start at '+hK(HCAPS[p.q.start]));
+    L.phase='probe';L.until=now+650;return;
+  }
+  if(L.phase==='probe'){if(now>=L.until)L.phase='run';return}
+  const s=L.p.steps[L.si];
+  if(L.phase==='run'){
+    const target=s.end==='nat'?hPos(L.p.q.L):s.k+1;
+    L.pos=Math.min(target,L.pos+dt*HSPEED);L.fill.style.width=L.pos*20+'%';
+    if(L.pos<target)return;
+    if(s.end==='nat'){hFinish(L,L.p,true);L.phase='hold';L.until=now+1900;return}
+    L.phase='read';L.until=now+480;L.el.classList.add('read');hSay(L,'read-out at '+hK(HCAPS[s.k]));return;
+  }
+  if(L.phase==='read'){
+    if(now<L.until)return;
+    L.el.classList.remove('read');
+    if(s.end==='cont'){L.si++;L.box.style.width=(s.k+2)*20+'%';hSay(L,'↻ continue to '+hK(HCAPS[s.k+1]));L.phase='run';return}
+    hFinish(L,L.p,true);L.phase='hold';L.until=now+1900;
+  }
+}
+let hRaf=0,hLast=0;
+const hRunning=()=>!reduce&&curTab==='paper'&&!document.hidden;
+function hFrame(now){
+  hRaf=0;const dt=Math.min(.05,(now-hLast)/1000);hLast=now;
+  hLanes.forEach(L=>hStep(L,now,dt));
+  if(hRunning())hRaf=requestAnimationFrame(hFrame);
+}
+function hWake(){if(!hRaf&&hRunning()){hLast=performance.now();hRaf=requestAnimationFrame(hFrame)}}
+document.addEventListener('visibilitychange',hWake);
 
 /* ================= TIMELINE (phases + subphases) ================= */
 const T0=new Date(2026,10,23),WEEKS=10;   /* Mon 23 Nov 2026, 10 weeks shown */
@@ -1476,7 +1710,7 @@ const PH=[
  {id:'P0',name:'Setup',ico:'🧰',w:0,len:1,c:'var(--accent)',where:'Laptop + Kaggle account',goal:'A versioned project, a working laptop environment, the dataset, and a free GPU ready.',
   subs:[['0.1','Git repo and first commit','done','Local commit c04cde7'],['0.2','Private GitHub repo and push','todo','You create the repo; Claude connects and pushes'],['0.3','Laptop environment: core packages, 12 tests pass','now','Tests green in .venv'],['0.4','Build the dataset on the CPU','todo','questions.jsonl + splits.json, counts in the journal'],['0.5','Kaggle: phone verified, GPU notebook, code uploaded','todo','A T4 visible in a notebook']]},
  {id:'R',name:'Reading & related work',ico:'📚',w:0,len:3,c:'var(--violet)',where:'Laptop',goal:'Know the closest work exactly, so the novelty claim is safe.',
-  subs:[['R.1','Learning to Stop (v3 PDF) and Conformal Thinking in full','todo','Verified gap table'],['R.2','Learn-then-Test and Conformal Risk Control','todo','Proof sketch for the guarantee'],['R.3','Skim Dynasor, UAB, KV eviction, surveys','todo','One paragraph each'],['R.4','Settle the title and the one-paragraph novelty','todo','Title chosen'],['R.5','Re-scan arXiv every month','todo','New close work logged']]},
+  subs:[['R.1','Learning to Stop (v3 PDF), Conformal Thinking and Knowing When to Quit in full','todo','Verified gap table'],['R.2','Learn-then-Test and Conformal Risk Control','todo','Proof sketch for the guarantee'],['R.3','Skim Dynasor, UAB, KV eviction, surveys','todo','One paragraph each'],['R.4','Settle the title and the one-paragraph novelty','done','Title chosen: ThinkBound (21 Nov); novelty drafted in the Paper tab'],['R.5','Re-scan arXiv every month','todo','New close work logged']]},
  {id:'P1',name:'Pilot',ico:'🧪',w:1,len:1,c:'var(--gold)',where:'Kaggle T4',goal:'Prove the collector works before spending real GPU hours.',gate:'G1',
   subs:[['1.1','Collect 200 questions with R1-Distill-1.5B, read-outs at 1K–16K','todo','Trajectories for 200 questions'],['1.2','Hand-check 50 random read-outs against the grader','todo','Parser error rate known and fixed'],['1.3','Check fp16 stability on the T4','todo','No NaNs or garbage outputs'],['1.4','Measure throughput; plan GPU hours and pool sizes','todo','Tokens/s and hours per 1K questions'],['1.5','Stop a session mid-run and resume','todo','No duplicates, no gaps']]},
  {id:'P2',name:'Collection',ico:'🏭',w:2,len:3,c:'var(--ok)',where:'Kaggle T4 × 2',goal:'All trajectories collected once; every later experiment reuses them.',gate:'G2',

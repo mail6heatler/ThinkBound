@@ -28,13 +28,13 @@ Models: R1-Distill-Qwen-1.5B on ~4K questions (main) and Qwen3-4B thinking on ~2
   1. You: create an empty private GitHub repo and send the URL; Claude connects and pushes
   2. Build the dataset on the laptop CPU (`thinkbound.data`) and log the counts
   3. You: verify the Kaggle account by phone so GPUs unlock
-  4. Read Learning to Stop (v3 PDF) and Conformal Thinking in full
-  5. Decide whether the title keeps "KV-Cache Continuation"
+  4. Read Learning to Stop (v3 PDF), Conformal Thinking and Knowing When to Quit in full
+  5. Reinstall the package in `.venv` under its new name (`pip install -e .`); until then tests run with `PYTHONPATH=src`
 - **Blockers:** Free GPU quota limits collection speed, so collection must resume across Kaggle sessions.
 
 ## Novelty in one line (after the 21 Nov finding)
 
-Certified stopping and KV continuation are now prior work (Learning to Stop, arXiv 2606.30852 v3). ThinkBound's claim is a certified **start cap** + **abstention** in one policy, and a **serving-level check** of the guarantee (throughput, p99, goodput, realised risk on served traffic). Key test: joint (τ, λ) beats the best certified stop-only policy at the same ε.
+Certified stopping and KV continuation are now prior work (Learning to Stop, arXiv 2606.30852 v3). ThinkBound's claim is a certified **start cap** + **abstention** in one policy, and a **serving-level check** of the guarantee (throughput, p99, goodput, realised risk on served traffic). Key test: joint (τ, λ) beats the best certified stop-only policy at the same ε. Abstention without a certificate exists in Knowing When to Quit (ICML 2026, arXiv 2604.18419; to verify), so our abstention claim is "abstention inside a certified guarantee".
 
 ## Checklist progress
 
@@ -44,11 +44,10 @@ Certified stopping and KV continuation are now prior work (Learning to Stop, arX
 
 | Date | Type | Entry |
 | --- | --- | --- |
+| 2026-11-21 | Finding | Abstention also appears in "Knowing When to Quit" (ICML 2026); our abstention claim needs checking |
 | 2026-11-21 | Progress | Explainer became the single main file (`ThinkBound.html`): Why now + references, Timeline (phases, subphases, gates), Toolkit |
 | 2026-11-21 | Progress | Setup started: option A confirmed, git repo, `.venv` with 12/12 tests passing |
 | 2026-11-21 | Progress | Problem statement merged into the explainer (🎯 Problem tab); start options rewritten for free compute |
 | 2026-11-21 | Decision | Free compute only: laptop + Kaggle (Colab backup); Qwen3-4B replaces Qwen3-8B |
-| 2026-11-21 | Finding | Novelty narrowed: "Learning to Stop" (arXiv 2606.30852 v3) already covers certified stopping + KV continuation; ThinkBound repositioned |
+| 2026-11-21 | Finding | Novelty narrowed: "Learning to Stop" (arXiv 2606.30852 v3) already covers certified stopping + KV continuation; project repositioned |
 | 2026-11-21 | Progress | Claude working files added: CLAUDE.md, PROGRESS.md, session-start hook, log-progress and trust-check skills |
-| 2026-11-21 | Progress | All four pages published, pinned and linked from the project |
-| 2026-11-21 | Progress | Tracking pages set up (journal, checklist, start options; explainer published) |

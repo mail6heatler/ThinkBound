@@ -1,6 +1,6 @@
 # ThinkBound — rules for Claude
 
-Research project: *ThinkBound: Certified Reasoning Compute at Serving Time via Risk-Controlled KV-Cache Continuation*.
+Research project: *ThinkBound: Certified Per-Request Reasoning Budgets, from Prefill to Production Serving*.
 Pick how many reasoning tokens each request gets, keep accuracy loss vs the full-budget run ≤ ε with probability ≥ 1 − δ,
 and measure the savings inside a real vLLM server.
 

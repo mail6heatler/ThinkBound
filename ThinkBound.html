@@ -360,7 +360,7 @@ main a:hover{text-decoration-thickness:2px}
 
 /* ---- toolkit ---- */
 #v-toolkit{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;overflow:auto}
-.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:8px}
 .kcard{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;align-content:start;min-width:0;transition:transform .2s,border-color .2s}
 .kcard:hover{transform:translateY(-3px);border-color:var(--accent)}
 .kcard h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px}
@@ -498,6 +498,34 @@ body.focus-lock{overflow:hidden}
 .jprog b{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left center;transform:scaleX(0)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 @media (max-width:900px),(max-height:540px){#v-paper,#v-problem,#v-why,#v-toolkit{overflow:visible}}
+
+/* ---- phones: tabs become one row you swipe; edges fade where more tabs are hidden ---- */
+@media (max-width:700px){
+  .tabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-block:2px;margin-block:-2px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none}
+  .tabs.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+  .tabs.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px);mask-image:linear-gradient(90deg,transparent,#000 36px)}
+  .tabs.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+}
+
+/* ---- touch screens: no sticky hover after a tap, no fullscreen button ---- */
+@media (hover:none){
+  .gl:hover,.kcard:hover,.reason:hover,.run:hover{transform:none;box-shadow:none}
+  .gl:hover{border-color:var(--line);background:var(--paper)}
+  .gl.idea:hover{border-color:var(--accent);background:var(--hi)}
+  .gl.key:hover{border-color:var(--violet)}
+  .gl:hover .glopen{opacity:.5;transform:none}
+  .reason:hover{background:var(--soft)}
+  .kcard:hover,.run:hover{border-color:var(--line)}
+  .ptbl tbody tr:not(.us):hover td{background:none}
+  .fold-h:hover{border-color:var(--line)}
+  .fold-h:hover .lbl{color:var(--muted)}
+  button:hover{border-color:var(--line)}
+  button[aria-pressed="true"]:hover,button[aria-selected="true"]:hover,.jc.on:hover,.fgo:hover{border-color:var(--accent)}
+  button.primary:hover{border-color:var(--fg)}
+  #fs{display:none}
+}
 
 /* ---- badges arrive one after another ---- */
 .chips>:nth-child(2){--i:1} .chips>:nth-child(3){--i:2} .chips>:nth-child(4){--i:3} .chips>:nth-child(5){--i:4}
@@ -1702,7 +1730,7 @@ function showTab(t,push){
   if(push){try{history.replaceState(null,'','#'+t)}catch(e){location.hash=t}}
   const v=$('v-'+t);v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');
   if(t==='offline')oRender(oIdx,false);
-  moveInk(false);armReveal(v);jUpdate();
+  moveInk(false);tabIntoView();tabEdges();armReveal(v);jUpdate();
 }
 
 /* ---- sliding highlight behind the active tab ---- */
@@ -1716,7 +1744,19 @@ function moveInk(instant){
   ink.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;
   if(instant){void ink.offsetWidth;ink.style.transition=''}
 }
-try{new ResizeObserver(()=>moveInk(true)).observe(tabNav)}catch(e){addEventListener('resize',()=>moveInk(true))}
+try{new ResizeObserver(()=>{moveInk(true);tabEdges()}).observe(tabNav)}catch(e){addEventListener('resize',()=>{moveInk(true);tabEdges()})}
+/* on phones the tabs are one swipeable row: fade the edges that hide tabs, keep the active tab in view */
+function tabEdges(){
+  const max=tabNav.scrollWidth-tabNav.clientWidth;
+  tabNav.classList.toggle('more-l',tabNav.scrollLeft>4);
+  tabNav.classList.toggle('more-r',max>4&&tabNav.scrollLeft<max-4);
+}
+function tabIntoView(){
+  const b=$('tab-'+curTab);if(!b||tabNav.scrollWidth<=tabNav.clientWidth+2)return;
+  const l=b.offsetLeft-24,r=b.offsetLeft+b.offsetWidth+24;
+  if(l<tabNav.scrollLeft||r>tabNav.scrollLeft+tabNav.clientWidth)tabNav.scrollTo({left:Math.max(0,l),behavior:reduce?'auto':'smooth'});
+}
+tabNav.addEventListener('scroll',tabEdges,{passive:true});
 try{document.fonts&&document.fonts.ready.then(()=>moveInk(true))}catch(e){}
 
 /* ---- items below the fold rise in when scrolled to; everything is visible at rest ---- */
@@ -1878,6 +1918,16 @@ function fClose(instant){
   setTimeout(done,370);
 }
 function fStep(d){if(fWrap.hidden||fBusy)return;fFill((fIdx+d+GCARDS.length)%GCARDS.length,d);sfx('tick')}
+/* phones: swipe left / right inside the reader to step between cards (not on tables that scroll sideways) */
+let fTouch=null;
+fBox.addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  fTouch=(e.touches.length===1&&!e.target.closest('.tblwrap,.formula,.gwrap'))?{x:t.clientX,y:t.clientY,at:Date.now()}:null;
+},{passive:true});
+fBox.addEventListener('touchend',e=>{
+  if(!fTouch)return;const t=e.changedTouches[0],dx=t.clientX-fTouch.x,dy=t.clientY-fTouch.y,ms=Date.now()-fTouch.at;fTouch=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(dy)&&ms<700)fStep(dx<0?1:-1);
+},{passive:true});
 $('f-close').addEventListener('click',()=>{sfx('click');fClose(false)});
 $('f-back').addEventListener('click',()=>fClose(false));
 $('f-prev').addEventListener('click',()=>fStep(-1));

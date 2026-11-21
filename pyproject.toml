@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thinkbound"
+version = "0.1.0"
+description = "Risk-controlled reasoning compute with KV-cache continuation, evaluated at serving time"
+requires-python = ">=3.10"
+dependencies = [
+  "pyyaml>=6.0",
+  "datasets>=2.19",
+  "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+gpu = [
+  "vllm",            # pin the exact version you test with, e.g. vllm==<version>
+  "torch",
+  "transformers",
+  "math-verify",     # robust LaTeX answer checking
+]
+serve = ["openai>=1.30", "httpx"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

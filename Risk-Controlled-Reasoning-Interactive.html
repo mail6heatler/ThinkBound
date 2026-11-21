@@ -1,0 +1,1668 @@
+<title>ThinkBound Explainer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* Layout: one-screen app. Top bar (title, tabs, sound, present) + one view that fills the rest of the window. */
+:root{
+  --bg:#f4f6f9; --paper:#ffffff; --fg:#18202e; --muted:#5a6476; --line:#c3cad6; --soft:#e7ebf1;
+  --offline:#edf0f5; --online:#e9f1fb; --accent:#1d63c4; --hi:#dceafc; --ok:#23804b; --okbg:#e2f3e8;
+  --bad:#c2412b; --badbg:#fbe8e4; --gold:#b7791f; --goldbg:#fbf1dd; --violet:#6d47b5; --violetbg:#efe8fb;
+  --bot:#cfe1ff; --botline:#2a3a55; --botscreen:#17202e; --boteye:#7fe3ff; --cheek:#ff9db5;
+  --serif:"Source Serif 4",Georgia,serif; --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1319; --paper:#171c24; --fg:#e3e8f0; --muted:#98a2b3; --line:#384151; --soft:#222936;
+  --offline:#1b2029; --online:#152337; --accent:#6aa8f5; --hi:#1d3557; --ok:#5cc48a; --okbg:#173326;
+  --bad:#f08a74; --badbg:#3a1d18; --gold:#e3b057; --goldbg:#3a2d14; --violet:#b597ef; --violetbg:#2a2140;
+  --bot:#35507a; --botline:#cfe0ff; --botscreen:#0b1018; --boteye:#7fe3ff; --cheek:#ff8fab; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1319; --paper:#171c24; --fg:#e3e8f0; --muted:#98a2b3; --line:#384151; --soft:#222936;
+  --offline:#1b2029; --online:#152337; --accent:#6aa8f5; --hi:#1d3557; --ok:#5cc48a; --okbg:#173326;
+  --bad:#f08a74; --badbg:#3a1d18; --gold:#e3b057; --goldbg:#3a2d14; --violet:#b597ef; --violetbg:#2a2140;
+  --bot:#35507a; --botline:#cfe0ff; --botscreen:#0b1018; --boteye:#7fe3ff; --cheek:#ff8fab; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.45;overflow:hidden}
+main{height:100%;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{font-family:var(--serif);font-size:1.25rem;line-height:1.2;margin:0;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 auto}
+.tabs button{border-radius:999px;padding:5px 12px}
+.tools{display:flex;gap:6px}
+button,select{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:8px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"],button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+button.primary{background:var(--fg);border-color:var(--fg);color:var(--paper);min-width:92px}
+button:disabled{opacity:.4;cursor:default}
+.view{min-height:0;display:grid;gap:8px}
+.view[hidden]{display:none!important}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;min-height:0}
+.scroll{overflow:auto}
+.fig{background:var(--paper);border:1px solid var(--line);border-radius:12px;min-height:0;min-width:0;position:relative;overflow:hidden;display:flex}
+.fig>svg{width:100%;height:100%;display:block}
+.lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.note{font-size:12px;color:var(--muted);margin:0}
+svg text{font-family:var(--sans);fill:var(--fg)}
+.sep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
+
+/* ---- control bar ---- */
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px}
+.prog{flex:1 1 220px;min-width:0;display:grid;gap:5px}
+.progbar{height:5px;border-radius:3px;background:var(--soft);overflow:hidden}
+.progbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .35s}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dots button{width:26px;height:26px;padding:0;border-radius:50%;font-size:12.5px;line-height:1}
+.dots button.done{background:var(--hi);border-color:var(--accent)}
+.dots button.cur{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+
+/* ---- narrator ---- */
+.narr{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center}
+.botsvg{width:86px;height:76px;overflow:visible}
+.bubble{position:relative;background:var(--hi);border-radius:12px;padding:8px 11px;font-size:14px;font-weight:500;min-height:2.6em}
+.bubble::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:0;border-right-color:var(--hi)}
+.stepno{font-family:var(--mono);font-size:11.5px;color:var(--accent);font-weight:600;margin-top:8px}
+.stepttl{font-size:18px;font-weight:600;margin:1px 0 0;line-height:1.25;text-wrap:balance}
+.facts{display:grid;gap:7px;margin-top:8px}
+.fact{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;font-size:13.5px;align-items:baseline}
+.fact b{font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.tile{background:var(--soft);border-radius:8px;padding:6px 8px}
+.tile b{display:block;font-family:var(--mono);font-size:16px;font-variant-numeric:tabular-nums}
+.tile span{font-size:11px;color:var(--muted)}
+.cmp{display:grid;gap:3px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.cbar{height:9px;border-radius:5px;background:var(--soft);overflow:hidden}
+.cbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s}
+.cbar.full i{background:var(--muted)}
+.badge{display:inline-block;font-family:var(--mono);font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.badge.ok{background:var(--okbg);color:var(--ok)} .badge.bad{background:var(--badbg);color:var(--bad)} .badge.run{background:var(--hi);color:var(--accent)} .badge.warn{background:var(--goldbg);color:var(--gold)}
+
+/* ---- mascot ---- */
+.bot [data-m]{display:none}
+.bot.mood-happy [data-m~="happy"],.bot.mood-think [data-m~="think"],.bot.mood-worry [data-m~="worry"],.bot.mood-sad [data-m~="sad"],.bot.mood-party [data-m~="party"]{display:inline}
+.bot-body{fill:var(--bot);stroke:var(--botline);stroke-width:2.2}
+.bot-screen{fill:var(--botscreen)}
+.bot-eye{fill:var(--boteye);transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.bot-eyearc{fill:none;stroke:var(--boteye);stroke-width:2.6;stroke-linecap:round}
+.bot-mouth{fill:none;stroke:var(--boteye);stroke-width:2.2;stroke-linecap:round}
+.bot-mouthfill{fill:var(--boteye)}
+.bot-ln{fill:none;stroke:var(--botline);stroke-width:2.6;stroke-linecap:round}
+.bot-foot{fill:var(--botline)}
+.bot-led{fill:var(--gold);animation:led 1.2s ease-in-out infinite}
+.bot-cheek{fill:var(--cheek);opacity:.65}
+.bot-sweat{fill:#7cc7ff}
+.bot-dots circle{fill:var(--muted);animation:dotfade 1.2s infinite}
+.bot-dots circle:nth-child(2){animation-delay:.2s}.bot-dots circle:nth-child(3){animation-delay:.4s}
+.bot-spark path{fill:var(--gold);animation:led .6s ease-in-out infinite}
+.bot-bob{animation:bob 1.8s ease-in-out infinite}
+.bot.mood-party .bot-bob{animation:hop .5s ease-in-out infinite}
+.bot.mood-sad .bot-bob{animation:sag 2.4s ease-in-out infinite}
+.bot.mood-think .bot-led{animation-duration:.4s}
+.bot.walk .bot-bob{animation:hop .32s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes hop{50%{transform:translateY(-8px)}}
+@keyframes sag{50%{transform:translateY(2px)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes led{50%{opacity:.35}}
+@keyframes dotfade{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* ---- story svg ---- */
+.scard{fill:var(--paper);stroke:var(--line);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.sn{transition:opacity .35s}
+#story-svg.live .sn{opacity:.38}
+#story-svg.live .sn.done,#story-svg.live .sn.on{opacity:1}
+.sn.on .scard{fill:var(--hi);stroke:var(--accent);stroke-width:2.6}
+.sn.ok.on .scard{fill:var(--okbg);stroke:var(--ok)}
+.sn.bad.on .scard{fill:var(--badbg);stroke:var(--bad)}
+.newmark{fill:none;stroke:var(--violet);stroke-width:2;stroke-dasharray:5 4}
+.st{font-size:15px;font-weight:600}
+.ss{font-size:12px;fill:var(--muted)}
+.sh{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.04em;fill:var(--muted)}
+.se{font-size:22px}
+.sv{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+.sdyn{font-family:var(--mono);font-size:12px;font-weight:600;fill:var(--accent)}
+.sedge{fill:none;stroke:var(--line);stroke-width:2.2;marker-end:url(#sm-grey)}
+.sedge.done{stroke:var(--accent);stroke-opacity:.5;marker-end:url(#sm-acc)}
+.sedge.on{stroke:var(--accent);stroke-opacity:1;stroke-dasharray:8 6;animation:dash .5s linear infinite;marker-end:url(#sm-acc)}
+.sedge.good.done,.sedge.good.on{stroke:var(--ok);marker-end:url(#sm-ok)}
+.sedge.fail.done,.sedge.fail.on{stroke:var(--bad);marker-end:url(#sm-bad)}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.slab{font-family:var(--mono);font-size:11.5px;fill:var(--muted)}
+.pbar{fill:var(--line)} .pbar.hi{fill:var(--accent)}
+.tau{stroke:var(--violet);stroke-width:1.5;stroke-dasharray:4 3}
+.bbox{fill:var(--soft);stroke:var(--line)} .bbox.hi{fill:var(--accent);stroke:var(--accent)}
+.btxt{font-family:var(--mono);font-size:11px;text-anchor:middle} .btxt.hi{fill:var(--paper);font-weight:600}
+.meterbg{fill:var(--soft);stroke:var(--line)}
+.mkept{fill:var(--accent)} .mnew{fill:var(--accent);fill-opacity:.55}
+.mcap{stroke:var(--bad);stroke-width:2.5}
+.vfill{fill:var(--gold)} .vfill.ok{fill:var(--ok)} .vfill.bad{fill:var(--bad)}
+.lam{stroke:var(--fg);stroke-width:1.8}
+.fan{transform-box:fill-box;transform-origin:center}
+.sn.on .fan{animation:spin .55s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shake{animation:shake .5s 2}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.burst{position:absolute;pointer-events:none;font-size:22px;animation:burst 1.1s ease-out forwards;z-index:3}
+@keyframes burst{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1);opacity:0}}
+
+/* ---- story layout ---- */
+#v-story{grid-template-rows:minmax(0,1fr) auto}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:8px;min-height:0}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
+
+/* ---- playground ---- */
+#v-playground{grid-template-columns:minmax(300px,390px) minmax(0,1fr)}
+.pgleft{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
+.pgright{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;min-height:0}
+.slider{display:grid;gap:2px;margin-top:9px}
+.slider label{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:13.5px}
+.slider label span{font-family:var(--mono);color:var(--accent)}
+.slider input{width:100%;accent-color:var(--accent);margin:0}
+.slider small{color:var(--muted);font-size:11.5px;line-height:1.35}
+.trace{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.trace li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;align-items:start;background:var(--soft);border-radius:7px;padding:4px 8px;font-size:12.5px}
+.trace li.ok{background:var(--okbg)} .trace li.bad{background:var(--badbg)} .trace li.warn{background:var(--goldbg)}
+.pgtiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.chartbox{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:4px;min-height:0}
+.chartbox svg{width:100%;height:100%;min-height:0;display:block}
+.minibot{width:48px;height:42px;overflow:visible;flex:none}
+.cax{stroke:var(--line);stroke-width:1.2;fill:none}
+.cgrid{stroke:var(--soft);stroke-width:1}
+.ctick{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+.cpt{fill:var(--line)} .cpt.safe{fill:var(--accent);fill-opacity:.35} .cpt.cert{fill:var(--accent);fill-opacity:1;stroke:var(--fg);stroke-width:1.2}
+.ceps{stroke:var(--violet);stroke-width:1.5;stroke-dasharray:5 4}
+.ccur{fill:none;stroke:var(--fg);stroke-width:2}
+.verdict{font-size:14.5px;font-weight:600;margin:0}
+
+/* ---- race ---- */
+#v-race{grid-template-rows:minmax(0,1fr)}
+.racebox{display:grid;align-content:center;gap:6px;padding:16px 22px}
+.lanehead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600;font-size:15px}
+.lanehead span{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.runrow{position:relative;height:50px;margin-top:6px}
+.runner{position:absolute;bottom:-4px;left:0;transform:translateX(-50%);transition:none}
+.runner svg{width:56px;height:50px;overflow:visible;display:block}
+.track{position:relative;height:36px;background:var(--soft);border-radius:8px;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;border-right:2px solid var(--paper);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--paper);overflow:hidden;white-space:nowrap}
+.seg.fail{background:var(--bad)} .seg.win{background:var(--ok)} .seg.keep{background:var(--accent)}
+.seg i{position:absolute;inset:0;background:var(--soft);transform-origin:right}
+.capmark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg);opacity:.5}
+.result{font-size:17px;font-weight:600;margin:10px 0 0;min-height:1.5em}
+
+/* ---- offline ---- */
+#v-offline{grid-template-rows:minmax(0,1fr) auto}
+.oc{transition:opacity .35s}
+#off-svg.live .oc{opacity:.32}
+#off-svg.live .oc.done,#off-svg.live .oc.on{opacity:1}
+.oc.on .scard{fill:var(--hi);stroke:var(--accent);stroke-width:2.6}
+.ogrow{transform-box:fill-box;transform-origin:left center}
+.orise{transform-box:fill-box;transform-origin:center bottom}
+.oc.play .ogrow{animation:growx .8s ease-out both}
+.oc.play .orise{animation:growy .8s ease-out both}
+.oc.play .ocell{animation:fadein .3s ease-out both}
+.oc.play .odraw{stroke-dasharray:420;animation:draw 1.2s ease-out both}
+.oc.play .opop{animation:pop .4s ease-out both}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes growy{from{transform:scaleY(0)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes draw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+.opop{transform-box:fill-box;transform-origin:center}
+.yes{fill:var(--okbg);stroke:var(--ok)} .no{fill:var(--badbg);stroke:var(--bad)}
+.yt{font-size:11px;font-weight:600;fill:var(--ok);text-anchor:middle} .nt{font-size:11px;font-weight:600;fill:var(--bad);text-anchor:middle}
+.oline{fill:none;stroke:var(--accent);stroke-width:2.4}
+.trc{fill:var(--accent);fill-opacity:.25} .clc{fill:var(--violet);fill-opacity:.28} .tsc{fill:var(--gold);fill-opacity:.32}
+.oedge{fill:none;stroke:var(--violet);stroke-width:2;stroke-dasharray:6 4;marker-end:url(#om-vio)}
+
+/* ---- paper figure ---- */
+#v-figure{grid-template-rows:auto minmax(0,1fr)}
+svg#hw{min-width:0}
+.d-boff{fill:var(--offline)} .d-bon{fill:var(--online)}
+.d-srv{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:6 5}
+.d-card{fill:var(--paper);stroke:var(--line);stroke-width:1.4}
+.d-card.new{stroke:var(--violet);stroke-width:2}
+.d-card.ok{stroke:var(--ok);stroke-width:2;fill:var(--okbg)}
+.d-card.bad{stroke:var(--bad);stroke-width:2;fill:var(--badbg)}
+.d-t{font-size:15px;font-weight:600}
+.d-s{font-size:12px;fill:var(--muted)}
+.d-k{font-family:var(--mono);font-size:10.5px;fill:var(--muted)}
+.d-v{font-family:var(--mono);font-size:10.5px;fill:var(--fg)}
+.d-chip{fill:var(--soft)}
+.d-chipt{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.03em;fill:var(--muted)}
+.d-num{fill:var(--accent)} .d-numt{font-family:var(--mono);font-size:11px;font-weight:600;fill:var(--paper)}
+.d-ic{fill:none;stroke:var(--fg);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.d-ic.acc{stroke:var(--accent)} .d-ic.ok{stroke:var(--ok)} .d-ic.bad{stroke:var(--bad)} .d-ic.vio{stroke:var(--violet)}
+.d-ax{stroke:var(--line);stroke-width:1.2;fill:none}
+.d-bar{fill:var(--line)} .d-bar.hi{fill:var(--accent)}
+.d-tr{fill:var(--accent);fill-opacity:.22} .d-cal{fill:var(--violet);fill-opacity:.25} .d-tst{fill:var(--gold);fill-opacity:.3}
+.d-yes{fill:var(--okbg);stroke:var(--ok);stroke-width:1} .d-no{fill:var(--badbg);stroke:var(--bad);stroke-width:1}
+.d-yt{font-size:11px;font-weight:600;fill:var(--ok)} .d-nt{font-size:11px;font-weight:600;fill:var(--bad)}
+.d-thr{stroke:var(--violet);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+.d-line{fill:none;stroke:var(--accent);stroke-width:2.2}
+.d-dot{fill:var(--muted)} .d-dot.acc{fill:var(--accent)} .d-dot.ok{fill:var(--ok)} .d-dot.bad{fill:var(--bad)}
+.d-meter{fill:var(--soft);stroke:var(--line)} .d-fill{fill:var(--accent)} .d-hatch{fill:url(#d-hatch)}
+.d-cap{stroke:var(--bad);stroke-width:2}
+.d-a{fill:none;stroke:var(--fg);stroke-width:1.6;marker-end:url(#d-m)}
+.d-a.ok{stroke:var(--ok);marker-end:url(#d-mok)} .d-a.bad{stroke:var(--bad);marker-end:url(#d-mbad)}
+.d-a.acc{stroke:var(--accent);marker-end:url(#d-macc)} .d-a.vio{stroke:var(--violet);stroke-dasharray:6 4;marker-end:url(#d-mvio)}
+.d-a.dot{stroke:var(--muted);stroke-dasharray:2 4;marker-end:url(#d-m)}
+.d-el{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.d-el.vio{fill:var(--violet)} .d-el.ok{fill:var(--ok)} .d-el.bad{fill:var(--bad)} .d-el.acc{fill:var(--accent)}
+.d-band{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;fill:var(--muted)}
+.d-dia{fill:var(--paper);stroke:var(--fg);stroke-width:1.4}
+
+/* ---- paper overview ---- */
+h1 small{font-family:var(--sans);font-size:.8rem;font-weight:500;color:var(--muted);margin-left:6px}
+#v-paper{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-content:start;overflow:auto}
+#v-paper .panel{display:grid;gap:10px;align-content:start}
+.ptitle{font-family:var(--serif);font-size:1.55rem;line-height:1.22;margin:0;text-wrap:balance}
+.ptitle span{color:var(--accent)}
+.pitch{font-size:14.5px;margin:0;max-width:68ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.plist{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px}
+.plist b{font-weight:600}
+.tblwrap{overflow-x:auto}
+.ptbl{border-collapse:collapse;width:100%;font-size:13px;min-width:420px}
+.ptbl th,.ptbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.ptbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ptbl td.y{color:var(--ok);font-weight:600} .ptbl td.n{color:var(--bad);font-weight:600} .ptbl td.p{color:var(--gold);font-weight:600}
+.ptbl tr.us td{background:var(--hi)}
+.alts{font-family:var(--serif);font-size:14.5px;margin:0;padding-left:20px;display:grid;gap:6px}
+
+/* ---- problem statement ---- */
+#v-problem{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:start;overflow:auto}
+#v-problem .panel{display:grid;gap:10px;align-content:start}
+.formula{font-family:var(--mono);font-size:12.5px;background:var(--soft);border-radius:8px;padding:10px 12px;margin:0;white-space:pre-wrap;overflow-x:auto;line-height:1.6}
+.formula b{color:var(--accent)}
+.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.run{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:4px;align-content:start;min-width:0}
+.run h3{margin:0;font-size:13.5px}
+.run ul{margin:0;padding-left:16px;font-size:12.5px;display:grid;gap:2px}
+.run.cpu{background:var(--offline)} .run.gpu{background:var(--online)} .run.lap{background:var(--goldbg)}
+@media (max-width:640px){.runs{grid-template-columns:1fr}}
+
+/* ---- small screens: stack and allow scrolling ---- */
+@media (max-width:900px),(max-height:540px){
+  body{overflow:auto} main{height:auto}
+  .stage,#v-playground,#v-paper,#v-problem{grid-template-columns:1fr}
+  .fig{min-height:300px}
+  #story-fig,#off-fig{height:62vw;max-height:520px}
+  #hw-fig{height:75vw}
+  .chartbox svg{height:280px}
+  .pgtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  .sedge.on,.sn.on .fan,.bot-bob,.bot-eye,.bot-led,.bot-dots circle,.bot-spark path{animation:none!important}
+  .shake,.burst,.oc.play .ogrow,.oc.play .orise,.oc.play .ocell,.oc.play .odraw,.oc.play .opop{animation:none}
+}
+</style>
+
+<main id="app">
+<div class="top">
+  <h1>🤖 ThinkBound<small>certified reasoning compute at serving time</small></h1>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="tab-paper" data-tab="paper" aria-selected="true">📄 Paper</button>
+    <button role="tab" id="tab-problem" data-tab="problem" aria-selected="false">🎯 Problem</button>
+    <button role="tab" id="tab-story" data-tab="story" aria-selected="false">🎬 Story</button>
+    <button role="tab" id="tab-playground" data-tab="playground" aria-selected="false">🧪 Playground</button>
+    <button role="tab" id="tab-race" data-tab="race" aria-selected="false">🏁 Restart vs continue</button>
+    <button role="tab" id="tab-offline" data-tab="offline" aria-selected="false">🏗️ Offline prep</button>
+    <button role="tab" id="tab-figure" data-tab="figure" aria-selected="false">🗺️ Paper figure</button>
+  </nav>
+  <div class="tools">
+    <button id="snd" type="button" aria-pressed="true" title="Sound on/off">🔊 Sound</button>
+    <button id="fs" type="button">⛶ Present</button>
+  </div>
+</div>
+
+<!-- ================= PAPER ================= -->
+<section id="v-paper" class="view" role="tabpanel" aria-labelledby="tab-paper">
+  <div class="panel">
+    <div class="chips"><span class="badge run">about 2 months · an estimate, not a deadline</span><span class="badge ok">free compute only: laptop + Kaggle / Colab</span><span class="badge">then arXiv preprint + public code</span><span class="badge warn">target: ICML 2027 · fallback: workshop or TMLR</span></div>
+    <h2 class="ptitle"><span>ThinkBound:</span> Certified Reasoning Compute at Serving Time via Risk-Controlled KV-Cache Continuation</h2>
+    <p class="pitch">Reasoning models spend most of their cost thinking, and most questions need far less than the full budget. ThinkBound decides per request where to start on a ladder of token caps, when an answer is good enough, when to keep thinking from the KV cache, and when to abstain. It is calibrated so that, with probability at least 1 − δ, accuracy drops by at most ε compared with always running the full budget, and it is measured inside a vLLM server under real load.</p>
+    <span class="lbl">What is new</span>
+    <ol class="plist">
+      <li><b>Certified start, stop and abstain in one policy.</b> A prefill probe picks each request's starting cap (τ), a read-out score decides acceptance (λ), the request continues from the KV cache or abstains. The (τ, λ) grid is certified jointly with fixed-sequence Learn-then-Test. Prior certified work only stops; none chooses where to start.</li>
+      <li><b>Abstention inside the guarantee.</b> Abstaining counts as a loss, so the bound still holds, and wrong-but-accepted answers are reported separately. The closest paper excludes abstention by design.</li>
+      <li><b>The guarantee checked where it is used.</b> A vLLM load test reports throughput, p50/p99 and goodput and re-measures the realised risk on served requests. The closest paper reports only time per token and does not test its bound online.</li>
+      <li><b>Which signal pays for itself.</b> Prefill probe vs. answer confidence vs. a small verifier, each with its own cost counted.</li>
+    </ol>
+    <p class="note">Certified stopping and continuing from the KV cache are now prior work (Learning to Stop, Nov 2026) and are used here as building blocks. The 🎯 Problem tab has the full problem statement.</p>
+    <span class="lbl">Research questions</span>
+    <ol class="plist">
+      <li>Can accuracy loss stay ≤ ε with a finite-sample guarantee while choosing among many (τ, λ) policies?</li>
+      <li>Do token savings survive batching and latency targets in a real server?</li>
+      <li>How much does continuing from the KV cache save over restarting?</li>
+      <li>Which correctness signal is worth its cost?</li>
+      <li>What happens to the guarantee when test questions differ from calibration questions?</li>
+    </ol>
+  </div>
+  <div class="panel">
+    <span class="lbl">Closest work and the gap</span>
+    <div class="tblwrap"><table class="ptbl">
+      <thead><tr><th>Work</th><th>Guarantee vs full budget</th><th>Start budget per request</th><th>Continues from KV cache</th><th>Abstains</th><th>Tested under serving load</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://arxiv.org/abs/2606.30852">Learning to Stop</a> (arXiv, Nov 2026)</td><td class="y">Yes</td><td class="n">No</td><td class="y">Yes</td><td class="n">No</td><td class="p">Time per token only</td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2602.03814">Conformal Thinking</a> (ICML 2026)</td><td class="y">Yes</td><td class="n">No</td><td>–</td><td class="p">Stops "unsolvable"</td><td class="n">No</td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2412.20993">Dynasor / Certaindex</a> (NeurIPS 2025)</td><td class="n">No</td><td class="p">Adapts while reasoning</td><td>–</td><td class="p">Ends unpromising queries</td><td class="y">Yes</td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2609.27981">Risk-controlled KV eviction</a> (arXiv, Sep 2026)</td><td class="p">Yes, for KV retention</td><td class="n">No</td><td>–</td><td class="n">No</td><td class="n">No</td></tr>
+        <tr class="us"><td><b>ThinkBound (ours)</b></td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes, risk re-measured</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">– = not checked yet. Learning to Stop (Dong et al., v3) certifies lost-correct risk with Learn-then-Test and continues by KV-cache fork, but uses one static budget, excludes abstention, and its vLLM run reports mean time per token without testing the bound.</p>
+    <span class="lbl">Alternative titles</span>
+    <ul class="alts">
+      <li>Think Just Enough, With a Guarantee: Risk-Controlled Reasoning Budgets for Latency-Bound LLM Serving</li>
+      <li>From Token Savings to Latency Savings: Certified Adaptive Reasoning Compute in Production LLM Serving</li>
+    </ul>
+    <p class="note">The other tabs: 🎯 the full problem statement (why it matters, impact, success criteria, risks), 🎬 one request end to end, 🧪 the knobs and the guarantee, 🏁 restart vs. continue, 🏗️ the offline preparation, 🗺️ the figure for the paper.</p>
+  </div>
+</section>
+
+<!-- ================= PROBLEM ================= -->
+<section id="v-problem" class="view" role="tabpanel" aria-labelledby="tab-problem" hidden>
+  <div class="panel">
+    <span class="lbl">The problem</span>
+    <p class="pitch"><b>Reasoning models spend thousands of thinking tokens on every answer, most questions need far less, and no deployable method cuts that compute per request with a stated bound on the accuracy lost, measured where the cost is paid: in a serving system under load.</b></p>
+    <p class="pitch">For each request, a policy π decides where to start on the cap ladder, when an answer is good enough, when to keep thinking from the KV cache, and when to abstain. It should use as little compute as possible while keeping the accuracy loss against the full budget within ε:</p>
+<pre class="formula">minimise   E[ cost<sub>π</sub>(x) ]        (GPU time, not only tokens)
+subject to P( R(π) ≤ <b>ε</b> ) ≥ 1 − <b>δ</b>
+where      R(π) = P[ full budget right, policy not right ]</pre>
+    <span class="lbl">Why it matters now</span>
+    <ul class="plist">
+      <li><b>Thinking is the main inference cost.</b> Every token is a decode step, and long sequences hold KV-cache memory that limits how many requests a GPU can batch.</li>
+      <li><b>Most thinking is wasted on easy questions.</b> More test-time compute helps on hard problems (<a href="https://arxiv.org/abs/2408.03314">Snell et al., 2024</a>), but models overthink simple ones (<a href="https://arxiv.org/abs/2503.16419">Sui et al., 2025</a>).</li>
+      <li><b>Today's controls are blunt.</b> A fixed cap wastes tokens on easy questions and truncates hard ones; budget forcing (<a href="https://arxiv.org/abs/2501.19393">s1</a>) and confidence-based early exit give no bound on the accuracy they cost.</li>
+      <li><b>Operators need a promise.</b> A provider switches on a cost cut only if it can state, and later check, how much accuracy it may lose.</li>
+      <li><b>Token savings are not latency savings.</b> Batching, KV memory, read-out checks and restarts all sit between "fewer tokens" and "faster, cheaper service".</li>
+    </ul>
+    <span class="lbl">How it carries forward (to about 2029)</span>
+    <ul class="plist">
+      <li><b>Agents multiply thinking.</b> The same policy applies per step, with risk redefined at task level: the planned follow-up paper.</li>
+      <li><b>Traffic drifts.</b> The closest paper saw its risk target broken in 18 of 44 cross-task pairs until it recalibrated. Our shift test measures this; online recalibration is the extension.</li>
+      <li><b>Models change every few months.</b> A new model needs one collection pass and a recalibration, no retraining. Released trajectories make that cheaper for others.</li>
+      <li><b>Accuracy claims get audited.</b> A finite-sample bound with stated assumptions can be documented and re-checked on fresh labelled data.</li>
+    </ul>
+    <span class="lbl">Expected impact</span>
+    <div class="tblwrap"><table class="ptbl">
+      <thead><tr><th>Who</th><th>What they gain</th></tr></thead>
+      <tbody>
+        <tr><td>Serving teams</td><td>Less GPU time per request and higher goodput, at an accuracy-loss bound ε they choose and can verify</td></tr>
+        <tr><td>Users</td><td>Faster answers on easy questions; an honest "not confident" instead of a silent wrong answer on the hardest</td></tr>
+        <tr><td>Researchers</td><td>A serving-level test protocol for adaptive reasoning and released checkpointed trajectories</td></tr>
+        <tr><td>Energy and cost</td><td>Fewer decode steps per answer at a known accuracy cost</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Gain sizes are unknown until the pilot and the load test run; the paper reports them, including where savings shrink under load.</p>
+  </div>
+  <div class="panel">
+    <span class="lbl">Where each stage runs: free compute only</span>
+    <div class="runs">
+      <div class="run cpu"><h3>💻 Laptop CPU</h3><ul><li>Code + tests</li><li>Dataset + splits</li><li>Policy simulation</li><li>Calibration (seconds)</li><li>Evaluation, figures, paper</li></ul></div>
+      <div class="run gpu"><h3>☁️ Kaggle T4 (free)</h3><ul><li>Pilot: 200 questions</li><li>R1-Distill-1.5B, ~4K q</li><li>Qwen3-4B, ~2K q</li><li>Probe features</li><li>vLLM load test</li></ul></div>
+      <div class="run lap"><h3>🎮 Laptop GPU 6 GB</h3><ul><li>Optional debugging</li><li>1.5B only</li><li>Needs WSL2</li><li>Colab free = backup GPU</li></ul></div>
+    </div>
+    <p class="note">Kaggle gives roughly 30 GPU-hours a week on T4 or P100 (check your quota page). T4 has no bf16, so models run in fp16; the pilot checks that this is stable. Qwen3-4B replaces Qwen3-8B, which does not fit a free GPU comfortably. Every latency number names the T4 it ran on.</p>
+    <span class="lbl">Success criteria</span>
+    <div class="tblwrap"><table class="ptbl">
+      <thead><tr><th>Claim</th><th>Passes when</th></tr></thead>
+      <tbody>
+        <tr><td>Guarantee holds</td><td>Realised excess error ≤ ε in ≥ 90% of 20+ splits (δ = 0.1), both models</td></tr>
+        <tr class="us"><td><b>Start cap adds value</b></td><td><b>Joint (τ, λ) uses fewer tokens than the best certified stop-only policy at the same ε</b>: the key novelty test</td></tr>
+        <tr><td>Savings survive serving</td><td>Higher goodput and lower p99 than the full budget at every request rate, realised risk on served requests still ≤ ε</td></tr>
+        <tr><td>Continuation matters</td><td>Continue beats restart in GPU time and p99 at equal accuracy</td></tr>
+        <tr><td>Probe pays for itself</td><td>Probe policies save more than the probe costs vs confidence-only</td></tr>
+      </tbody>
+    </table></div>
+    <span class="lbl">Scope and assumptions</span>
+    <ul class="plist">
+      <li><b>Models:</b> DeepSeek-R1-Distill-Qwen-1.5B (main) and Qwen3-4B in thinking mode (second).</li>
+      <li><b>Data:</b> MATH train + DeepScaleR pool; MATH-500 held out; GPQA for the shift test. Caps 1K / 2K / 4K / 8K / 16K.</li>
+      <li><b>Assumption:</b> calibration and test questions are exchangeable; the bound is an average over questions, not per answer.</li>
+      <li><b>Sample size:</b> with δ = 0.1, n = 500 allows about one loss at ε = 1%, so n ≥ 2,000 or ε of 2–5%.</li>
+      <li><b>Out of scope:</b> agents, online recalibration, open-ended tasks, models above ~4B, any paid compute.</li>
+    </ul>
+    <span class="lbl">Risks and fallbacks</span>
+    <div class="tblwrap"><table class="ptbl">
+      <thead><tr><th>Risk</th><th>Fallback</th></tr></thead>
+      <tbody>
+        <tr><td>More overlapping papers appear</td><td>Re-scan arXiv monthly; lead with start cap, abstention and the serving-level check</td></tr>
+        <tr><td>Probe barely predicts success</td><td>Report it; abstention and the serving check still stand</td></tr>
+        <tr><td>Free GPU quota runs out</td><td>Checkpointed collection resumes next week; Colab free as backup; trim the pool before trimming splits</td></tr>
+        <tr><td>Qwen3-4B too slow on T4</td><td>Smaller question set for the second model, or Qwen3-1.7B</td></tr>
+        <tr><td>Savings vanish under load</td><td>Publish as a negative serving result with the reasons</td></tr>
+        <tr><td>Guarantee fails under shift</td><td>Expected; report it, propose recalibration</td></tr>
+      </tbody>
+    </table></div>
+    <span class="lbl">Still to verify before citing</span>
+    <ul class="plist">
+      <li>Learning to Stop v3: method and vLLM details, read partly from a summary.</li>
+      <li>Conformal Thinking and Dynasor: KV continuation, and whether early termination is abstention.</li>
+      <li>Any other 2026 paper choosing a start budget per request with a guarantee.</li>
+      <li>Whether the title should still lead with "KV-Cache Continuation".</li>
+    </ul>
+    <p class="note">Sources opened 21 Nov 2026: <a href="https://arxiv.org/abs/2606.30852">2606.30852</a>, <a href="https://arxiv.org/abs/2609.27981">2609.27981</a>, <a href="https://arxiv.org/abs/2605.26849">2605.26849</a>; abstract pages: <a href="https://arxiv.org/abs/2602.03814">2602.03814</a>, <a href="https://arxiv.org/abs/2412.20993">2412.20993</a>.</p>
+  </div>
+</section>
+
+<!-- ================= STORY ================= -->
+<section id="v-story" class="view" role="tabpanel" aria-labelledby="tab-story" hidden>
+  <div class="stage">
+    <div class="fig" id="story-fig">
+<svg id="story-svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1000 530" role="img" aria-label="Online pipeline: question, estimate, allocate, reason, verify, then answer, continue or abstain">
+    <defs>
+      <marker id="sm-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--line)"/></marker>
+      <marker id="sm-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--accent)"/></marker>
+      <marker id="sm-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ok)"/></marker>
+      <marker id="sm-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+    </defs>
+    <rect x="8" y="8" width="984" height="514" rx="12" style="fill:var(--online)"/>
+    <text x="28" y="40" class="sh" style="font-size:11.5px">ONLINE · ONE vLLM SERVER · THE FULL-BUDGET RUN IS NEVER NEEDED</text>
+
+    <g id="edges">
+      <path id="e1" class="sedge" d="M170 130H206"/>
+      <path id="e2" class="sedge" d="M380 130H416"/>
+      <path id="e3" class="sedge" d="M580 130H616"/>
+      <path id="e4" class="sedge" d="M860 190V266"/>
+      <path id="e5" class="sedge good" d="M880 390V436"/>
+      <path id="e6" class="sedge fail" d="M620 330H546"/>
+      <path id="e7" class="sedge" d="M418 330H384"/>
+      <path id="e8" class="sedge" d="M295 270V232H720V194"/>
+      <path id="e9" class="sedge fail" d="M480 376V436"/>
+    </g>
+    <text x="888" y="420" class="slab" style="fill:var(--ok)">pass ✓</text>
+    <text x="583" y="320" text-anchor="middle" class="slab" style="fill:var(--bad)">fail ✗</text>
+    <text x="401" y="320" text-anchor="middle" class="slab">yes</text>
+    <text x="488" y="414" class="slab" style="fill:var(--bad)">no</text>
+    <text x="508" y="226" text-anchor="middle" class="slab" style="fill:var(--violet)">continue · ≤ K_max rounds</text>
+
+    <!-- question -->
+    <g id="n-q" class="sn">
+      <rect x="30" y="70" width="140" height="120" rx="12" class="scard"/>
+      <text x="46" y="104" class="se">📥</text>
+      <text x="78" y="102" class="st">Question</text>
+      <text x="46" y="124" class="sh">USER · API</text>
+      <text x="46" y="150" class="ss" id="q-txt1">from a user</text>
+      <text x="46" y="168" class="ss" id="q-txt2"></text>
+    </g>
+    <!-- estimate -->
+    <g id="n-est" class="sn new">
+      <rect x="210" y="70" width="170" height="120" rx="12" class="scard"/>
+      <rect x="210" y="70" width="170" height="120" rx="12" class="newmark"/>
+      <text x="226" y="104" class="se">🔍</text>
+      <text x="258" y="102" class="st">Estimate</text>
+      <text x="226" y="124" class="sh">GPU · PREFILL</text>
+      <text x="226" y="146" class="sv">1K</text><rect id="pb0" class="pbar" x="250" y="139" width="0" height="8" rx="2"/><text id="pv0" x="372" y="146" text-anchor="end" class="sv"></text>
+      <text x="226" y="158" class="sv">2K</text><rect id="pb1" class="pbar" x="250" y="151" width="0" height="8" rx="2"/><text id="pv1" x="372" y="158" text-anchor="end" class="sv"></text>
+      <text x="226" y="170" class="sv">4K</text><rect id="pb2" class="pbar" x="250" y="163" width="0" height="8" rx="2"/><text id="pv2" x="372" y="170" text-anchor="end" class="sv"></text>
+      <text x="226" y="182" class="sv">8K</text><rect id="pb3" class="pbar" x="250" y="175" width="0" height="8" rx="2"/><text id="pv3" x="372" y="182" text-anchor="end" class="sv"></text>
+      <line x1="314" y1="134" x2="314" y2="186" class="tau"/><text x="318" y="124" class="sv" style="fill:var(--violet)">τ .80</text>
+    </g>
+    <!-- allocate -->
+    <g id="n-alloc" class="sn">
+      <rect x="420" y="70" width="160" height="120" rx="12" class="scard"/>
+      <text x="436" y="104" class="se">🎚️</text>
+      <text x="468" y="102" class="st">Allocate</text>
+      <text x="436" y="124" class="sh">CPU · CONTROLLER</text>
+      <rect id="bb0" class="bbox" x="436" y="140" width="31" height="24" rx="4"/><text id="bt0" class="btxt" x="451.5" y="156">1K</text>
+      <rect id="bb1" class="bbox" x="471" y="140" width="31" height="24" rx="4"/><text id="bt1" class="btxt" x="486.5" y="156">2K</text>
+      <rect id="bb2" class="bbox" x="506" y="140" width="31" height="24" rx="4"/><text id="bt2" class="btxt" x="521.5" y="156">4K</text>
+      <rect id="bb3" class="bbox" x="541" y="140" width="31" height="24" rx="4"/><text id="bt3" class="btxt" x="556.5" y="156">8K</text>
+      <text id="alloc-txt" x="436" y="182" class="sdyn"></text>
+    </g>
+    <!-- reason -->
+    <g id="n-reason" class="sn">
+      <rect x="620" y="70" width="350" height="120" rx="12" class="scard"/>
+      <text x="636" y="104" class="se">🧠</text>
+      <text x="668" y="102" class="st">Reason (LLM)</text>
+      <text x="636" y="124" class="sh">GPU · vLLM DECODE</text>
+      <g class="fan"><circle cx="924" cy="96" r="10" style="fill:none;stroke:var(--muted);stroke-width:1.5"/><path d="M924 86v20M914 96h20" style="stroke:var(--muted);stroke-width:1.5"/></g>
+      <g class="fan"><circle cx="950" cy="96" r="10" style="fill:none;stroke:var(--muted);stroke-width:1.5"/><path d="M950 86v20M940 96h20" style="stroke:var(--muted);stroke-width:1.5"/></g>
+      <text id="m-txt" x="950" y="128" text-anchor="end" class="sdyn"></text>
+      <rect x="640" y="138" width="310" height="16" rx="4" class="meterbg"/>
+      <rect id="m-kept" x="640" y="138" width="0" height="16" rx="4" class="mkept"/>
+      <rect id="m-new" x="640" y="138" width="0" height="16" class="mnew"/>
+      <line id="m-cap" x1="640" y1="132" x2="640" y2="160" class="mcap" style="opacity:0"/>
+      <text x="678.75" y="168" text-anchor="middle" class="sv">1K</text><text x="717.5" y="168" text-anchor="middle" class="sv">2K</text><text x="795" y="168" text-anchor="middle" class="sv">4K</text><text x="950" y="168" text-anchor="end" class="sv">8K</text>
+      <text x="640" y="184" class="sv">💾 KV cache stays in GPU memory</text>
+    </g>
+    <!-- verify -->
+    <g id="n-ver" class="sn">
+      <rect x="620" y="270" width="350" height="120" rx="12" class="scard"/>
+      <text x="636" y="304" class="se">🛡️</text>
+      <text x="668" y="302" class="st">Read out + check</text>
+      <text x="636" y="324" class="sh">GPU · SHORT ANSWER BRANCH</text>
+      <text id="v-txt" x="950" y="326" text-anchor="end" class="sdyn"></text>
+      <rect x="640" y="338" width="310" height="12" rx="6" class="meterbg"/>
+      <rect id="v-fill" x="640" y="338" width="0" height="12" rx="6" class="vfill"/>
+      <line x1="919" y1="332" x2="919" y2="356" class="lam"/>
+      <text x="919" y="370" text-anchor="middle" class="sv">λ 0.90</text>
+      <text x="640" y="370" class="sv">0</text>
+      <text x="640" y="384" class="ss" style="font-size:11px">branch discarded, main run kept</text>
+    </g>
+    <!-- decision -->
+    <g id="n-dec" class="sn">
+      <polygon points="418,330 480,284 542,330 480,376" class="scard"/>
+      <text x="480" y="326" text-anchor="middle" class="st" style="font-size:13px">Budget</text>
+      <text x="480" y="343" text-anchor="middle" class="st" style="font-size:13px">left? ❓</text>
+    </g>
+    <!-- continue -->
+    <g id="n-cont" class="sn new">
+      <rect x="210" y="270" width="170" height="120" rx="12" class="scard"/>
+      <rect x="210" y="270" width="170" height="120" rx="12" class="newmark"/>
+      <text x="226" y="304" class="se">🔁</text>
+      <text x="258" y="302" class="st">Continue</text>
+      <text x="226" y="324" class="sh">GPU · SAME RUN</text>
+      <text x="226" y="348" class="ss">keep old tokens,</text>
+      <text x="226" y="364" class="ss">raise the cap</text>
+      <text id="c-txt" x="226" y="382" class="sdyn"></text>
+    </g>
+    <!-- answer -->
+    <g id="n-ans" class="sn ok">
+      <rect x="790" y="440" width="180" height="70" rx="12" class="scard"/>
+      <text x="806" y="474" class="se">✅</text>
+      <text x="840" y="472" class="st">Answer</text>
+      <text x="840" y="492" class="ss">verified, returned</text>
+    </g>
+    <!-- abstain -->
+    <g id="n-abs" class="sn bad new">
+      <rect x="400" y="440" width="160" height="70" rx="12" class="scard"/>
+      <rect x="400" y="440" width="160" height="70" rx="12" class="newmark"/>
+      <text x="416" y="474" class="se">🚩</text>
+      <text x="450" y="472" class="st">Abstain</text>
+      <text x="450" y="492" class="ss">“not confident”</text>
+    </g>
+    <text x="28" y="508" class="ss" style="font-size:11.5px"><tspan style="fill:var(--violet)">- - -</tspan> purple dashed outline = new in this work</text>
+
+    <g id="pkt" transform="translate(186 116)"><g transform="scale(0.52)" id="pkt-bot"></g></g>
+  </svg>
+    </div>
+    <div class="side">
+      <div class="panel" aria-live="polite">
+        <div class="narr">
+          <svg class="botsvg" id="bot-story" viewBox="-58 -66 116 98" aria-hidden="true"></svg>
+          <div class="bubble" id="say-story">Hi, I’m Toki! Press ▶ Play and I’ll carry a question through the system.</div>
+        </div>
+        <div class="stepno" id="x-no">Ready</div>
+        <h2 class="stepttl" id="x-ttl">Pick a question below, then press Play</h2>
+      </div>
+      <div class="panel scroll">
+        <div class="facts">
+          <div class="fact"><span>🔎</span><span><b>What it does:</b> <span id="x-what">A question travels through the system, one step at a time.</span></span></div>
+          <div class="fact"><span>💡</span><span><b>Why it matters:</b> <span id="x-why">You’ll see where tokens are saved, checked and kept.</span></span></div>
+          <div class="fact"><span>🖥️</span><span><b>Runs on:</b> <span id="x-hw">One inference server: GPU + CPU</span></span></div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-top:10px"><span class="lbl">Live tracker</span><span class="badge" id="x-badge">Waiting</span></div>
+        <div class="tiles">
+          <div class="tile"><b id="x-budget">–</b><span>cap</span></div>
+          <div class="tile"><b id="x-tokens">0</b><span>tokens</span></div>
+          <div class="tile"><b id="x-checks">0</b><span>checks</span></div>
+          <div class="tile"><b id="x-score">–</b><span>score</span></div>
+        </div>
+        <div class="cmp">
+          <div>⚡ This system: <b id="x-ours">0</b> tokens</div>
+          <div class="cbar"><i id="x-ours-bar"></i></div>
+          <div>🐢 Full reasoning: <b id="x-full">–</b> tokens</div>
+          <div class="cbar full"><i id="x-full-bar"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel ctrl">
+    <div class="row">
+      <button id="sc-easy" data-sc="easy" aria-pressed="true">🟢 Easy</button>
+      <button id="sc-hard" data-sc="hard" aria-pressed="false">🟠 Hard</button>
+      <button id="sc-too" data-sc="too" aria-pressed="false">🔴 Too hard</button>
+    </div>
+    <span class="sep"></span>
+    <div class="row">
+      <button id="s-prev" type="button">⏮ Back</button>
+      <button id="s-play" type="button" class="primary">▶ Play</button>
+      <button id="s-next" type="button">Next ⏭</button>
+      <button id="s-reset" type="button" title="Restart">↺</button>
+    </div>
+    <div class="prog">
+      <div class="progbar"><i id="s-progbar"></i></div>
+      <div class="dots" id="s-dots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PLAYGROUND ================= -->
+<section id="v-playground" class="view" role="tabpanel" aria-labelledby="tab-playground" hidden>
+  <div class="pgleft">
+    <div class="panel">
+      <span class="lbl">1 · Pick a question</span>
+      <div class="row" style="margin-top:6px" id="pg-q">
+        <button data-q="easy" aria-pressed="true">🟢 Easy</button>
+        <button data-q="medium" aria-pressed="false">🟡 Medium</button>
+        <button data-q="hard" aria-pressed="false">🟠 Hard</button>
+        <button data-q="too" aria-pressed="false">🔴 Too hard</button>
+      </div>
+      <div style="margin-top:10px"><span class="lbl">2 · Turn the knobs</span></div>
+      <div class="slider">
+        <label for="pg-tau">🎚️ τ: how sure before starting <span id="pg-tau-v">0.80</span></label>
+        <input id="pg-tau" type="range" min="0.5" max="0.98" step="0.01" value="0.80">
+        <small>Start at the cheapest budget with success chance ≥ τ.</small>
+      </div>
+      <div class="slider">
+        <label for="pg-lam">🛡️ λ: pass mark for the checker <span id="pg-lam-v">0.90</span></label>
+        <input id="pg-lam" type="range" min="0.5" max="0.98" step="0.01" value="0.90">
+        <small>Accept only if the score ≥ λ. Higher = fewer wrong answers.</small>
+      </div>
+      <div class="slider">
+        <label for="pg-eps">🎯 ε: accuracy loss you allow <span id="pg-eps-v">2.0%</span></label>
+        <input id="pg-eps" type="range" min="0.5" max="10" step="0.5" value="2">
+        <small>The promise: lose at most ε vs. the full-budget run.</small>
+      </div>
+      <div class="slider">
+        <label for="pg-n">📏 n: calibration questions <span id="pg-n-v">2,000</span></label>
+        <input id="pg-n" type="range" min="250" max="4000" step="250" value="2000">
+        <small>Certified = an exact binomial test at δ = 0.1 says the true loss is ≤ ε. Small n certifies little.</small>
+      </div>
+    </div>
+    <div class="panel scroll" aria-live="polite">
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+        <div class="row" style="flex-wrap:nowrap"><svg class="minibot" id="bot-pg" viewBox="-58 -66 116 98" aria-hidden="true"></svg><span class="lbl">This question’s path</span></div>
+        <span class="badge" id="pg-badge">–</span>
+      </div>
+      <ul class="trace" id="pg-trace"></ul>
+      <div class="cmp">
+        <div>⚡ This system: <b id="pg-ours">0</b> tokens (incl. ~150 per check)</div>
+        <div class="cbar"><i id="pg-ours-bar"></i></div>
+        <div>🐢 Full reasoning: <b id="pg-full">0</b> tokens</div>
+        <div class="cbar full"><i id="pg-full-bar"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="pgright">
+    <div class="panel">
+      <span class="lbl">3 · Same knobs on 100 example questions (40 easy · 30 medium · 20 hard · 10 too hard)</span>
+      <div class="pgtiles" style="margin-top:6px">
+        <div class="tile"><b id="pp-tok">–</b><span>avg tokens (full <span id="pp-full">–</span>)</span></div>
+        <div class="tile"><b id="pp-acc">–</b><span>correct</span></div>
+        <div class="tile"><b id="pp-loss">–</b><span>accuracy lost</span></div>
+        <div class="tile"><b id="pp-abs">–</b><span>abstained 🚩</span></div>
+        <div class="tile"><b id="pp-wrong">–</b><span>wrong but accepted ⚠️</span></div>
+      </div>
+    </div>
+    <div class="panel chartbox">
+      <div class="row" style="justify-content:space-between"><p class="verdict" id="pp-verdict"></p><button id="pg-best" type="button">⭐ Use the cheapest certified pair</button></div>
+      <span class="note">Each dot = one (τ, λ) pair. Pale blue = under the ε line on these questions. Solid blue with a ring = certified with n calibration questions. ⭐ = cheapest certified pair. ◯ = your knobs.</span>
+      <svg id="pg-chart" viewBox="0 0 560 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Average tokens against accuracy lost for each tau, lambda pair"></svg>
+      <span class="note">Toy population to build intuition. Here each pair is tested on its own; ThinkBound tests pairs in a fixed order set on the train split, which keeps the guarantee valid across all of them.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RACE ================= -->
+<section id="v-race" class="view" role="tabpanel" aria-labelledby="tab-race" hidden>
+  <div class="panel racebox">
+    <p style="margin:0;font-size:15.5px;max-width:78ch">A hard question needs about <b>6,800</b> tokens. The first budget is too small, so the check fails and the system must try again. Two Tokis race: one restarts every time, one keeps its thinking and continues. In the paper the same comparison is measured in GPU-seconds and p99 latency under load, not only in tokens.</p>
+    <div class="row" style="margin-top:8px" id="race-start">
+      <span class="lbl">Start at</span>
+      <button data-s="1000" aria-pressed="true">1K</button>
+      <button data-s="2000" aria-pressed="false">2K</button>
+      <button data-s="4000" aria-pressed="false">4K</button>
+      <button id="race-go" class="primary" type="button">🏁 Race</button>
+    </div>
+    <div class="lanehead" style="margin-top:10px"><span>🔄 Restart each time (old way)</span><span id="r-a">0 tokens</span></div>
+    <div class="runrow" id="run-a"><div class="runner" id="runner-a"><svg viewBox="-58 -66 116 98" aria-hidden="true"></svg></div></div>
+    <div class="track" id="t-a"></div>
+    <div class="lanehead" style="margin-top:12px"><span>🔁 Continue from the KV cache (ours)</span><span id="r-b">0 tokens</span></div>
+    <div class="runrow" id="run-b"><div class="runner" id="runner-b"><svg viewBox="-58 -66 116 98" aria-hidden="true"></svg></div></div>
+    <div class="track" id="t-b"></div>
+    <p class="result" id="race-res"></p>
+    <p class="note">Red = thinking thrown away when a restart begins · green = the attempt that succeeds · blue = tokens kept and extended · black ticks = a cap where the checker runs. Both lanes run the same checks.</p>
+  </div>
+</section>
+
+<!-- ================= OFFLINE ================= -->
+<section id="v-offline" class="view" role="tabpanel" aria-labelledby="tab-offline" hidden>
+  <div class="stage">
+    <div class="fig" id="off-fig">
+<svg id="off-svg" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1000 420" role="img" aria-label="Offline preparation: dataset split, run every budget, train estimator, calibrate, evaluate, ship bundle">
+    <defs><marker id="om-vio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--violet)"/></marker>
+    <marker id="om-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--muted)"/></marker></defs>
+    <rect x="4" y="4" width="992" height="300" rx="12" style="fill:var(--offline)"/>
+    <text x="22" y="28" class="sh" style="font-size:11.5px">OFFLINE · RUN ONCE · FREE T4 GPU · FULL-BUDGET RUNS ALLOWED</text>
+    <g style="stroke:var(--muted);stroke-width:1.8;fill:none;marker-end:url(#om-grey)"><path d="M190 120H206"/><path d="M390 120H406"/><path d="M590 120H606"/><path d="M790 120H806"/></g>
+
+    <g id="o0" class="oc">
+      <rect x="14" y="44" width="176" height="248" rx="12" class="scard"/>
+      <text x="28" y="76" class="se">🗂️</text><text x="60" y="74" class="st">Split data</text>
+      <text x="28" y="94" class="sh">CPU · STORAGE</text>
+      <rect class="ogrow trc" x="28" y="116" width="80" height="22" rx="4"/><text x="34" y="131" class="sv" style="fill:var(--fg)">Train 40%</text>
+      <rect class="ogrow clc" x="28" y="148" width="60" height="22" rx="4" style="animation-delay:.2s"/><text x="96" y="163" class="sv" style="fill:var(--fg)">Calib 30%</text>
+      <rect class="ogrow tsc" x="28" y="180" width="60" height="22" rx="4" style="animation-delay:.4s"/><text x="96" y="195" class="sv" style="fill:var(--fg)">Test 30%</text>
+      <text x="28" y="220" class="sv">× 20 random splits</text>
+      <text x="28" y="252" class="ss">~10K pool, ~4K run</text><text x="28" y="268" class="ss">+ held-out test sets</text>
+    </g>
+
+    <g id="o1" class="oc">
+      <rect x="214" y="44" width="176" height="248" rx="12" class="scard"/>
+      <text x="228" y="76" class="se">🖥️</text><text x="260" y="74" class="st">One long run</text>
+      <text x="228" y="94" class="sh">FREE T4 · vLLM</text>
+      <text x="263" y="114" class="sv" text-anchor="middle">1K</text><text x="297" y="114" class="sv" text-anchor="middle">2K</text><text x="331" y="114" class="sv" text-anchor="middle">4K</text><text x="365" y="114" class="sv" text-anchor="middle">8K</text>
+      <g id="o1grid"></g>
+      <text x="228" y="252" class="ss">answer read out</text><text x="228" y="268" class="ss">at every cap</text>
+    </g>
+
+    <g id="o2" class="oc">
+      <rect x="414" y="44" width="176" height="248" rx="12" class="scard"/>
+      <rect x="414" y="44" width="176" height="248" rx="12" class="newmark"/>
+      <text x="428" y="76" class="se">🧩</text><text x="460" y="74" class="st">Train probe</text>
+      <text x="428" y="94" class="sh">1 GPU · MINUTES</text>
+      <path d="M432 116V232H578" class="cax"/>
+      <rect class="orise pbar" x="442" y="198" width="24" height="34"/>
+      <rect class="orise pbar" x="474" y="168" width="24" height="64" style="animation-delay:.15s"/>
+      <rect class="orise pbar hi" x="506" y="142" width="24" height="90" style="animation-delay:.3s"/>
+      <rect class="orise pbar" x="538" y="127" width="24" height="105" style="animation-delay:.45s"/>
+      <line x1="432" y1="144" x2="578" y2="144" class="tau"/><text x="436" y="139" class="sv" style="fill:var(--violet)">τ</text>
+      <text x="454" y="246" text-anchor="middle" class="sv">1K</text><text x="486" y="246" text-anchor="middle" class="sv">2K</text><text x="518" y="246" text-anchor="middle" class="sv">4K</text><text x="550" y="246" text-anchor="middle" class="sv">8K</text>
+      <text x="428" y="268" class="ss">chance of success</text><text x="428" y="284" class="ss">per budget</text>
+    </g>
+
+    <g id="o3" class="oc">
+      <rect x="614" y="44" width="176" height="248" rx="12" class="scard"/>
+      <rect x="614" y="44" width="176" height="248" rx="12" class="newmark"/>
+      <text x="628" y="76" class="se">🎛️</text><text x="660" y="74" class="st">Calibrate</text>
+      <text x="628" y="94" class="sh">CPU · SECONDS</text>
+      <path d="M632 112V232H778" class="cax"/>
+      <path class="odraw oline" d="M638 118C672 150 700 196 776 220"/>
+      <line x1="632" y1="200" x2="778" y2="200" class="tau"/><text x="636" y="214" class="sv" style="fill:var(--violet)">ε</text>
+      <circle class="opop" cx="712" cy="200" r="6" style="fill:var(--accent);animation-delay:1s"/>
+      <text x="718" y="190" class="sv opop" style="fill:var(--accent);animation-delay:1s">τ, λ ✓</text>
+      <text x="632" y="248" class="sv">cheap → safe</text>
+      <text x="628" y="268" class="ss">fixed-order tests,</text><text x="628" y="284" class="ss">cheapest certified</text>
+    </g>
+
+    <g id="o4" class="oc">
+      <rect x="814" y="44" width="176" height="248" rx="12" class="scard"/>
+      <text x="828" y="76" class="se">📊</text><text x="860" y="74" class="st">Evaluate</text>
+      <text x="828" y="94" class="sh">SPLITS + LOAD TEST</text>
+      <path d="M832 112V232H978" class="cax"/>
+      <circle class="opop" cx="852" cy="218" r="4" style="fill:var(--muted)"/><circle class="opop" cx="880" cy="200" r="4" style="fill:var(--muted);animation-delay:.15s"/><circle class="opop" cx="914" cy="184" r="4" style="fill:var(--muted);animation-delay:.3s"/><circle class="opop" cx="952" cy="172" r="4" style="fill:var(--muted);animation-delay:.45s"/>
+      <path class="odraw oline" d="M842 178C866 150 900 140 946 136" style="animation-delay:.5s"/>
+      <text x="846" y="132" class="sv" style="fill:var(--accent)">ours</text><text x="890" y="226" class="sv">fixed</text>
+      <text x="832" y="248" class="sv">tokens →</text>
+      <text x="828" y="268" class="ss">risk, tokens and</text><text x="828" y="284" class="ss">p99 latency</text>
+    </g>
+
+    <path d="M502 292V338" class="oedge"/><path d="M702 292V365H636" class="oedge"/>
+    <g id="o5" class="oc">
+      <rect x="370" y="340" width="262" height="66" rx="12" class="scard"/>
+      <rect x="370" y="340" width="262" height="66" rx="12" class="newmark"/>
+      <text x="386" y="381" class="se">📦</text><text x="420" y="368" class="st">Deployment bundle</text>
+      <text x="420" y="388" class="ss">probe weights · τ · λ · budgets</text>
+      <path d="M632 373H742" class="oedge"/>
+      <text x="750" y="370" class="st" style="font-size:14px">🖥️ Online server</text>
+      <text x="750" y="388" class="ss">full-budget run never needed</text>
+    </g>
+  </svg>
+    </div>
+    <div class="side">
+      <div class="panel" aria-live="polite">
+        <div class="narr">
+          <svg class="botsvg" id="bot-off" viewBox="-58 -66 116 98" aria-hidden="true"></svg>
+          <div class="bubble" id="say-off"></div>
+        </div>
+        <div class="stepno" id="ox-no"></div>
+        <h2 class="stepttl" id="ox-ttl"></h2>
+      </div>
+      <div class="panel scroll">
+        <div class="facts">
+          <div class="fact"><span>🔎</span><span><b>What it does:</b> <span id="ox-what"></span></span></div>
+          <div class="fact"><span>💡</span><span><b>Why it matters:</b> <span id="ox-why"></span></span></div>
+          <div class="fact"><span>🖥️</span><span><b>Runs on:</b> <span id="ox-hw"></span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel ctrl">
+    <div class="row">
+      <button id="o-prev" type="button">⏮ Back</button>
+      <button id="o-play" type="button" class="primary">▶ Play</button>
+      <button id="o-next" type="button">Next ⏭</button>
+    </div>
+    <div class="prog">
+      <div class="progbar"><i id="o-progbar"></i></div>
+      <div class="dots" id="o-dots"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAPER FIGURE ================= -->
+<section id="v-figure" class="view" role="tabpanel" aria-labelledby="tab-figure" hidden>
+  <p class="note">Clean, emoji-free version for the paper. Purple outline = new in this work · dashed purple arrows = set once offline, used on every question · dashed grey box = one inference server. Hardware sizes are examples.</p>
+  <div class="fig" id="hw-fig">
+<svg id="hw" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 1074" role="img" aria-label="Detailed pipeline: offline GPU-cluster preparation produces a deployment bundle; an online inference server estimates, allocates, reasons, verifies, continues from the KV cache, answers or abstains">
+<defs>
+  <marker id="d-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--fg)"/></marker>
+  <marker id="d-mok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ok)"/></marker>
+  <marker id="d-mbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+  <marker id="d-macc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--accent)"/></marker>
+  <marker id="d-mvio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--violet)"/></marker>
+  <pattern id="d-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--soft)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--accent);stroke-width:3"/></pattern>
+  <symbol id="i-db" viewBox="0 0 44 44"><ellipse cx="22" cy="10" rx="14" ry="5"/><path d="M8 10v24c0 3 6 5 14 5s14-2 14-5V10"/><path d="M8 22c0 3 6 5 14 5s14-2 14-5"/></symbol>
+  <symbol id="i-rack" viewBox="0 0 44 44"><rect x="6" y="4" width="32" height="10" rx="2"/><rect x="6" y="17" width="32" height="10" rx="2"/><rect x="6" y="30" width="32" height="10" rx="2"/><path d="M11 9h2M11 22h2M11 35h2M20 9h12M20 22h12M20 35h12"/></symbol>
+  <symbol id="i-net" viewBox="0 0 44 44"><circle cx="8" cy="13" r="3.5"/><circle cx="8" cy="31" r="3.5"/><circle cx="22" cy="8" r="3.5"/><circle cx="22" cy="22" r="3.5"/><circle cx="22" cy="36" r="3.5"/><circle cx="36" cy="22" r="3.5"/><path d="M11 13l8-4M11 13l8 8M11 31l8-8M11 31l8 4M25 8l8 12M25 22h8M25 36l8-12"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 44 44"><path d="M6 32a16 16 0 0 1 32 0"/><path d="M22 32l9-12"/><circle cx="22" cy="32" r="2.5"/><path d="M10 24l2 1.5M22 16v3M34 24l-2 1.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 44 44"><path d="M6 6v32h32"/><path d="M10 32l8-10 6 5 10-15"/></symbol>
+  <symbol id="i-laptop" viewBox="0 0 44 44"><rect x="8" y="8" width="28" height="19" rx="2"/><path d="M4 33h36l-3 4H7z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 44 44"><circle cx="19" cy="19" r="11"/><path d="M27 27l10 10"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 44 44"><path d="M6 12h32M6 22h32M6 32h32"/><circle cx="28" cy="12" r="3.5"/><circle cx="14" cy="22" r="3.5"/><circle cx="32" cy="32" r="3.5"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 44 44"><rect x="11" y="11" width="22" height="22" rx="3"/><rect x="17" y="17" width="10" height="10" rx="1"/><path d="M16 11V5M22 11V5M28 11V5M16 33v6M22 33v6M28 33v6M11 16H5M11 22H5M11 28H5M33 16h6M33 22h6M33 28h6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 44 44"><path d="M22 5l14 5v10c0 10-6 16-14 19C14 36 8 30 8 20V10z"/><path d="M15 21l5 5 9-10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 44 44"><circle cx="22" cy="22" r="16"/><path d="M14 22l6 6 11-12"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 44 44"><path d="M10 39V6"/><path d="M10 7h22l-5 7 5 7H10"/></symbol>
+  <symbol id="i-file" viewBox="0 0 44 44"><path d="M10 5h16l8 8v26H10z"/><path d="M26 5v8h8M15 21h14M15 27h14M15 33h9"/></symbol>
+  <symbol id="i-mem" viewBox="0 0 44 44"><rect x="4" y="12" width="36" height="16" rx="2"/><path d="M9 17v6M15 17v6M21 17v6M27 17v6M33 17v6M8 28v5M14 28v5M20 28v5M26 28v5M32 28v5M38 28v5"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 44 44"><path d="M34 22a12 12 0 1 1-4-9"/><path d="M31 5v8h-8"/></symbol>
+</defs>
+
+<!-- ============ OFFLINE BAND ============ -->
+<rect x="12" y="20" width="1376" height="436" rx="10" class="d-boff"/>
+<text x="36" y="50" class="d-band">OFFLINE · RUN ONCE BEFORE USE · FREE KAGGLE T4 (vLLM, PREFIX CACHING) · FULL-BUDGET RUNS ALLOWED</text>
+
+<!-- A: dataset -->
+<g>
+  <rect x="30" y="76" width="250" height="360" rx="10" class="d-card"/>
+  <use href="#i-db" x="46" y="94" width="44" height="44" class="d-ic"/>
+  <text x="102" y="110" class="d-k">STEP A</text>
+  <text x="102" y="130" class="d-t">Dataset + split</text>
+  <rect x="46" y="156" width="104" height="22" rx="5" class="d-chip"/><text x="98" y="171" text-anchor="middle" class="d-chipt">CPU · STORAGE</text>
+  <rect x="46" y="206" width="120" height="24" rx="4" class="d-tr"/><text x="54" y="222" class="d-v">Train · 40%</text>
+  <rect x="46" y="242" width="90" height="24" rx="4" class="d-cal"/><text x="144" y="258" class="d-v">Calibration · 30%</text>
+  <rect x="46" y="278" width="90" height="24" rx="4" class="d-tst"/><text x="144" y="294" class="d-v">Test · 30%</text>
+  <text x="46" y="326" class="d-k">calib/test re-split 20 times</text>
+  <text x="46" y="366" class="d-s">~10K pool deduped, ~4K run</text>
+  <text x="46" y="384" class="d-s">MATH train + DeepScaleR pool</text>
+  <text x="46" y="402" class="d-s">Held out: MATH-500, AIME, GPQA</text>
+</g>
+
+<!-- B: multi-budget runs -->
+<g>
+  <rect x="302" y="76" width="250" height="360" rx="10" class="d-card"/>
+  <use href="#i-rack" x="318" y="94" width="44" height="44" class="d-ic"/>
+  <text x="374" y="110" class="d-k">STEP B</text>
+  <text x="374" y="130" class="d-t">One run, checkpoints</text>
+  <rect x="318" y="156" width="140" height="22" rx="5" class="d-chip"/><text x="388" y="171" text-anchor="middle" class="d-chipt">FREE T4 · vLLM</text>
+  <text x="362" y="206" text-anchor="middle" class="d-k">1K</text><text x="402" y="206" text-anchor="middle" class="d-k">2K</text><text x="442" y="206" text-anchor="middle" class="d-k">4K</text><text x="482" y="206" text-anchor="middle" class="d-k">8K</text>
+  <text x="318" y="227" class="d-k">Q1</text>
+  <rect x="345" y="214" width="34" height="18" rx="3" class="d-yes"/><text x="362" y="227" text-anchor="middle" class="d-yt">✓</text>
+  <rect x="385" y="214" width="34" height="18" rx="3" class="d-yes"/><text x="402" y="227" text-anchor="middle" class="d-yt">✓</text>
+  <rect x="425" y="214" width="34" height="18" rx="3" class="d-yes"/><text x="442" y="227" text-anchor="middle" class="d-yt">✓</text>
+  <rect x="465" y="214" width="34" height="18" rx="3" class="d-yes"/><text x="482" y="227" text-anchor="middle" class="d-yt">✓</text>
+  <text x="506" y="227" class="d-k">easy</text>
+  <text x="318" y="249" class="d-k">Q2</text>
+  <rect x="345" y="236" width="34" height="18" rx="3" class="d-no"/><text x="362" y="249" text-anchor="middle" class="d-nt">✗</text>
+  <rect x="385" y="236" width="34" height="18" rx="3" class="d-yes"/><text x="402" y="249" text-anchor="middle" class="d-yt">✓</text>
+  <rect x="425" y="236" width="34" height="18" rx="3" class="d-yes"/><text x="442" y="249" text-anchor="middle" class="d-yt">✓</text>
+  <rect x="465" y="236" width="34" height="18" rx="3" class="d-yes"/><text x="482" y="249" text-anchor="middle" class="d-yt">✓</text>
+  <text x="318" y="271" class="d-k">Q3</text>
+  <rect x="345" y="258" width="34" height="18" rx="3" class="d-no"/><text x="362" y="271" text-anchor="middle" class="d-nt">✗</text>
+  <rect x="385" y="258" width="34" height="18" rx="3" class="d-no"/><text x="402" y="271" text-anchor="middle" class="d-nt">✗</text>
+  <rect x="425" y="258" width="34" height="18" rx="3" class="d-yes"/><text x="442" y="271" text-anchor="middle" class="d-yt">✓</text>
+  <rect x="465" y="258" width="34" height="18" rx="3" class="d-yes"/><text x="482" y="271" text-anchor="middle" class="d-yt">✓</text>
+  <text x="318" y="293" class="d-k">Q4</text>
+  <rect x="345" y="280" width="34" height="18" rx="3" class="d-no"/><text x="362" y="293" text-anchor="middle" class="d-nt">✗</text>
+  <rect x="385" y="280" width="34" height="18" rx="3" class="d-no"/><text x="402" y="293" text-anchor="middle" class="d-nt">✗</text>
+  <rect x="425" y="280" width="34" height="18" rx="3" class="d-no"/><text x="442" y="293" text-anchor="middle" class="d-nt">✗</text>
+  <rect x="465" y="280" width="34" height="18" rx="3" class="d-yes"/><text x="482" y="293" text-anchor="middle" class="d-yt">✓</text>
+  <text x="506" y="293" class="d-k">hard</text>
+  <text x="318" y="315" class="d-k">Q5</text>
+  <rect x="345" y="302" width="34" height="18" rx="3" class="d-no"/><text x="362" y="315" text-anchor="middle" class="d-nt">✗</text>
+  <rect x="385" y="302" width="34" height="18" rx="3" class="d-no"/><text x="402" y="315" text-anchor="middle" class="d-nt">✗</text>
+  <rect x="425" y="302" width="34" height="18" rx="3" class="d-no"/><text x="442" y="315" text-anchor="middle" class="d-nt">✗</text>
+  <rect x="465" y="302" width="34" height="18" rx="3" class="d-no"/><text x="482" y="315" text-anchor="middle" class="d-nt">✗</text>
+  <text x="506" y="315" class="d-k">none</text>
+  <text x="318" y="366" class="d-s">One run per question to 16K</text>
+  <text x="318" y="384" class="d-s">Answer read out at each cap:</text>
+  <text x="318" y="402" class="d-s">✓/✗, tokens, confidence</text>
+</g>
+
+<!-- C: train estimator -->
+<g>
+  <rect x="574" y="76" width="250" height="360" rx="10" class="d-card new"/>
+  <use href="#i-net" x="590" y="94" width="44" height="44" class="d-ic vio"/>
+  <text x="646" y="110" class="d-k">STEP C · NEW</text>
+  <text x="646" y="130" class="d-t">Train estimator</text>
+  <rect x="590" y="156" width="118" height="22" rx="5" class="d-chip"/><text x="649" y="171" text-anchor="middle" class="d-chipt">1 GPU · MINUTES</text>
+  <path d="M606 206V320H808" class="d-ax"/>
+  <line x1="606" y1="232" x2="808" y2="232" class="d-thr"/><text x="612" y="226" class="d-el vio">τ = 0.80</text>
+  <rect x="620" y="286" width="30" height="34" class="d-bar"/><text x="635" y="281" text-anchor="middle" class="d-v">.31</text>
+  <rect x="665" y="256" width="30" height="64" class="d-bar"/><text x="680" y="251" text-anchor="middle" class="d-v">.58</text>
+  <rect x="710" y="230" width="30" height="90" class="d-bar hi"/><text x="725" y="225" text-anchor="middle" class="d-v" style="fill:var(--accent);font-weight:600">.82</text>
+  <rect x="755" y="215" width="30" height="105" class="d-bar"/><text x="770" y="210" text-anchor="middle" class="d-v">.95</text>
+  <text x="635" y="334" text-anchor="middle" class="d-k">1K</text><text x="680" y="334" text-anchor="middle" class="d-k">2K</text><text x="725" y="334" text-anchor="middle" class="d-k">4K</text><text x="770" y="334" text-anchor="middle" class="d-k">8K</text>
+  <text x="590" y="366" class="d-s">Tiny probe (small MLP) on</text>
+  <text x="590" y="384" class="d-s">the LLM's hidden state</text>
+  <text x="590" y="402" class="d-s">Output: chance per budget</text>
+</g>
+
+<!-- D: calibrate -->
+<g>
+  <rect x="846" y="76" width="250" height="360" rx="10" class="d-card new"/>
+  <use href="#i-gauge" x="862" y="94" width="44" height="44" class="d-ic vio"/>
+  <text x="918" y="110" class="d-k">STEP D · NEW</text>
+  <text x="918" y="130" class="d-t">Calibrate τ and λ</text>
+  <rect x="862" y="156" width="112" height="22" rx="5" class="d-chip"/><text x="918" y="171" text-anchor="middle" class="d-chipt">CPU · SECONDS</text>
+  <text x="866" y="204" class="d-k">accuracy loss</text>
+  <path d="M866 210V320H1080" class="d-ax"/>
+  <path d="M874 214C920 250 960 284 1076 306" class="d-line"/>
+  <line x1="866" y1="290" x2="1080" y2="290" class="d-thr"/><text x="870" y="304" class="d-el vio">ε = 2%</text>
+  <circle cx="990" cy="290" r="6" class="d-dot acc"/>
+  <path d="M990 282V252" class="d-ax"/><text x="1084" y="246" text-anchor="end" class="d-el acc">cheapest certified pair</text>
+  <text x="866" y="336" class="d-k">cheap ── settings ──▶ safe</text>
+  <text x="862" y="366" class="d-s">Order (τ, λ) pairs on train</text>
+  <text x="862" y="384" class="d-s">Binomial test in that order</text>
+  <text x="862" y="402" class="d-s">Stop at first fail, pick cheapest</text>
+</g>
+
+<!-- E: evaluate -->
+<g>
+  <rect x="1118" y="76" width="250" height="360" rx="10" class="d-card"/>
+  <use href="#i-chart" x="1134" y="94" width="44" height="44" class="d-ic"/>
+  <text x="1190" y="110" class="d-k">STEP E</text>
+  <text x="1190" y="130" class="d-t">Evaluate</text>
+  <rect x="1134" y="156" width="104" height="22" rx="5" class="d-chip"/><text x="1186" y="171" text-anchor="middle" class="d-chipt">GPU + vLLM</text>
+  <text x="1138" y="204" class="d-k">accuracy</text>
+  <path d="M1138 210V320H1352" class="d-ax"/>
+  <circle cx="1170" cy="300" r="4" class="d-dot"/><circle cx="1210" cy="276" r="4" class="d-dot"/><circle cx="1260" cy="252" r="4" class="d-dot"/><circle cx="1316" cy="236" r="4" class="d-dot"/>
+  <text x="1220" y="294" class="d-el">fixed budgets</text>
+  <path d="M1160 262C1190 236 1230 226 1290 222" class="d-line"/><text x="1168" y="246" class="d-el acc">ours</text>
+  <path d="M1340 220l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" style="fill:var(--gold)"/><text x="1346" y="212" text-anchor="end" class="d-el">full budget</text>
+  <text x="1352" y="336" text-anchor="end" class="d-k">tokens ▶ · illustrative</text>
+  <text x="1134" y="366" class="d-s">20 splits + vLLM load test</text>
+  <text x="1134" y="384" class="d-s">vs. full budget and baselines</text>
+  <text x="1134" y="402" class="d-s">risk · tokens · p99 latency</text>
+</g>
+
+<!-- offline arrows -->
+<path d="M280 118H300" class="d-a"/>
+<path d="M552 118H572" class="d-a"/>
+<path d="M824 118H844" class="d-a"/>
+<path d="M1096 118H1116" class="d-a"/>
+
+<!-- deployment bundle -->
+<path d="M699 436V476" class="d-a vio"/>
+<path d="M971 436V513H844" class="d-a vio"/>
+<g>
+  <rect x="560" y="478" width="280" height="70" rx="10" class="d-card new"/>
+  <use href="#i-file" x="572" y="490" width="44" height="44" class="d-ic vio"/>
+  <text x="624" y="506" class="d-t" style="font-size:14px">Deployment bundle</text>
+  <text x="624" y="524" class="d-s">probe weights · τ · λ</text>
+  <text x="624" y="540" class="d-s">budget list 1K / 2K / 4K / 8K</text>
+</g>
+
+<!-- ============ ONLINE BAND ============ -->
+<rect x="12" y="566" width="1376" height="488" rx="10" class="d-bon"/>
+<text x="36" y="592" class="d-band">ONLINE · EVERY REQUEST · FULL-BUDGET RUN NEVER NEEDED</text>
+<rect x="180" y="636" width="1010" height="402" rx="12" class="d-srv"/>
+<text x="196" y="658" class="d-k" style="font-weight:600">INFERENCE SERVER · in this study: 1 × T4 16 GB (free Kaggle) + CPU</text>
+
+<!-- bundle to online -->
+<path d="M600 548V612H301V672" class="d-a vio"/><text x="310" y="630" class="d-el vio">probe weights</text>
+<path d="M700 548V622H532V672" class="d-a vio"/><text x="540" y="642" class="d-el vio">τ</text>
+<path d="M800 548V612H1069V672" class="d-a vio"/><text x="1077" y="642" class="d-el vio">λ</text>
+
+<!-- 1 client -->
+<g>
+  <rect x="40" y="676" width="120" height="210" rx="10" class="d-card"/>
+  <circle cx="60" cy="696" r="11" class="d-num"/><text x="60" y="700" text-anchor="middle" class="d-numt">1</text>
+  <use href="#i-laptop" x="78" y="716" width="44" height="44" class="d-ic"/>
+  <text x="54" y="790" class="d-t">User / app</text>
+  <text x="54" y="810" class="d-s">Sends a</text>
+  <text x="54" y="826" class="d-s">question</text>
+  <text x="54" y="852" class="d-k">via API</text>
+</g>
+
+<!-- 2 probe -->
+<g>
+  <rect x="196" y="676" width="210" height="210" rx="10" class="d-card new"/>
+  <circle cx="216" cy="696" r="11" class="d-num"/><text x="216" y="700" text-anchor="middle" class="d-numt">2</text>
+  <use href="#i-search" x="234" y="680" width="34" height="34" class="d-ic vio"/>
+  <text x="276" y="702" class="d-t">Estimate</text>
+  <rect x="212" y="724" width="146" height="20" rx="5" class="d-chip"/><text x="285" y="738" text-anchor="middle" class="d-chipt">GPU · PREFILL ONLY</text>
+  <text x="212" y="784" class="d-k">1K</text><rect x="236" y="775" width="47" height="11" rx="2" class="d-bar"/>
+  <text x="212" y="800" class="d-k">2K</text><rect x="236" y="791" width="87" height="11" rx="2" class="d-bar"/>
+  <text x="212" y="816" class="d-k">4K</text><rect x="236" y="807" width="123" height="11" rx="2" class="d-bar hi"/>
+  <text x="212" y="832" class="d-k">8K</text><rect x="236" y="823" width="143" height="11" rx="2" class="d-bar"/>
+  <line x1="356" y1="768" x2="356" y2="840" class="d-thr"/><text x="360" y="766" class="d-el vio">τ</text>
+  <text x="212" y="858" class="d-s">Reads hidden state after</text>
+  <text x="212" y="874" class="d-s">the prompt: almost free</text>
+</g>
+
+<!-- 3 allocate -->
+<g>
+  <rect x="442" y="676" width="180" height="210" rx="10" class="d-card"/>
+  <circle cx="462" cy="696" r="11" class="d-num"/><text x="462" y="700" text-anchor="middle" class="d-numt">3</text>
+  <use href="#i-sliders" x="480" y="680" width="34" height="34" class="d-ic"/>
+  <text x="522" y="702" class="d-t">Allocate</text>
+  <rect x="458" y="724" width="122" height="20" rx="5" class="d-chip"/><text x="519" y="738" text-anchor="middle" class="d-chipt">CPU · CONTROLLER</text>
+  <rect x="458" y="784" width="34" height="26" rx="4" class="d-meter"/><text x="475" y="801" text-anchor="middle" class="d-v">1K</text>
+  <rect x="496" y="784" width="34" height="26" rx="4" class="d-meter"/><text x="513" y="801" text-anchor="middle" class="d-v">2K</text>
+  <rect x="534" y="784" width="34" height="26" rx="4" class="d-fill"/><text x="551" y="801" text-anchor="middle" class="d-v" style="fill:var(--paper);font-weight:600">4K</text>
+  <rect x="572" y="784" width="34" height="26" rx="4" class="d-meter"/><text x="589" y="801" text-anchor="middle" class="d-v">8K</text>
+  <text x="551" y="828" text-anchor="middle" class="d-el acc">▲ start here</text>
+  <text x="458" y="858" class="d-s">Cheapest budget whose</text>
+  <text x="458" y="874" class="d-s">chance ≥ τ</text>
+</g>
+
+<!-- 4 reasoning LLM -->
+<g>
+  <rect x="658" y="676" width="270" height="210" rx="10" class="d-card"/>
+  <circle cx="678" cy="696" r="11" class="d-num"/><text x="678" y="700" text-anchor="middle" class="d-numt">4</text>
+  <use href="#i-chip" x="696" y="680" width="34" height="34" class="d-ic"/>
+  <text x="738" y="702" class="d-t">Reasoning LLM</text>
+  <rect x="674" y="724" width="132" height="20" rx="5" class="d-chip"/><text x="740" y="738" text-anchor="middle" class="d-chipt">GPU · vLLM DECODE</text>
+  <text x="674" y="772" class="d-k">tokens used</text><text x="908" y="772" text-anchor="end" class="d-el bad">cap = 4K</text>
+  <rect x="678" y="780" width="230" height="18" rx="3" class="d-meter"/>
+  <rect x="678" y="780" width="108" height="18" rx="3" class="d-fill"/>
+  <line x1="793.5" y1="774" x2="793.5" y2="804" class="d-cap"/>
+  <text x="678" y="816" class="d-k">0</text><text x="707" y="816" text-anchor="middle" class="d-k">1K</text><text x="736" y="816" text-anchor="middle" class="d-k">2K</text><text x="793" y="816" text-anchor="middle" class="d-k">4K</text><text x="908" y="816" text-anchor="end" class="d-k">8K</text>
+  <use href="#i-mem" x="674" y="826" width="26" height="26" class="d-ic acc"/>
+  <text x="706" y="843" class="d-el acc">KV cache kept in GPU memory</text>
+  <text x="674" y="874" class="d-s">Thinks step by step, stops at the cap</text>
+</g>
+
+<!-- 5 verifier -->
+<g>
+  <rect x="964" y="676" width="210" height="210" rx="10" class="d-card"/>
+  <circle cx="984" cy="696" r="11" class="d-num"/><text x="984" y="700" text-anchor="middle" class="d-numt">5</text>
+  <use href="#i-shield" x="1002" y="680" width="34" height="34" class="d-ic"/>
+  <text x="1044" y="702" class="d-t">Check answer</text>
+  <rect x="980" y="724" width="150" height="20" rx="5" class="d-chip"/><text x="1055" y="738" text-anchor="middle" class="d-chipt">GPU · ANSWER BRANCH</text>
+  <text x="980" y="772" class="d-k">score</text>
+  <line x1="984" y1="800" x2="1154" y2="800" style="stroke:var(--line);stroke-width:6;stroke-linecap:round"/>
+  <line x1="1137" y1="786" x2="1137" y2="812" class="d-thr"/><text x="1137" y="782" text-anchor="middle" class="d-el vio">λ 0.9</text>
+  <circle cx="1089" cy="800" r="6" class="d-dot bad"/><circle cx="1145" cy="800" r="6" class="d-dot ok"/>
+  <text x="984" y="822" class="d-k">0</text><text x="1154" y="822" text-anchor="end" class="d-k">1</text>
+  <text x="980" y="840" class="d-el bad">● 0.62 fail</text><text x="1170" y="840" text-anchor="end" class="d-el ok">● 0.95 pass</text>
+  <text x="980" y="858" class="d-s">Forced answer, then scored;</text>
+  <text x="980" y="874" class="d-s">branch discarded after</text>
+</g>
+
+<!-- 6 answer -->
+<g>
+  <rect x="1210" y="676" width="160" height="210" rx="10" class="d-card ok"/>
+  <circle cx="1230" cy="696" r="11" class="d-num" style="fill:var(--ok)"/><text x="1230" y="700" text-anchor="middle" class="d-numt">6</text>
+  <use href="#i-check" x="1268" y="716" width="44" height="44" class="d-ic ok"/>
+  <text x="1226" y="790" class="d-t">Answer</text>
+  <text x="1226" y="810" class="d-s">Verified answer</text>
+  <text x="1226" y="826" class="d-s">returned to user</text>
+  <text x="1226" y="852" class="d-k">tokens + latency</text>
+  <text x="1226" y="866" class="d-k">logged</text>
+</g>
+
+<!-- row-1 arrows -->
+<path d="M160 781H192" class="d-a"/>
+<path d="M406 781H438" class="d-a"/>
+<path d="M622 781H654" class="d-a"/>
+<path d="M928 781H960" class="d-a"/>
+<path d="M1174 781H1206" class="d-a ok"/><text x="1190" y="766" text-anchor="middle" class="d-el ok">pass</text>
+
+<!-- row 2: logs -->
+<g>
+  <rect x="196" y="926" width="426" height="100" rx="10" class="d-card"/>
+  <use href="#i-db" x="210" y="944" width="40" height="40" class="d-ic"/>
+  <text x="262" y="958" class="d-t" style="font-size:14px">Metrics log</text>
+  <rect x="362" y="944" width="78" height="20" rx="5" class="d-chip"/><text x="401" y="958" text-anchor="middle" class="d-chipt">STORAGE</text>
+  <text x="262" y="982" class="d-s">tokens · latency · escalations · abstains</text>
+  <text x="262" y="1000" class="d-s">feeds the paper's results tables</text>
+</g>
+<path d="M532 886V922" class="d-a dot"/><text x="540" y="910" class="d-el">log</text>
+
+<!-- row 2: continuation -->
+<g>
+  <rect x="658" y="926" width="270" height="100" rx="10" class="d-card new"/>
+  <use href="#i-loop" x="668" y="934" width="30" height="30" class="d-ic vio"/>
+  <text x="704" y="954" class="d-t" style="font-size:14px">Continue, don't restart</text>
+  <rect x="678" y="968" width="115" height="16" rx="3" class="d-fill"/>
+  <rect x="793" y="968" width="115" height="16" rx="3" class="d-hatch"/>
+  <text x="678" y="1000" class="d-k">kept 4K (KV cache)</text><text x="908" y="1000" text-anchor="end" class="d-k">+ new, up to 8K</text>
+  <text x="678" y="1018" class="d-s">Retry pays only for new tokens</text>
+</g>
+
+<!-- decision -->
+<polygon points="1005,976 1069,936 1133,976 1069,1016" class="d-dia"/>
+<text x="1069" y="972" text-anchor="middle" class="d-t" style="font-size:13px">Budget</text>
+<text x="1069" y="988" text-anchor="middle" class="d-t" style="font-size:13px">left?</text>
+
+<!-- 7 abstain -->
+<g>
+  <rect x="1210" y="926" width="160" height="100" rx="10" class="d-card bad"/>
+  <circle cx="1230" cy="946" r="11" class="d-num" style="fill:var(--bad)"/><text x="1230" y="950" text-anchor="middle" class="d-numt">7</text>
+  <use href="#i-flag" x="1322" y="934" width="34" height="34" class="d-ic bad"/>
+  <text x="1226" y="980" class="d-t" style="font-size:14px">Abstain / flag</text>
+  <text x="1226" y="998" class="d-s">“not confident”, no</text>
+  <text x="1226" y="1014" class="d-s">wrong answer given</text>
+</g>
+
+<!-- row-2 arrows -->
+<path d="M1069 886V932" class="d-a bad"/><text x="1077" y="912" class="d-el bad">fail</text>
+<path d="M1005 976H932" class="d-a acc"/><text x="968" y="968" text-anchor="middle" class="d-el acc">yes</text>
+<path d="M793 926V890" class="d-a acc"/><text x="801" y="912" class="d-el acc">≤ K_max rounds</text>
+<path d="M1133 976H1206" class="d-a bad"/><text x="1170" y="968" text-anchor="middle" class="d-el bad">no</text>
+</svg>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function tween(ms,fn,tok){return new Promise(res=>{
+  if(reduce||ms<=0){fn(1);return res()}
+  const t0=performance.now();
+  (function f(now){if(tok.dead)return res();const p=Math.min(1,(now-t0)/ms);fn(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,p);p<1?requestAnimationFrame(f):res()})(t0);
+})}
+
+/* ================= SOUND (Web Audio, made in the page) ================= */
+let actx=null,soundOn=true;
+try{const v=localStorage.getItem('toki-sound');if(v==='off')soundOn=false}catch(e){}
+function ac(){
+  if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+  if(actx.state==='suspended'){try{actx.resume()}catch(e){}}
+  return actx;
+}
+function tone(f,dur,type,vol,when,slide){
+  if(!soundOn)return;const a=ac();if(!a||a.state!=='running')return;
+  const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.1,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.03);
+}
+const SFX={
+  click:()=>tone(880,.05,'triangle',.06),
+  step:()=>{tone(620,.07,'triangle',.08);tone(930,.08,'triangle',.06,.06)},
+  whoosh:()=>tone(260,.32,'sine',.06,0,820),
+  tick:()=>tone(1500,.025,'square',.018),
+  think:()=>{tone(500,.09,'sine',.05);tone(560,.09,'sine',.05,.11);tone(620,.09,'sine',.05,.22)},
+  pass:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.09,i*.08))},
+  fail:()=>tone(240,.28,'sawtooth',.05,0,150),
+  keep:()=>{tone(392,.1,'triangle',.07);tone(523,.14,'triangle',.07,.09)},
+  abstain:()=>{tone(440,.18,'triangle',.09);tone(311,.34,'triangle',.09,.18)},
+  party:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,'triangle',.08,i*.07));tone(1568,.35,'sine',.05,.4)},
+  go:()=>{tone(440,.12,'square',.05);tone(440,.12,'square',.05,.35);tone(880,.25,'square',.06,.7)}
+};
+function sfx(n){try{SFX[n]&&SFX[n]()}catch(e){}}
+function paintSnd(){$('snd').textContent=soundOn?'🔊 Sound':'🔇 Muted';$('snd').setAttribute('aria-pressed',soundOn?'true':'false')}
+$('snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('toki-sound',soundOn?'on':'off')}catch(e){}paintSnd();ac();sfx('click')});
+paintSnd();
+document.addEventListener('pointerdown',()=>ac(),{once:true});
+document.addEventListener('keydown',()=>ac(),{once:true});
+
+/* ================= MASCOT: Toki ================= */
+function botMarkup(){return `<g class="bot mood-happy"><g class="bot-bob">
+<line x1="0" y1="-31" x2="0" y2="-40" class="bot-ln"/><circle cx="0" cy="-44" r="4.5" class="bot-led"/>
+<path data-m="party" d="M-29 -6 L-42 -24" class="bot-ln"/><path data-m="party" d="M29 -6 L42 -24" class="bot-ln"/>
+<path data-m="happy think worry sad" d="M-29 -2 q-11 5 -8 14" class="bot-ln"/><path data-m="happy think worry sad" d="M29 -2 q11 5 8 14" class="bot-ln"/>
+<rect x="-18" y="15" width="12" height="9" rx="3.5" class="bot-foot"/><rect x="6" y="15" width="12" height="9" rx="3.5" class="bot-foot"/>
+<rect x="-30" y="-31" width="60" height="49" rx="17" class="bot-body"/>
+<rect x="-21" y="-23" width="42" height="28" rx="9" class="bot-screen"/>
+<g data-m="think worry sad"><ellipse cx="-9" cy="-11" rx="3.4" ry="4.4" class="bot-eye"/><ellipse cx="9" cy="-11" rx="3.4" ry="4.4" class="bot-eye"/></g>
+<path data-m="happy party" d="M-13 -9 q4 -7 8 0 M5 -9 q4 -7 8 0" class="bot-eyearc"/>
+<path data-m="happy" d="M-6 -2 q6 5 12 0" class="bot-mouth"/>
+<path data-m="think" d="M-4 -1 h8" class="bot-mouth"/>
+<path data-m="worry sad" d="M-6 1 q6 -5 12 0" class="bot-mouth"/>
+<ellipse data-m="party" cx="0" cy="-1" rx="4" ry="3.3" class="bot-mouthfill"/>
+<circle cx="-24" cy="-3" r="3.5" class="bot-cheek"/><circle cx="24" cy="-3" r="3.5" class="bot-cheek"/>
+<path data-m="worry" d="M27 -34 q5 7 0 10 q-5 -3 0 -10z" class="bot-sweat"/>
+<path data-m="sad" d="M-9 -5 q-2.5 5 0 7 q2.5 -2 0 -7z" class="bot-sweat"/>
+<g data-m="think" class="bot-dots"><circle cx="31" cy="-37" r="2.3"/><circle cx="38" cy="-45" r="3"/><circle cx="46" cy="-54" r="3.8"/></g>
+<g data-m="party" class="bot-spark"><path d="M-44 -44 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z"/><path d="M40 -50 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z"/><path d="M-46 -6 l1.3 3.2 3.2 1.3 -3.2 1.3 -1.3 3.2 -1.3 -3.2 -3.2 -1.3 3.2 -1.3z"/></g>
+</g></g>`}
+function mountBot(el){el.innerHTML=botMarkup();return el.querySelector('.bot')}
+function mood(bot,m,walk){if(bot)bot.setAttribute('class','bot mood-'+m+(walk?' walk':''))}
+const botStory=mountBot($('bot-story')),botOff=mountBot($('bot-off')),botPg=mountBot($('bot-pg'));
+const botPkt=mountBot($('pkt-bot'));
+const runA=mountBot($('runner-a').querySelector('svg')),runB=mountBot($('runner-b').querySelector('svg'));
+
+/* ================= TABS ================= */
+const TABS=['paper','problem','story','playground','race','offline','figure'];
+let curTab='paper';
+function showTab(t,push){
+  if(!TABS.includes(t))t='paper';
+  curTab=t;
+  TABS.forEach(x=>{$('v-'+x).hidden=x!==t;$('tab-'+x).setAttribute('aria-selected',x===t?'true':'false')});
+  if(push){try{history.replaceState(null,'','#'+t)}catch(e){location.hash=t}}
+  if(t==='offline')oRender(oIdx,false);
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{sfx('click');showTab(b.dataset.tab,true)}));
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1),false));
+$('fs').addEventListener('click',()=>{
+  try{
+    if(document.fullscreenElement){document.exitFullscreen()}
+    else{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}
+  }catch(e){}
+});
+
+/* ================= STORY ================= */
+const MX=640,MW=310,BUD=[1000,2000,4000,8000];
+const SC={
+ easy:{full:2400,q:['“What is 15 × 4?”','an easy one'],steps:[
+  {n:'q',emo:'📥',say:'Ooh, a new question! “What is 15 × 4?” Looks easy.',t:'A question arrives',what:'A user asks “What is 15 × 4?”. It is an easy question.',why:'Most real questions are easy like this one, yet full reasoning would still spend about 2,400 tokens on it.',hw:'User’s app → API → inference server'},
+  {n:'est',e:'e1',emo:'🔍',say:'Let me peek at how hard it is… 91% sure I can do it with just 1K!',set:{probe:[.91,.95,.97,.98]},t:'Estimate the chance of success',what:'While the model reads the question, the tiny probe looks at its hidden state and predicts: 1K 91%, 2K 95%, 4K 97%, 8K 98%.',why:'This guess is almost free, because the model has to read the question anyway.',hw:'GPU, during the prefill (reading) pass'},
+  {n:'alloc',e:'e2',emo:'🎚️',say:'91% beats the 80% rule, so the smallest budget: 1K. Cheap!',set:{budget:1000},t:'Pick the starting budget',what:'τ is 0.80 (set offline by calibration). 1K already has a 91% chance, so the system starts with the cheapest budget: 1K tokens.',why:'Starting small is where most of the savings come from.',hw:'CPU (the controller)'},
+  {n:'reason',e:'e3',emo:'🧠',say:'Thinking… 15 × 4 = 60. Done in 620 tokens!',set:{tok:620},t:'Reason inside the budget',what:'The LLM thinks step by step and finishes after 620 tokens, under the 1K cap.',why:'The cap stops overthinking: no 2,400-token essay for 15 × 4.',hw:'GPU (vLLM decoding)'},
+  {n:'ver',e:'e4',emo:'🛡️',say:'I read out my answer: confidence 0.96. That’s above 0.90, so it passes!',set:{score:.96},t:'Read out and check the answer',what:'A short side branch forces out the answer and scores it: 0.96. The pass mark λ is 0.90, so it passes.',why:'The check catches answers that were cut short or wrong, and the branch costs only a few dozen tokens because it reuses the cached prefix.',hw:'GPU (short read-out branch on the cached prefix)'},
+  {n:'ans',e:'e5',emo:'✅',say:'Yay! Answer delivered with about 4× fewer tokens! 🎉',set:{out:'ok'},t:'Answer returned',what:'The answer goes back to the user after one round: 620 tokens and one check.',why:'About 4× fewer tokens than full reasoning on this question (example numbers).',hw:'Server → user'}
+ ]},
+ hard:{full:9000,q:['a multi-step','competition problem'],steps:[
+  {n:'q',emo:'📥',say:'Whoa, a big competition problem. This one looks tough.',t:'A hard question arrives',what:'A user asks a multi-step competition problem.',why:'Hard questions need room to think. A small fixed budget would fail here.',hw:'User’s app → API → inference server'},
+  {n:'est',e:'e1',emo:'🔍',say:'Hmm… 1K only 20%, 2K 55%. I’ll need more room.',set:{probe:[.20,.55,.84,.93]},t:'Estimate the chance of success',what:'The probe predicts: 1K 20%, 2K 55%, 4K 84%, 8K 93%.',why:'Low chances at small budgets warn us not to start too small.',hw:'GPU, during the prefill (reading) pass'},
+  {n:'alloc',e:'e2',emo:'🎚️',say:'4K is the cheapest with at least 80%. Starting there!',set:{budget:4000},t:'Pick the starting budget',what:'1K (20%) and 2K (55%) are below τ = 0.80. 4K (84%) is the cheapest that passes, so start at 4K.',why:'Skipping budgets that will likely fail saves wasted attempts.',hw:'CPU (the controller)'},
+  {n:'reason',e:'e3',emo:'🧠',say:'Thinking hard… 3,900 tokens and I hit the wall.',set:{tok:3900},t:'Reason inside the budget',what:'The model writes 3,900 tokens and stops near the 4K cap.',why:'The cap keeps cost under control, even when the estimate was a bit optimistic.',hw:'GPU (vLLM decoding)'},
+  {n:'ver',e:'e4',emo:'🛡️',say:'Uh-oh, only 0.62. The checker doesn’t trust it.',set:{score:.62},t:'Check the answer',what:'The score is 0.62, below the pass mark λ = 0.90, so the answer is not trusted.',why:'Without this check, a wrong answer would go straight to the user.',hw:'GPU (short read-out branch on the cached prefix)'},
+  {n:'dec',e:'e6',emo:'❓',say:'Do I have budget left? Cap is 4K, max is 8K… yes!',t:'Is there budget left?',what:'The current cap is 4K and the maximum is 8K, so yes.',why:'Escalation is bounded: at most K_max rounds, never past 8K.',hw:'CPU (the controller)'},
+  {n:'cont',e:'e7',emo:'🔁',say:'I’ll keep my 3,900 tokens of notes and just keep going!',set:{keep:1,budget:8000},t:'Continue, don’t restart',what:'The cap rises to 8K. The 3,900 tokens already written stay in the KV cache.',why:'A restart would throw them away and pay again. The read-out branch is discarded; the main run continues from cache.',hw:'GPU memory (KV cache)'},
+  {n:'reason',e:'e8',emo:'🧠',say:'Picking up where I stopped… 2,900 more tokens. Got it!',set:{tok:6800},t:'Keep thinking from where it stopped',what:'The model continues and adds 2,900 more tokens: 6,800 in total.',why:'Total cost is 6,800 tokens, not 3,900 + 6,800 = 10,700 with a restart.',hw:'GPU (vLLM decoding)'},
+  {n:'ver',e:'e4',emo:'🛡️',say:'0.93 now! Above 0.90. The checker is happy.',set:{score:.93},t:'Check again',what:'The new score is 0.93, at or above 0.90, so it passes.',why:'The extra budget fixed the answer, and the check confirms it.',hw:'GPU (short read-out branch on the cached prefix)'},
+  {n:'ans',e:'e5',emo:'✅',say:'Solved! 6,800 tokens instead of about 9,000. 🎉',set:{out:'ok'},t:'Answer returned',what:'The answer goes back after two rounds: 6,800 tokens and two checks.',why:'Full reasoning used about 9,000 tokens on this question (example).',hw:'Server → user'}
+ ]},
+ too:{full:9500,q:['an unusually','hard proof'],steps:[
+  {n:'q',emo:'📥',say:'Yikes, a really hard proof. Let’s give it a go.',t:'A very hard question arrives',what:'A user asks an unusually hard proof.',why:'Some questions are beyond the model, even with full reasoning.',hw:'User’s app → API → inference server'},
+  {n:'est',e:'e1',emo:'🔍',say:'The probe thinks 4K gives 81%… let’s hope so.',set:{probe:[.05,.30,.81,.88]},t:'Estimate the chance of success',what:'The probe predicts: 1K 5%, 2K 30%, 4K 81%, 8K 88%.',why:'The estimate can be wrong. The later steps are there to catch that.',hw:'GPU, during the prefill (reading) pass'},
+  {n:'alloc',e:'e2',emo:'🎚️',say:'Rule says: start at 4K.',set:{budget:4000},t:'Pick the starting budget',what:'4K (81%) is the cheapest budget with at least 80%, so start at 4K.',why:'Same rule as always: the cheapest budget that looks likely enough.',hw:'CPU (the controller)'},
+  {n:'reason',e:'e3',emo:'🧠',say:'Thinking… thinking… I hit 4K and I’m not done.',set:{tok:4000},t:'Reason inside the budget',what:'The model hits the 4K cap without finishing.',why:'The cap stops it from running on and on.',hw:'GPU (vLLM decoding)'},
+  {n:'ver',e:'e4',emo:'🛡️',say:'0.48… that’s a clear fail.',set:{score:.48},t:'Check the answer',what:'The score is 0.48, well below 0.90: fail.',why:'An unfinished answer must not reach the user.',hw:'GPU (short read-out branch on the cached prefix)'},
+  {n:'dec',e:'e6',emo:'❓',say:'Budget left? Yes, I can go up to 8K.',t:'Is there budget left?',what:'The cap is 4K and the maximum is 8K, so yes.',why:'One more bounded try is allowed.',hw:'CPU (the controller)'},
+  {n:'cont',e:'e7',emo:'🔁',say:'Keeping my 4,000 tokens and raising the cap to 8K.',set:{keep:1,budget:8000},t:'Continue, don’t restart',what:'The cap rises to 8K and the 4,000 tokens are kept.',why:'Even when it fails, continuing wastes less than restarting.',hw:'GPU memory (KV cache)'},
+  {n:'reason',e:'e8',emo:'🧠',say:'All the way to 8K… phew, that’s the max.',set:{tok:8000},t:'Keep thinking',what:'The model continues and reaches the 8K maximum.',why:'This is the most any question can ever cost: the worst case is capped.',hw:'GPU (vLLM decoding)'},
+  {n:'ver',e:'e4',emo:'🛡️',say:'0.71. Still not good enough. 😟',set:{score:.71},t:'Check again',what:'The score is 0.71, still below 0.90: fail.',why:'The checker still doesn’t trust the answer.',hw:'GPU (short read-out branch on the cached prefix)'},
+  {n:'dec',e:'e6',emo:'❓',say:'Any budget left? No, I’m already at 8K.',t:'Is there budget left?',what:'Already at the 8K maximum: no.',why:'No endless retries. The loop always stops.',hw:'CPU (the controller)'},
+  {n:'abs',e:'e9',emo:'🚩',say:'I’ll be honest: I’m not sure. Better than a wrong answer!',set:{out:'bad'},t:'Abstain: flag “not confident”',what:'The system says it is not confident instead of returning an answer it can’t trust.',why:'A visible “I’m not sure” is safer than a silent wrong answer.',hw:'Server → user (flagged)'}
+ ]}
+};
+const NODE={q:'n-q',est:'n-est',alloc:'n-alloc',reason:'n-reason',ver:'n-ver',dec:'n-dec',cont:'n-cont',ans:'n-ans',abs:'n-abs'};
+let sc='easy',sIdx=-1,sPlaying=false,sTok={dead:false};
+
+function stepMood(x,s){
+  if(x.n==='ans')return 'party';if(x.n==='abs')return 'sad';
+  if(x.n==='ver')return s.score>=.9?'happy':'worry';
+  if(x.n==='est'||x.n==='reason'||x.n==='dec')return 'think';
+  return 'happy';
+}
+function stateAt(i){
+  const s={probe:null,budget:null,kept:0,tokens:0,checks:0,score:null,out:null};
+  const st=SC[sc].steps;
+  for(let j=0;j<=i&&j<st.length;j++){const x=st[j].set||{};
+    if(x.probe)s.probe=x.probe;
+    if(x.keep)s.kept=s.tokens;
+    if(x.budget)s.budget=x.budget;
+    if(x.tok!=null)s.tokens=x.tok;
+    if(x.score!=null){s.checks++;s.score=x.score}
+    if(x.out)s.out=x.out;
+  }
+  return s;
+}
+const tx=t=>MX+Math.min(t,8000)/8000*MW;
+function drawMeter(kept,tokens,budget){
+  $('m-kept').setAttribute('width',tx(kept)-MX);
+  $('m-new').setAttribute('x',tx(kept));$('m-new').setAttribute('width',Math.max(0,tx(tokens)-tx(kept)));
+  const c=$('m-cap');
+  if(budget){c.setAttribute('x1',tx(budget));c.setAttribute('x2',tx(budget));c.style.opacity=1}else c.style.opacity=0;
+  $('m-txt').textContent=budget?fmt(tokens)+' / '+fmt(budget)+' tokens':'';
+}
+function drawScore(v,final){
+  const f=$('v-fill');f.setAttribute('width',v==null?0:v*MW);
+  f.setAttribute('class','vfill'+(final&&v!=null?(v>=.9?' ok':' bad'):''));
+  $('v-txt').textContent=v==null?'':('score '+v.toFixed(2)+(final?(v>=.9?' ✓ pass':' ✗ fail'):''));
+}
+function firstOK(p){for(let k=0;k<4;k++)if(p[k]>=.8)return BUD[k];return 8000}
+function drawStatic(s){
+  for(let k=0;k<4;k++){
+    const p=s.probe?s.probe[k]:0;
+    $('pb'+k).setAttribute('width',p*96);
+    $('pv'+k).textContent=s.probe?Math.round(p*100)+'%':'';
+    const first=s.probe&&s.budget&&BUD[k]===firstOK(s.probe);
+    $('pb'+k).setAttribute('class','pbar'+(first?' hi':''));
+    const on=s.budget===BUD[k];
+    $('bb'+k).setAttribute('class','bbox'+(on?' hi':''));$('bt'+k).setAttribute('class','btxt'+(on?' hi':''));
+  }
+  $('alloc-txt').textContent=s.budget?'▲ cap: '+(s.budget/1000)+'K':'';
+  $('c-txt').textContent=s.kept?'kept '+fmt(s.kept)+' →':'';
+}
+function tracker(s){
+  $('x-budget').textContent=s.budget?(s.budget/1000)+'K':'–';
+  $('x-tokens').textContent=fmt(s.tokens);
+  $('x-checks').textContent=s.checks;
+  $('x-score').textContent=s.score==null?'–':s.score.toFixed(2);
+  const full=SC[sc].full,mx=Math.max(full,s.tokens);
+  $('x-ours').textContent=fmt(s.tokens);$('x-full').textContent=fmt(full);
+  $('x-ours-bar').style.width=(s.tokens/mx*100)+'%';$('x-full-bar').style.width=(full/mx*100)+'%';
+}
+function setBadge(el,t,c){el.textContent=t;el.className='badge'+(c?' '+c:'')}
+function explain(i){
+  const st=SC[sc].steps,x=st[i];
+  $('x-no').textContent=i<0?'Ready · '+st.length+' steps':'Step '+(i+1)+' of '+st.length+' · '+x.emo;
+  $('x-ttl').textContent=i<0?'Press ▶ Play or Next to follow the question':x.t;
+  $('x-what').textContent=i<0?'A question travels through the system, one step at a time.':x.what;
+  $('x-why').textContent=i<0?'You’ll see where tokens are saved, checked and kept.':x.why;
+  $('x-hw').textContent=i<0?'One inference server: GPU + CPU':x.hw;
+  $('say-story').textContent=i<0?'Hi, I’m Toki! Press ▶ Play and I’ll carry the question through the system.':x.say;
+}
+function pktTo(x,y){$('pkt').setAttribute('transform','translate('+x+' '+(y-14)+')')}
+function sRender(i,animFrom){
+  sTok.dead=true;sTok={dead:false};const tok=sTok;
+  const st=SC[sc].steps;
+  sIdx=i;
+  $('story-svg').classList.toggle('live',i>=0);
+  const visited=new Set(),edges=new Set();
+  for(let j=0;j<i;j++){visited.add(st[j].n);if(st[j].e)edges.add(st[j].e)}
+  document.querySelectorAll('#story-svg .sn').forEach(n=>n.classList.remove('on','done','shake'));
+  document.querySelectorAll('#story-svg .sedge').forEach(e=>e.classList.remove('on','done'));
+  visited.forEach(n=>$(NODE[n]).classList.add('done'));
+  edges.forEach(e=>$(e).classList.add('done'));
+  const s=stateAt(i),prev=stateAt(i-1);
+  drawStatic(s);tracker(s);explain(i);
+  $('s-progbar').style.width=(i<0?0:(i+1)/st.length*100)+'%';
+  [...$('s-dots').children].forEach((d,k)=>{d.classList.toggle('done',k<i);d.classList.toggle('cur',k===i)});
+  $('s-prev').disabled=i<0;$('s-next').disabled=i>=st.length-1;
+  if(i<0){pktTo(186,130);$('pkt').style.opacity=1;mood(botPkt,'happy');mood(botStory,'happy');drawMeter(0,0,null);drawScore(null);setBadge($('x-badge'),'Waiting','');return Promise.resolve()}
+  const x=st[i],node=$(NODE[x.n]),m=stepMood(x,s);
+  $('pkt').style.opacity=1;
+  setBadge($('x-badge'),'Running','run');
+  const animate=animFrom===i-1&&!reduce;
+  return (async()=>{
+    if(animate&&x.e){
+      const p=$(x.e);p.classList.add('on');
+      const L=p.getTotalLength();
+      mood(botPkt,'happy',true);mood(botStory,'happy',true);sfx('whoosh');
+      await tween(Math.max(500,L*4),k=>{const pt=p.getPointAtLength(k*L);pktTo(pt.x,pt.y)},tok);
+      if(tok.dead)return;
+      p.classList.remove('on');p.classList.add('done');
+    }else if(x.e)$(x.e).classList.add('done');
+    if(x.e){const p=$(x.e),q=p.getPointAtLength(p.getTotalLength());pktTo(q.x,q.y)}else pktTo(186,130);
+    node.classList.add('on');
+    if(animate)sfx(x.n==='est'||x.n==='dec'?'think':x.n==='cont'?'keep':'step');
+    const thinking=x.set&&(x.set.tok!=null||x.set.score!=null);
+    mood(botPkt,thinking?'think':m);mood(botStory,thinking?'think':m);
+    if(animate&&x.set&&x.set.tok!=null){
+      drawMeter(s.kept,prev.tokens,s.budget);let last=0;
+      await tween(1400,k=>{const t=prev.tokens+(s.tokens-prev.tokens)*k;drawMeter(s.kept,t,s.budget);$('x-tokens').textContent=fmt(t);const now=performance.now();if(now-last>90){last=now;sfx('tick')}},tok);
+      if(tok.dead)return;
+    }
+    drawMeter(s.kept,s.tokens,s.budget);
+    if(animate&&x.set&&x.set.score!=null){
+      await tween(800,k=>drawScore(s.score*k,false),tok);if(tok.dead)return;
+      sfx(s.score>=.9?'pass':'fail');
+    }
+    drawScore(s.score,true);
+    mood(botPkt,m);mood(botStory,m);
+    tracker(s);
+    if(s.out==='ok'){setBadge($('x-badge'),'✅ Answered · '+fmt(s.tokens)+' tokens','ok');if(animate){sfx('party');burst($('story-svg'),$('story-fig'),880,470,['🎉','✨','✅','⭐'])}}
+    else if(s.out==='bad'){setBadge($('x-badge'),'🚩 Abstained · flagged','bad');if(animate){sfx('abstain');node.classList.remove('shake');void node.getBBox();node.classList.add('shake')}}
+    else setBadge($('x-badge'),'Step '+(i+1)+' done','');
+  })();
+}
+function burst(svg,fig,cx,cy,emos){
+  if(reduce)return;
+  const pt=svg.createSVGPoint();pt.x=cx;pt.y=cy;const m=svg.getScreenCTM();if(!m)return;
+  const sp=pt.matrixTransform(m),fr=fig.getBoundingClientRect();
+  const x=sp.x-fr.left,y=sp.y-fr.top;
+  for(let k=0;k<14;k++){
+    const s=document.createElement('span');s.className='burst';s.textContent=emos[k%emos.length];
+    const a=k/14*Math.PI*2,d=50+Math.random()*50;
+    s.style.left=(x-11)+'px';s.style.top=(y-14)+'px';
+    s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d-24+'px');
+    fig.appendChild(s);setTimeout(()=>s.remove(),1200);
+  }
+}
+function buildDots(){
+  const d=$('s-dots');d.innerHTML='';
+  SC[sc].steps.forEach((x,k)=>{const b=document.createElement('button');b.type='button';b.textContent=x.emo;b.title='Step '+(k+1)+': '+x.t;b.setAttribute('aria-label','Step '+(k+1)+': '+x.t);b.addEventListener('click',()=>{sStop();sfx('click');sRender(k,null)});d.appendChild(b)});
+}
+function setScenario(k){
+  sc=k;sStop();
+  document.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===k?'true':'false'));
+  $('q-txt1').textContent=SC[k].q[0];$('q-txt2').textContent=SC[k].q[1];
+  buildDots();sRender(-1,null);
+}
+function sStop(){sPlaying=false;$('s-play').textContent='▶ Play'}
+async function sNext(){if(sIdx<SC[sc].steps.length-1)await sRender(sIdx+1,sIdx)}
+async function sPlay(){
+  if(sPlaying){sStop();return}
+  if(sIdx>=SC[sc].steps.length-1)sRender(-1,null);
+  sPlaying=true;$('s-play').textContent='⏸ Pause';
+  while(sPlaying&&sIdx<SC[sc].steps.length-1){
+    await sNext();if(!sPlaying)break;await sleep(reduce?1200:1300);
+  }
+  if(sPlaying){sPlaying=false;$('s-play').textContent='↺ Replay'}
+}
+$('s-play').addEventListener('click',()=>{ac();sPlay()});
+$('s-next').addEventListener('click',()=>{ac();sStop();sNext()});
+$('s-prev').addEventListener('click',()=>{sStop();sfx('click');if(sIdx>=0)sRender(sIdx-1,null)});
+$('s-reset').addEventListener('click',()=>{sStop();sfx('click');sRender(-1,null)});
+document.querySelectorAll('[data-sc]').forEach(b=>b.addEventListener('click',()=>{sfx('click');setScenario(b.dataset.sc)}));
+
+/* ================= PLAYGROUND ================= */
+const VC=150;
+const PRE={
+ easy:{probe:[.91,.95,.97,.98],need:1000,needTok:620,full:2400,good:.96,bad:{}},
+ medium:{probe:[.45,.86,.93,.96],need:2000,needTok:1700,full:4800,good:.94,bad:{1000:.70}},
+ hard:{probe:[.20,.55,.84,.93],need:8000,needTok:6800,full:9000,good:.93,bad:{1000:.40,2000:.52,4000:.62}},
+ too:{probe:[.05,.30,.81,.88],need:Infinity,needTok:Infinity,full:9500,good:0,bad:{1000:.35,2000:.45,4000:.48,8000:.71},fullWrong:true}
+};
+function simulate(q,tau,lam){
+  let k=0;while(k<3&&q.probe[k]<tau)k++;
+  const rounds=[];let used=0,checks=0;
+  for(;;){
+    const b=BUD[k],correct=q.need<=b;
+    used=correct?q.needTok:b;checks++;
+    const score=correct?(typeof q.good==='object'?q.good[b]:q.good):q.bad[b];
+    const pass=score>=lam;
+    rounds.push({b,used,score,pass,correct});
+    if(pass)return {rounds,tokens:used+checks*VC,checks,out:correct?'ok':'silent'};
+    if(k===3)return {rounds,tokens:used+checks*VC,checks,out:'abstain'};
+    k++;
+  }
+}
+let pgQ='easy',pgLastOut=null;
+function pgSingle(sound){
+  const tau=+$('pg-tau').value,lam=+$('pg-lam').value,q=PRE[pgQ];
+  const r=simulate(q,tau,lam);
+  const ul=$('pg-trace');ul.innerHTML='';
+  const add=(emo,html,cls)=>{const li=document.createElement('li');if(cls)li.className=cls;li.innerHTML='<span>'+emo+'</span><span>'+html+'</span>';ul.appendChild(li)};
+  add('🔍','Estimate: '+q.probe.map((p,k)=>(BUD[k]/1000)+'K '+Math.round(p*100)+'%').join(' · '));
+  add('🎚️','Start at <b>'+(r.rounds[0].b/1000)+'K</b> (cheapest with chance ≥ '+tau.toFixed(2)+')');
+  r.rounds.forEach((x,k)=>{
+    if(k>0)add('🔁','Continue: cap → <b>'+(x.b/1000)+'K</b>, keep '+fmt(r.rounds[k-1].used)+' tokens');
+    add('🧠','Reason: '+fmt(x.used)+' tokens'+(x.correct?'':' (hits the cap)'));
+    add('🛡️','Check: '+x.score.toFixed(2)+(x.pass?' ≥ ':' < ')+lam.toFixed(2)+(x.pass?' → pass':' → fail'),x.pass?(x.correct?'ok':'warn'):'');
+  });
+  if(r.out==='ok'){add('✅','Correct answer returned','ok');setBadge($('pg-badge'),'✅ Answered','ok');mood(botPg,'party')}
+  else if(r.out==='silent'){add('⚠️','A <b>wrong</b> answer passed the check. λ is too low here.','warn');setBadge($('pg-badge'),'⚠️ Silent error','warn');mood(botPg,'worry')}
+  else{add('🚩','No budget left: abstain, flag “not confident”','bad');setBadge($('pg-badge'),'🚩 Abstained','bad');mood(botPg,'sad')}
+  const mx=Math.max(r.tokens,q.full);
+  $('pg-ours').textContent=fmt(r.tokens);$('pg-full').textContent=fmt(q.full)+(q.fullWrong?' (still wrong)':'');
+  $('pg-ours-bar').style.width=(r.tokens/mx*100)+'%';$('pg-full-bar').style.width=(q.full/mx*100)+'%';
+  if(sound&&r.out!==pgLastOut)sfx(r.out==='ok'?'pass':r.out==='silent'?'fail':'abstain');
+  pgLastOut=r.out;
+}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const POP=(()=>{const R=rng(42),out=[];
+  for(let i=0;i<100;i++){
+    const type=i<40?'easy':i<70?'medium':i<90?'hard':'too';
+    const need=type==='easy'?1000:type==='medium'?2000:type==='hard'?(R()<.5?4000:8000):Infinity;
+    const pi=BUD.indexOf(need),lo=pi>0?BUD[pi-1]:0;
+    const needTok=need===Infinity?Infinity:lo+(0.25+0.7*R())*(need-lo);
+    const probe=BUD.map((b,k)=>{const base=b>=need?0.78+0.2*R():(k===pi-1?0.3+0.45*R():0.04+0.3*R());return Math.min(.99,Math.max(.01,base+(R()-.5)*.16))});
+    for(let k=1;k<4;k++)probe[k]=Math.max(probe[k],probe[k-1]);
+    const good={};BUD.forEach(b=>{good[b]=R()<.06?0.7+0.2*R():0.9+0.09*R()});
+    const bad={};BUD.forEach(b=>{bad[b]=R()<.08?0.86+0.12*R():0.2+0.6*R()});
+    const full=type==='easy'?1800+1200*R():type==='medium'?3500+2500*R():type==='hard'?7000+4000*R():9000+3000*R();
+    out.push({probe,need,needTok,good,bad,full,fullOK:type!=='too'});
+  }return out})();
+function popStats(tau,lam){
+  let tok=0,full=0,ok=0,loss=0,abs=0,wrong=0;
+  POP.forEach(q=>{const r=simulate(q,tau,lam);tok+=r.tokens;full+=q.full;
+    if(r.out==='ok')ok++;else if(r.out==='abstain')abs++;else wrong++;
+    if(q.fullOK&&r.out!=='ok')loss++;});
+  const n=POP.length;return {tok:tok/n,full:full/n,acc:ok/n,loss:loss/n,abs:abs/n,wrong:wrong/n};
+}
+const TAUS=[.5,.6,.7,.8,.85,.9,.95],LAMS=[.5,.6,.7,.8,.85,.9,.95];
+const GRID=[];TAUS.forEach(t=>LAMS.forEach(l=>GRID.push({t,l,...popStats(t,l)})));
+/* exact binomial test: certified when P[Bin(n, eps) <= k] <= delta, k = observed losses */
+const LF=[0];for(let i=1;i<=4001;i++)LF[i]=LF[i-1]+Math.log(i);
+function bcdf(k,n,p){if(k<0)return 0;if(k>=n)return 1;const lp=Math.log(p),lq=Math.log1p(-p);let s=0;for(let i=0;i<=k;i++)s+=Math.exp(LF[n]-LF[i]-LF[n-i]+i*lp+(n-i)*lq);return Math.min(1,s)}
+const DELTA=0.1;
+function isCert(loss,eps,n){return bcdf(Math.round(loss*n),n,eps)<=DELTA}
+function maxK(n,eps){let k=-1;while(k+1<=n&&bcdf(k+1,n,eps)<=DELTA)k++;return k}
+function cheapestCert(eps,n){let best=null;GRID.forEach(g=>{if(isCert(g.loss,eps,n)&&(!best||g.tok<best.tok))best=g});return best}
+function pgPop(){
+  const tau=+$('pg-tau').value,lam=+$('pg-lam').value,eps=+$('pg-eps').value/100,n=+$('pg-n').value;
+  const s=popStats(tau,lam);
+  $('pp-tok').textContent=fmt(s.tok);$('pp-full').textContent=fmt(s.full);
+  $('pp-acc').textContent=Math.round(s.acc*100)+'%';
+  $('pp-loss').textContent=(s.loss*100).toFixed(0)+'%';
+  $('pp-abs').textContent=Math.round(s.abs*100)+'%';
+  $('pp-wrong').textContent=Math.round(s.wrong*100)+'%';
+  const safe=s.loss<=eps+1e-9,cert=isCert(s.loss,eps,n),save=Math.round((1-s.tok/s.full)*100),L=(s.loss*100).toFixed(0);
+  const k=maxK(n,eps);
+  $('pp-verdict').textContent=cert?('✅ Certified: '+L+'% loss, at most '+k+' misses allowed in '+fmt(n)+'; uses '+save+'% fewer tokens'):
+    safe?('⚠️ Looks safe ('+L+'% ≤ ε) but not certified with n = '+fmt(n)+'. Add calibration questions or relax ε.'):
+    ('❌ Not safe: loses '+L+'% > ε = '+(eps*100).toFixed(1)+'%. Raise τ or λ.');
+  $('pp-verdict').style.color=cert?'var(--ok)':safe?'var(--gold)':'var(--bad)';
+  drawChart(eps,s,n);
+}
+function drawChart(eps,cur,n){
+  const W=560,H=300,L=52,R=16,T=16,B=40;
+  const xs=GRID.map(g=>g.tok),xmin=Math.min(...xs)*0.92,xmax=Math.max(...xs,cur.tok)*1.04;
+  const ymax=Math.max(.1,...GRID.map(g=>g.loss),cur.loss)*1.08;
+  const X=v=>L+(v-xmin)/(xmax-xmin)*(W-L-R),Y=v=>H-B-v/ymax*(H-T-B);
+  let h='';
+  [0,.05,.1,.15,.2,.25,.3,.35,.4,.45].filter(v=>v<=ymax).forEach(v=>{h+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="cgrid"/><text x="${L-7}" y="${Y(v)+4}" text-anchor="end" class="ctick">${Math.round(v*100)}%</text>`});
+  const step=250,x0=Math.ceil(xmin/step)*step;
+  for(let v=x0;v<=xmax;v+=step){h+=`<text x="${X(v)}" y="${H-B+15}" text-anchor="middle" class="ctick">${(v/1000).toFixed(2).replace(/0$/,'')}K</text>`}
+  h+=`<path d="M${L} ${T}V${H-B}H${W-R}" class="cax"/>`;
+  h+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle" class="ctick">average tokens per question →</text>`;
+  h+=`<text x="${L+4}" y="${T+2}" class="ctick">accuracy lost</text>`;
+  h+=`<line x1="${L}" x2="${W-R}" y1="${Y(eps)}" y2="${Y(eps)}" class="ceps"/><text x="${W-R}" y="${Y(eps)-5}" text-anchor="end" class="ctick" style="fill:var(--violet)">ε = ${(eps*100).toFixed(1)}%</text>`;
+  GRID.forEach(g=>{const c=isCert(g.loss,eps,n);h+=`<circle cx="${X(g.tok)}" cy="${Y(g.loss)}" r="4.5" class="cpt${c?' cert':g.loss<=eps+1e-9?' safe':''}"><title>τ ${g.t}, λ ${g.l}: ${fmt(g.tok)} tokens, loss ${(g.loss*100).toFixed(0)}%${c?' · certified':''}</title></circle>`});
+  const b=cheapestCert(eps,n);
+  if(b)h+=`<text x="${X(b.tok)}" y="${Y(b.loss)+6}" text-anchor="middle" style="font-size:17px">⭐</text>`;
+  h+=`<circle cx="${X(cur.tok)}" cy="${Y(cur.loss)}" r="10" class="ccur"/>`;
+  $('pg-chart').innerHTML=h;
+}
+let tickT=0;
+function pgAll(sound){
+  $('pg-tau-v').textContent=(+$('pg-tau').value).toFixed(2);
+  $('pg-lam-v').textContent=(+$('pg-lam').value).toFixed(2);
+  $('pg-eps-v').textContent=(+$('pg-eps').value).toFixed(1)+'%';
+  $('pg-n-v').textContent=fmt(+$('pg-n').value);
+  pgSingle(sound);pgPop();
+}
+['pg-tau','pg-lam','pg-eps','pg-n'].forEach(id=>$(id).addEventListener('input',()=>{const n=performance.now();if(n-tickT>70){tickT=n;sfx('tick')}pgAll(true)}));
+document.querySelectorAll('#pg-q button').forEach(b=>b.addEventListener('click',()=>{sfx('click');pgQ=b.dataset.q;document.querySelectorAll('#pg-q button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));pgLastOut=null;pgSingle(true)}));
+$('pg-best').addEventListener('click',()=>{const b=cheapestCert(+$('pg-eps').value/100,+$('pg-n').value);if(!b){$('pp-verdict').textContent='No pair is certified at this ε and n. Raise n or ε.';$('pp-verdict').style.color='var(--bad)';sfx('fail');return}$('pg-tau').value=b.t;$('pg-lam').value=b.l;sfx('party');pgAll(false)});
+
+/* ================= RACE ================= */
+const NEED=6800,SCALE=14000;
+let rStart=1000,rTok={dead:false};
+function plan(start){
+  const k0=BUD.indexOf(start),a=[];let acc=0;
+  for(let k=k0;k<4;k++){const b=BUD[k];if(b<NEED){a.push({from:acc,len:b,fail:true,b});acc+=b}else{a.push({from:acc,len:NEED,fail:false,b});acc+=NEED;break}}
+  return {a,totA:acc,caps:BUD.slice(k0).filter(b=>b<NEED)};
+}
+function raceDraw(p,t){
+  const ta=$('t-a'),tb=$('t-b');ta.innerHTML='';tb.innerHTML='';
+  p.a.forEach(s=>{
+    const d=document.createElement('div');d.className='seg '+(s.fail?'fail':'win');
+    d.style.left=(s.from/SCALE*100)+'%';d.style.width=(s.len/SCALE*100)+'%';
+    d.textContent=s.fail?((s.b/1000)+'K ✗'):('✓ '+fmt(s.len));
+    const c=document.createElement('i');c.style.transform='scaleX('+(1-Math.max(0,Math.min(1,(t-s.from)/s.len)))+')';d.appendChild(c);ta.appendChild(d);
+  });
+  const sb=Math.min(t,NEED);
+  const db=document.createElement('div');db.className='seg keep';db.style.left='0';db.style.width=(NEED/SCALE*100)+'%';db.textContent=sb>=NEED?'✓ '+fmt(NEED):'';
+  const cb=document.createElement('i');cb.style.transform='scaleX('+(1-sb/NEED)+')';db.appendChild(cb);tb.appendChild(db);
+  p.caps.forEach(c=>{const m=document.createElement('span');m.className='capmark';m.style.left=(c/SCALE*100)+'%';tb.appendChild(m)});
+  $('r-a').textContent=fmt(Math.min(t,p.totA))+' tokens';$('r-b').textContent=fmt(sb)+' tokens';
+  $('runner-a').style.left=(Math.min(t,p.totA)/SCALE*100)+'%';$('runner-b').style.left=(sb/SCALE*100)+'%';
+}
+async function race(){
+  rTok.dead=true;const tok=rTok={dead:false};
+  const p=plan(rStart);$('race-res').textContent='';
+  mood(runA,'happy');mood(runB,'happy');raceDraw(p,0);
+  sfx('go');await sleep(reduce?0:900);if(tok.dead)return;
+  mood(runA,'happy',true);mood(runB,'happy',true);
+  let bDone=false,lastSeg=-1,last=0;
+  await tween(reduce?0:4200,(k,lin)=>{
+    const t=lin*p.totA;raceDraw(p,t);
+    const seg=p.a.findIndex(s=>t>=s.from&&t<s.from+s.len);
+    if(seg>lastSeg&&seg>0){lastSeg=seg;if(p.a[seg-1].fail){sfx('fail');mood(runA,'worry',true)}}
+    if(seg>=0&&t-p.a[seg].from>500&&p.a[seg].fail)mood(runA,'happy',true);
+    if(!bDone&&t>=NEED){bDone=true;mood(runB,'party');sfx('pass')}
+    const n=performance.now();if(n-last>140){last=n;sfx('tick')}
+  },tok);
+  if(tok.dead)return;raceDraw(p,p.totA);
+  mood(runA,'sad');mood(runB,'party');sfx('party');
+  const saved=p.totA-NEED;
+  $('race-res').textContent='🔁 Continue saves '+fmt(saved)+' tokens ('+Math.round(saved/p.totA*100)+'%) for the same answer and the same checks.';
+}
+document.querySelectorAll('#race-start [data-s]').forEach(b=>b.addEventListener('click',()=>{sfx('click');rStart=+b.dataset.s;document.querySelectorAll('#race-start [data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));rTok.dead=true;const p=plan(rStart);raceDraw(p,0);mood(runA,'happy');mood(runB,'happy');$('race-res').textContent='Press 🏁 Race to start.'}));
+$('race-go').addEventListener('click',()=>{ac();race()});
+
+/* ================= OFFLINE ================= */
+const OFF=[
+ {emo:'🗂️',say:'First, I sort about 10,000 practice questions into piles.',t:'Collect and split the data',what:'Pool about 10K math questions with known answers (MATH train + DeepScaleR) and remove duplicates. Keep MATH-500, AIME and GPQA aside as held-out tests. Split 40% for training; split the rest into calibration and test 20 different random ways.',why:'Each pile has one job. Repeating the split 20 times shows the guarantee holds on average, not by luck.',hw:'CPU + storage'},
+ {emo:'🖥️',say:'GPU, go! One long run per question, with a peek at every cap.',t:'One long run per question',what:'The model reasons once, up to 16K tokens. At 1K, 2K, 4K and 8K a short side branch forces out an answer and records ✓ or ✗ plus a confidence score. The branch is thrown away and the main run continues.',why:'This is exactly what the server does online when it continues from the KV cache, so the calibration data matches deployment. Separate runs per budget would not.',hw:'Free Kaggle T4 GPU with vLLM and prefix caching'},
+ {emo:'🧩',say:'Now I learn to guess: how much thinking will this need?',t:'Train the success estimator',what:'On the train pile, a tiny probe learns to predict the chance of success at each cap from the hidden state after reading the question.',why:'Online, one cheap guess decides where to start. If the probe turns out weak, starting at 1K and relying on the check still works, and that is a finding too.',hw:'1 GPU, a few minutes'},
+ {emo:'🎛️',say:'Time to set my two knobs, τ and λ, with a guarantee.',t:'Calibrate τ and λ',what:'Order all (τ, λ) pairs from safest to cheapest using the train pile. Test them in that order on the calibration pile with an exact binomial test, stop at the first failure, and keep the cheapest pair that passed.',why:'Fixed-order testing keeps the guarantee valid after trying many pairs: with probability ≥ 90%, the loss on new questions stays ≤ ε. With 2,000 calibration questions and ε = 2%, up to 31 misses still certify.',hw:'CPU, seconds'},
+ {emo:'📊',say:'Final exam on questions I’ve never seen, then a stress test!',t:'Evaluate: test piles and load test',what:'Run the chosen policy and every baseline (fixed budgets, budget forcing, Learning to Stop, Conformal Thinking) on the test piles over 20 splits. Then replay traffic against a vLLM server.',why:'The headline is not only tokens saved but throughput, p99 latency and goodput under load.',hw:'Free Kaggle T4 + a vLLM server'},
+ {emo:'📦',say:'Packed and shipped! I’m ready for real requests. 🎉',t:'Ship the deployment bundle',what:'The probe weights, τ, λ and the cap ladder are packed and sent to the online server.',why:'Online, the full-budget run is never needed. Savings come from stopping early and from continuing instead of restarting.',hw:'Storage → inference server'}
+];
+const OMOOD=['happy','think','think','think','happy','party'];
+let oIdx=0,oPlaying=false;
+(function grid(){
+  const R=[[1,1,1,1],[0,1,1,1],[0,0,1,1],[0,0,0,1],[0,0,0,0]];let h='',d=0;
+  R.forEach((row,j)=>{h+=`<text x="228" y="${136+j*22}" class="sv">Q${j+1}</text>`;row.forEach((v,i)=>{const x=248+i*34,y=124+j*22;h+=`<g class="ocell" style="animation-delay:${(d++)*0.05}s"><rect x="${x}" y="${y}" width="30" height="17" rx="3" class="${v?'yes':'no'}"/><text x="${x+15}" y="${y+12.5}" class="${v?'yt':'nt'}">${v?'✓':'✗'}</text></g>`})});
+  $('o1grid').innerHTML=h;
+})();
+function oRender(i,anim){
+  oIdx=i;$('off-svg').classList.add('live');
+  for(let k=0;k<6;k++){const g=$('o'+k);g.classList.toggle('on',k===i);g.classList.toggle('done',k<i);
+    if(k===i&&anim&&!reduce){g.classList.remove('play');void g.getBBox();g.classList.add('play')}else if(k!==i)g.classList.remove('play')}
+  const x=OFF[i];
+  $('say-off').textContent=x.say;mood(botOff,OMOOD[i]);
+  $('ox-no').textContent='Step '+'ABCDEF'[i]+' of F · '+x.emo;$('ox-ttl').textContent=x.t;
+  $('ox-what').textContent=x.what;$('ox-why').textContent=x.why;$('ox-hw').textContent=x.hw;
+  $('o-progbar').style.width=((i+1)/6*100)+'%';
+  [...$('o-dots').children].forEach((d,k)=>{d.classList.toggle('done',k<i);d.classList.toggle('cur',k===i)});
+  $('o-prev').disabled=i<=0;$('o-next').disabled=i>=5;
+  if(anim){if(i===5){sfx('party');burst($('off-svg'),$('off-fig'),500,372,['📦','✨','🎉'])}else sfx(i===1?'whoosh':'step')}
+}
+OFF.forEach((x,k)=>{const b=document.createElement('button');b.type='button';b.textContent=x.emo;b.title='Step '+'ABCDEF'[k]+': '+x.t;b.setAttribute('aria-label','Step '+'ABCDEF'[k]+': '+x.t);b.addEventListener('click',()=>{oStop();oRender(k,true)});$('o-dots').appendChild(b)});
+function oStop(){oPlaying=false;$('o-play').textContent='▶ Play'}
+$('o-prev').addEventListener('click',()=>{oStop();sfx('click');if(oIdx>0)oRender(oIdx-1,false)});
+$('o-next').addEventListener('click',()=>{ac();oStop();if(oIdx<5)oRender(oIdx+1,true)});
+$('o-play').addEventListener('click',async()=>{
+  ac();if(oPlaying){oStop();return}
+  oPlaying=true;$('o-play').textContent='⏸ Pause';
+  if(oIdx>=5)oIdx=-1;
+  while(oPlaying&&oIdx<5){oRender(oIdx+1,true);await sleep(2600)}
+  if(oPlaying)oStop();
+});
+
+/* ================= KEYS ================= */
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,select,textarea'))return;
+  if(curTab==='story'){if(e.key==='ArrowRight'){e.preventDefault();sStop();sNext()}else if(e.key==='ArrowLeft'){e.preventDefault();sStop();if(sIdx>=0)sRender(sIdx-1,null)}else if(e.key===' '){e.preventDefault();sPlay()}}
+  if(curTab==='offline'){if(e.key==='ArrowRight'&&oIdx<5){e.preventDefault();oStop();oRender(oIdx+1,true)}else if(e.key==='ArrowLeft'&&oIdx>0){e.preventDefault();oStop();oRender(oIdx-1,false)}}
+});
+
+/* ================= INIT ================= */
+setScenario('easy');
+pgAll(false);
+(function(){const p=plan(rStart);raceDraw(p,0);$('race-res').textContent='Press 🏁 Race to start.'})();
+oRender(0,false);
+showTab(location.hash.slice(1)||'paper',false);
+})();
+</script>

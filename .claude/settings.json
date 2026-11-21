@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m unittest *)",
+      "Bash(python -m thinkbound.*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(pip show *)",
+      "Bash(pip list*)",
+      "PowerShell(python -m unittest *)",
+      "PowerShell(python -m thinkbound.*)",
+      "PowerShell(git status*)",
+      "PowerShell(git diff*)",
+      "PowerShell(git log*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PROJECT_DIR:-.}/PROGRESS.md\" 2>/dev/null || true",
+            "timeout": 10,
+            "statusMessage": "Loading ThinkBound progress"
+          }
+        ]
+      }
+    ]
+  }
+}

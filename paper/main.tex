@@ -1,0 +1,80 @@
+% Paper skeleton. Before submission, replace the preamble with the venue's style:
+%   NeurIPS / ICLR / ICML workshops: their .sty file;  IEEE: IEEEtran;  Springer: llncs or sn-jnl;  Elsevier: elsarticle.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,hyperref,xcolor}
+\usepackage[numbers]{natbib}
+\newtheorem{theorem}{Theorem}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{ThinkBound: Certified Reasoning Compute at Serving Time\\via Risk-Controlled KV-Cache Continuation}
+% Alternatives:
+%  Think Just Enough, With a Guarantee: Risk-Controlled Reasoning Budgets for Latency-Bound LLM Serving
+%  From Token Savings to Latency Savings: Certified Adaptive Reasoning Compute in Production LLM Serving
+\author{\todo{Author} \\ \todo{Affiliation}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Reasoning language models spend most of their inference cost on long chains of thought, yet many
+questions need far less. We present a compute controller that decides, per request, where to start
+on a ladder of token caps, when to accept an answer, when to continue from the KV cache, and when to
+abstain. Policies are calibrated with fixed-sequence Learn-then-Test so that, with probability at
+least $1-\delta$, the excess error relative to the full-budget model is at most $\eps$, even when
+selecting among many candidate policies. Unlike prior work that reports savings in tokens, we
+evaluate in a production serving stack (vLLM) under load. \todo{headline numbers: tokens saved, p99
+latency, goodput at fixed $\eps$}.
+\end{abstract}
+
+\section{Introduction}
+\todo{Problem: cost of reasoning models; fixed budgets waste compute on easy questions and fail on hard ones.}
+\todo{Gap: risk-controlled stopping exists \citep{conformalthinking2026}, but (i) no serving-level evaluation,
+(ii) restart vs.\ continuation ignored, (iii) selection across many signals/thresholds weakens guarantees.}
+\todo{Contributions list (copy from the research plan).}
+
+\section{Related Work}
+\paragraph{Test-time compute.} \citep{snell2024scaling,muennighoff2025s1,uab2026}
+\paragraph{Efficient reasoning surveys.} \citep{sui2025stop,reasoningbudget2025}
+\paragraph{Distribution-free risk control.} \citep{angelopoulos2021ltt,angelopoulos2022crc,schuster2022calm,kvrisk2026}
+\paragraph{Correctness signals.} \citep{zhang2025know,temporal2025}
+\paragraph{Serving reasoning workloads.} \citep{dynasor2024}
+
+\section{Method}
+\subsection{Policy ladder}
+Caps $b_1<\dots<b_K$; start rule $s_\tau(x)=\min\{k:\hat p_k(x)\ge\tau\}$; accept rule $S_k(x)\ge\lambda$;
+continuation from the KV cache; abstain after $b_K$.
+\subsection{Risk}
+\begin{equation}
+L_\pi(x)=\mathbf{1}\{Y_{\mathrm{full}}(x)=1,\;Y_\pi(x)=0\},\qquad R(\pi)=\mathbb{E}[L_\pi(x)].
+\end{equation}
+\subsection{Calibration}
+For candidates ordered on the training split, test $H_\pi: R(\pi)>\eps$ with
+$p_\pi=\Pr[\mathrm{Bin}(n,\eps)\le k_\pi]$, stopping at the first $p_\pi>\delta$.
+\begin{theorem}
+If calibration and test questions are i.i.d., the deployed policy $\hat\pi$ satisfies
+$\Pr\big(R(\hat\pi)\le\eps\big)\ge 1-\delta$ over the calibration draw.
+\end{theorem}
+\todo{Proof sketch: fixed-sequence testing controls FWER; cite \citep{angelopoulos2021ltt}.}
+\subsection{Checkpointed calibration data}
+\todo{One continued trajectory per question with forced-answer branches; why this matches deployment.}
+
+\section{Experiments}
+\todo{Models, datasets, splits, baselines, metrics (see research plan).}
+\subsection{Risk control holds}            \todo{realised risk vs.\ $\eps$ over 20+ splits}
+\subsection{Savings in tokens}             \todo{Pareto: tokens vs.\ accuracy}
+\subsection{Savings at serving time}       \todo{throughput, p50/p99, goodput vs.\ request rate}
+\subsection{Continue vs.\ restart}         \todo{}
+\subsection{Which signal pays for itself}  \todo{prefill probe vs.\ confidence vs.\ verifier, cost included}
+\subsection{Under distribution shift}      \todo{calibrate MATH, test GPQA}
+
+\section{Limitations}
+\todo{i.i.d.\ assumption; labels needed for calibration; math/science focus.}
+
+\section{Conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

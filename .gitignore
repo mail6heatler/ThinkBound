@@ -1,0 +1,12 @@
+runs/
+*.npz
+__pycache__/
+*.egg-info/
+.venv/
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.pdf
+.claude/settings.local.json

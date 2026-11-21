@@ -1,0 +1,51 @@
+# Development config: small model; runs on one free Kaggle T4 (fp16) or the laptop GPU.
+# For the second model, copy this file and set model: Qwen/Qwen3-4B (thinking mode, its recommended sampling).
+# Free compute only: no model above ~4B.
+
+model: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B
+max_model_len: 18000
+
+# Caps of the policy ladder, in generated reasoning tokens. The last one is the full-budget reference.
+budgets: [1024, 2048, 4096, 8192, 16384]
+
+sampling:
+  temperature: 0.6
+  top_p: 0.95
+  seed: 0
+
+prompt_suffix: "\nPlease reason step by step, and put your final answer within \\boxed{}."
+# Appended to a COPY of the trajectory at each cap to read out an answer. The main trajectory continues without it.
+force_answer: "\n\nTime is up, I will give my final answer now.\n</think>\n\nThe final answer is \\boxed{"
+answer_max_tokens: 40
+batch_size: 256
+
+datasets:
+  # pool = used for train / calibration / test splits
+  - {name: math_train, hf: DigitalLearningGmbH/MATH-lighteval, split: train, question: problem, solution: solution, role: pool}
+  - {name: deepscaler, hf: agentica-org/DeepScaleR-Preview-Dataset, split: train, question: problem, answer: answer, role: pool, limit: 4000}
+  # test_only = never used for training or calibration
+  - {name: math500, hf: HuggingFaceH4/MATH-500, split: test, question: problem, answer: answer, role: test_only}
+
+split:
+  train_frac: 0.4      # fixed train split: probe training + ordering of the policy grid
+  calib_frac: 0.5      # of the remaining pool, per random split; the rest is test
+  n_splits: 20
+  seed: 0
+
+calibration:
+  eps: 0.02            # allowed excess error vs the full-budget run
+  delta: 0.1           # failure probability of the guarantee (over the calibration draw)
+
+grid:
+  # start at the cheapest cap whose predicted success >= tau (none -> last cap); 0.0 = always start at the first cap
+  tau: [0.0, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95]
+  # accept an answer at a cap when its score >= lam; 0.0 = accept the first answer read out
+  lam: [0.0, 0.3, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.99]
+
+probe:
+  layer: -1            # hidden layer read at the last prompt token
+  hidden: 256
+  epochs: 40
+  lr: 0.001
+
+out_dir: runs/dev

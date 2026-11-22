@@ -62,26 +62,9 @@ $$
 
 ## 🔁 How a request runs
 
-```mermaid
-flowchart LR
-    Q(["📝 Prompt"]) --> P["🔎 Prefill probe<br/>predicts success at each cap"]
-    P --> S{{"Start at the cheapest cap<br/>with p ≥ τ"}}
-    S --> T["🧠 Think up to the cap"]
-    T --> R["📤 Forced-answer read-out<br/>(branch, prefix-cached)"]
-    R --> D{"score ≥ λ ?"}
-    D -- yes --> A(["✅ Accept answer"])
-    D -- no --> L{"last cap<br/>(16K)?"}
-    L -- no --> C["⏩ Continue from the KV cache<br/>to the next cap, no restart"]
-    C --> T
-    L -- yes --> X(["⊥ Abstain: 'not confident'"])
-
-    classDef amber fill:#F5A524,stroke:#B87400,color:#0D1117;
-    classDef cyan fill:#5CC8E0,stroke:#2B8FA6,color:#0D1117;
-    classDef gray fill:#6E7887,stroke:#4A525E,color:#FFFFFF;
-    class A amber
-    class C cyan
-    class X gray
-```
+<p align="center">
+  <img src="docs/assets/request-flow.svg" alt="How a request runs: probe, start cap, think, read out, accept, continue from the KV cache, or abstain" width="100%">
+</p>
 
 **Offline, once:** on the calibration split, fixed-sequence Learn-then-Test keeps every (τ, λ) pair whose excess
 error is certified ≤ ε, and the cheapest certified pair is deployed.
@@ -102,30 +85,9 @@ error is certified ≤ ε, and the cheapest certified pair is deployed.
 
 ## ⚙️ Pipeline
 
-```mermaid
-flowchart LR
-    subgraph CPU["💻 CPU · laptop"]
-        D1["1 · data<br/><code>thinkbound.data</code>"]
-        E4["4 · evaluate<br/><code>thinkbound.evaluate</code><br/>+ calibrate (stdlib)"]
-    end
-    subgraph GPU["🎮 GPU · Kaggle T4 (fp16)"]
-        C2["2 · collect<br/><code>thinkbound.collect</code><br/>vLLM, resumable"]
-        P3["3 · probe<br/><code>thinkbound.probe</code><br/>HF + small MLP"]
-        S5["5 · serve_bench<br/><code>thinkbound.serve_bench</code><br/>Poisson load on vLLM"]
-    end
-
-    D1 -->|questions.jsonl<br/>splits.json| C2
-    C2 -->|trajectories.jsonl| P3
-    C2 -->|trajectories.jsonl| E4
-    P3 -->|probe_probs.json| E4
-    E4 -->|report.json<br/>certified τ, λ| S5
-    S5 --> M(["throughput · p50/p99 · goodput · realised risk"])
-
-    classDef cpu fill:#161B22,stroke:#2EA043,color:#E6EDF3;
-    classDef gpu fill:#161B22,stroke:#F5A524,color:#E6EDF3;
-    class D1,E4 cpu
-    class C2,P3,S5 gpu
-```
+<p align="center">
+  <img src="docs/assets/pipeline.svg" alt="Pipeline: data, collect, probe, evaluate, serve_bench and the files passed between them" width="100%">
+</p>
 
 | Step | Command | Runs on | Output (in `out_dir`, default `runs/dev`) |
 | :---: | --- | :---: | --- |
@@ -139,24 +101,9 @@ Step 2 is the expensive one: it is done once and cached, and every calibration e
 
 ### Data and splits
 
-```mermaid
-flowchart TD
-    M["MATH train"] --> POOL
-    DS["DeepScaleR (4K)"] --> POOL
-    POOL[("Pool<br/>deduped by normalised text")] --> TR["🔒 Train · 40%<br/>probe training + ordering of the (τ, λ) grid"]
-    POOL --> RS["Rest"]
-    RS --> SPL{{"20 random splits"}}
-    SPL --> CAL["Calibration · 50%<br/>fixed-sequence tests only"]
-    SPL --> TE["Test · 50%<br/>realised risk and cost"]
-    M5["MATH-500"] --> TO["🧪 Test-only<br/>never trains or calibrates"]
-
-    classDef lock fill:#161B22,stroke:#8B5CF6,color:#E6EDF3;
-    classDef cal fill:#161B22,stroke:#F5A524,color:#E6EDF3;
-    classDef test fill:#161B22,stroke:#5CC8E0,color:#E6EDF3;
-    class TR lock
-    class CAL cal
-    class TE,TO test
-```
+<p align="center">
+  <img src="docs/assets/data-splits.svg" alt="Data and splits: pool, train, 20 random calibration/test splits, MATH-500 test-only" width="100%">
+</p>
 
 Train, calibration and test never share a question. ε, δ, the grid and the splits are never changed after looking at test results.
 
@@ -195,7 +142,7 @@ ThinkBound/
 ├── tests/                   unit tests (stdlib only, run anywhere)
 ├── paper/                   main.tex + refs.bib (swap in the venue's style file)
 ├── notes/                   experiment log and reading notes
-├── docs/                    landing-page screenshots and README figures
+├── docs/                    README figures and landing-page screenshots
 ├── PROGRESS.md              current status and next steps
 ├── CLAUDE.md                rules Claude follows in this project
 └── .claude/                 settings, session-start hook, skills (log-progress, trust-check)
@@ -222,12 +169,9 @@ ThinkBound/
 
 ## 🗺️ Roadmap
 
-```mermaid
-flowchart LR
-    S0["0 · Setup"]:::now --> S1["1 · Reading"] --> S2["2 · Pilot"] --> S3["3 · Full collection"] --> S4["4 · Probe +<br/>calibration"]
-    S4 --> S5["5 · Baselines"] --> S6["6 · Serving<br/>benchmark"] --> S7["7 · Shift test"] --> S8["8 · Writing"] --> S9["9 · Submission"] --> S10["10 · Release"]
-    classDef now fill:#F5A524,stroke:#B87400,color:#0D1117;
-```
+<p align="center">
+  <img src="docs/assets/roadmap.svg" alt="Roadmap: stages 0 to 10, currently at stage 0 (Setup)" width="100%">
+</p>
 
 About 10 weeks from Mon 23 Nov 2026, an estimate rather than a deadline. The full timeline (phases, subphases,
 gates and "done when") is in the explainer's 🗓️ Timeline tab; live progress is in [PROGRESS.md](PROGRESS.md).
@@ -240,16 +184,6 @@ gates and "done when") is in the explainer's 🗓️ Timeline tab; live progress
 | **Venue** | ICML 2027; fallback an ICLR 2027 or COLM 2027 workshop, or TMLR (rolling), then an extended journal version |
 
 The paper is meant to stay useful through about 2029.
-
----
-
-## 🖼️ Landing page
-
-<p align="center">
-  <img src="docs/landing/full-page-desktop.png" alt="Landing page, desktop" width="68%">
-  &nbsp;
-  <img src="docs/landing/hero-mobile.png" alt="Landing page, mobile" width="26%">
-</p>
 
 ---
 

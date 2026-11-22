@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 480" width="1100" height="480" role="img" aria-label="Pipeline: data, collect, probe, evaluate and serve_bench, with the files passed between them">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#566170"/></marker><marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5CC8E0"/></marker></defs>
+<rect width="1100" height="480" rx="18" fill="#0D1117"/><rect x=".5" y=".5" width="1099" height="479" rx="18" fill="none" stroke="#222A35"/>
+<text x="40" y="50" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="20" font-weight="700" fill="#E6EDF3" text-anchor="start">Pipeline</text>
+<text x="40" y="74" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="13.5" font-weight="400" fill="#9BA6B2" text-anchor="start">five modules · GPU steps run on free Kaggle T4s, the rest on the laptop CPU</text>
+<rect x="24" y="100" width="1052" height="136" rx="14" fill="none" stroke="#F5A524" stroke-opacity=".55" stroke-dasharray="5 6"/>
+<text x="40" y="122" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="12" font-weight="600" fill="#F5A524" text-anchor="start">GPU · Kaggle T4 (fp16)</text>
+<rect x="24" y="262" width="1052" height="136" rx="14" fill="none" stroke="#2EA043" stroke-opacity=".55" stroke-dasharray="5 6"/>
+<text x="40" y="284" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="12" font-weight="600" fill="#2EA043" text-anchor="start">CPU · laptop</text>
+<rect x="36.0" y="299.0" width="168" height="70" rx="12" fill="#161B22" stroke="#2EA043" stroke-width="1.5"/>
+<text x="120" y="330.9355" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="14.5" font-weight="600" fill="#E6EDF3" text-anchor="middle">1 · data</text>
+<text x="120" y="347.51349999999996" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11.5" font-weight="400" fill="#5CC8E0" text-anchor="middle">thinkbound.data</text>
+<rect x="226.0" y="145.0" width="168" height="70" rx="12" fill="#161B22" stroke="#F5A524" stroke-width="1.5"/>
+<text x="310" y="176.9355" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="14.5" font-weight="600" fill="#E6EDF3" text-anchor="middle">2 · collect</text>
+<text x="310" y="193.51349999999996" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11.5" font-weight="400" fill="#5CC8E0" text-anchor="middle">thinkbound.collect</text>
+<rect x="536.0" y="145.0" width="168" height="70" rx="12" fill="#161B22" stroke="#F5A524" stroke-width="1.5"/>
+<text x="620" y="176.9355" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="14.5" font-weight="600" fill="#E6EDF3" text-anchor="middle">3 · probe</text>
+<text x="620" y="193.51349999999996" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11.5" font-weight="400" fill="#5CC8E0" text-anchor="middle">thinkbound.probe</text>
+<rect x="726.0" y="299.0" width="168" height="70" rx="12" fill="#161B22" stroke="#2EA043" stroke-width="1.5"/>
+<text x="810" y="330.9355" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="14.5" font-weight="600" fill="#E6EDF3" text-anchor="middle">4 · evaluate</text>
+<text x="810" y="347.51349999999996" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11.5" font-weight="400" fill="#5CC8E0" text-anchor="middle">thinkbound.evaluate</text>
+<rect x="901.0" y="145.0" width="168" height="70" rx="12" fill="#161B22" stroke="#F5A524" stroke-width="1.5"/>
+<text x="985" y="176.9355" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="14.5" font-weight="600" fill="#E6EDF3" text-anchor="middle">5 · serve_bench</text>
+<text x="985" y="193.51349999999996" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11.5" font-weight="400" fill="#5CC8E0" text-anchor="middle">thinkbound.serve_bench</text>
+<path d="M165 299.0 L165 180 L223.0 180" fill="none" stroke="#566170" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="155" y="226" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11" font-weight="500" fill="#9BA6B2" text-anchor="end">questions.jsonl</text>
+<text x="155" y="252" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11" font-weight="500" fill="#9BA6B2" text-anchor="end">splits.json</text>
+<path d="M394.0 180 L533.0 180" fill="none" stroke="#566170" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="465" y="170" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11" font-weight="500" fill="#9BA6B2" text-anchor="middle">trajectories.jsonl</text>
+<path d="M310 215.0 L310 334 L723.0 334" fill="none" stroke="#566170" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="520" y="324" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11" font-weight="500" fill="#9BA6B2" text-anchor="middle">trajectories.jsonl</text>
+<path d="M620 215.0 L620 252 L810 252 L810 296.0" fill="none" stroke="#566170" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="715" y="244" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11" font-weight="500" fill="#9BA6B2" text-anchor="middle">probe_probs.json</text>
+<path d="M894.0 334 L985 334 L985 218.0" fill="none" stroke="#566170" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="975" y="276" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11" font-weight="500" fill="#F5A524" text-anchor="end">certified (τ, λ)</text>
+<text x="975" y="292" font-family='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' font-size="11" font-weight="500" fill="#9BA6B2" text-anchor="end">report.json</text>
+<text x="310" y="134" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="11.5" font-weight="400" fill="#7E8996" text-anchor="middle">vLLM · resumable · run once</text>
+<text x="620" y="134" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="11.5" font-weight="400" fill="#7E8996" text-anchor="middle">hidden state → small MLP</text>
+<text x="810" y="386" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="11.5" font-weight="400" fill="#7E8996" text-anchor="middle">calibrate.py · stdlib only</text>
+<text x="120" y="386" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="11.5" font-weight="400" fill="#7E8996" text-anchor="middle">dedupe · grade · split</text>
+<text x="985" y="134" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="11.5" font-weight="400" fill="#7E8996" text-anchor="middle">Poisson load on vLLM</text>
+<text x="40" y="440" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="13" font-weight="400" fill="#9BA6B2" text-anchor="start">serve_bench reports throughput · p50/p99 latency · goodput · realised risk on served requests</text>
+<text x="40" y="460" font-family='Inter,"Segoe UI",Helvetica,Arial,sans-serif' font-size="13" font-weight="400" fill="#9BA6B2" text-anchor="start">Outputs go to out_dir (runs/dev by default, git-ignored). Step 2 is the expensive one: done once, then every calibration run reuses it.</text>
+</svg>

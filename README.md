@@ -6,16 +6,7 @@ Risk-controlled reasoning for LLMs: decide how many reasoning tokens each reques
 accuracy loss versus the full-budget model within ε (with probability ≥ 1 − δ), and measure the
 savings inside a real serving system (vLLM), not only in token counts.
 
-The problem statement, novelty, references, full A-to-Z timeline (phases and subphases) and toolkit live in one page: the explainer (`ThinkBound.html`, link below).
-
-## Project pages
-
-Current status, links and recent progress: [PROGRESS.md](PROGRESS.md). Claude keeps these up to date; its working rules are in [CLAUDE.md](CLAUDE.md).
-
-- Lab journal: https://claude.ai/artifact/9XUoPmAXTzh7wBFYR5oGZo
-- Publication checklist: https://claude.ai/artifact/775tnmLvaWBw6WtRfU6P1H
-- Start options: https://claude.ai/artifact/5vNuuZ7bDFp722WPYKKvou
-- Explainer: https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n (source: `ThinkBound.html`)
+The problem statement, novelty, references, full A-to-Z timeline (phases and subphases) and toolkit live in one page: the explainer, https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n (source: `ThinkBound.html`).
 
 ## Plan
 

@@ -24,7 +24,7 @@
   --bot:#35507a; --botline:#cfe0ff; --botscreen:#0b1018; --boteye:#7fe3ff; --cheek:#ff8fab; --shadow:rgba(0,0,0,.65); --scrim:rgba(3,6,10,.62); color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.45;overflow:hidden}
-main{height:100%;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .brand{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
 .brand>div{min-width:0}
@@ -376,6 +376,12 @@ main a:hover{text-decoration-thickness:2px}
 .view.enter .brange{animation:growbar .9s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*90ms + 300ms)}
 .budget .num{font-family:var(--mono);font-size:11.5px;text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:900px){.tl-bottom,.reasons{grid-template-columns:1fr}}
+#v-video{grid-template-rows:auto minmax(0,1fr)}
+.vidhead{display:grid;gap:6px}
+.vidhead h2{margin:0;font-size:18px;line-height:1.25}
+.vidhead p{margin:0;font-size:13.5px;max-width:110ch;color:var(--fg)}
+.vidwrap{min-height:0;border-radius:14px;overflow:hidden;background:#0b1020;border:1px solid var(--line,#e1e7f2)}
+#vid-frame{display:block;width:100%;height:100%;min-height:320px;border:0}
 
 /* ---- small screens: stack and allow scrolling ---- */
 @media (max-width:900px),(max-height:540px){
@@ -383,7 +389,8 @@ main a:hover{text-decoration-thickness:2px}
   .stage,#v-playground,#v-paper,#v-problem,#v-why{grid-template-columns:1fr}
   .fig{min-height:300px}
   #story-fig,#off-fig{height:62vw;max-height:520px}
-  #hw-fig{height:75vw}
+  #hw-fig{height:52vw}
+  .vidwrap{height:min(82vh,calc(56.25vw + 120px))}
   .chartbox svg{height:280px}
   .pgtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -565,7 +572,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     </svg>
     <div>
       <h1>Think<span>Bound</span></h1>
-      <p>Certified per-request reasoning budgets, from prefill to production serving</p>
+      <p>Risk-Controlled Adaptive Reasoning Budgets for Efficient Large Language Model Serving</p>
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Views">
@@ -578,6 +585,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <button role="tab" id="tab-playground" data-tab="playground" aria-selected="false">🧪 Playground</button>
     <button role="tab" id="tab-race" data-tab="race" aria-selected="false">🏁 Restart vs continue</button>
     <button role="tab" id="tab-offline" data-tab="offline" aria-selected="false">🏗️ Offline prep</button>
+    <button role="tab" id="tab-video" data-tab="video" aria-selected="false">🎥 Calibration video</button>
     <button role="tab" id="tab-figure" data-tab="figure" aria-selected="false">🗺️ Paper figure</button>
   </nav>
   <div class="tools">
@@ -1321,11 +1329,21 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
   </div>
 </section>
 
+<!-- ================= VIDEO ================= -->
+<section id="v-video" class="view" role="tabpanel" aria-labelledby="tab-video" hidden>
+  <div class="vidhead">
+    <h2>How ThinkBound fixes ε, δ, τ and λ: the offline calibration, animated</h2>
+    <p>We choose the promise first: <b>ε</b>, the extra error we allow compared with full reasoning, and <b>δ</b>, the chance that promise fails. Then one run over the calibration questions, a probe, and a strict in-order test find the start rule <b>τ</b> and the trust rule <b>λ</b>, which are frozen before any user is served. The video follows one 10-question example from start to finish.</p>
+    <div class="chips"><span class="badge run">≈ 5 min · 14 chapters</span><span class="badge">subtitles · sound in the player’s 🔊 menu</span><span class="badge warn">toy numbers, made up for teaching</span></div>
+  </div>
+  <div class="vidwrap"><iframe id="vid-frame" title="ThinkBound: the offline part, animated" allow="fullscreen; autoplay" allowfullscreen loading="lazy"></iframe></div>
+</section>
+
 <!-- ================= PAPER FIGURE ================= -->
 <section id="v-figure" class="view" role="tabpanel" aria-labelledby="tab-figure" hidden>
   <p class="note">Clean, emoji-free version for the paper. Purple outline = new in this work · dashed purple arrows = set once offline, used on every question · dashed grey box = one inference server. Hardware sizes are examples.</p>
   <div class="fig" id="hw-fig">
-<svg id="hw" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 1074" role="img" aria-label="Detailed pipeline: offline GPU-cluster preparation produces a deployment bundle; an online inference server estimates, allocates, reasons, verifies, continues from the KV cache, answers or abstains">
+<svg id="hw" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 728" role="img" aria-label="Detailed pipeline: offline GPU-cluster preparation produces a deployment bundle; an online inference server estimates, allocates, reasons, verifies, continues from the KV cache, answers or abstains">
 <defs>
   <marker id="d-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--fg)"/></marker>
   <marker id="d-mok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ok)"/></marker>
@@ -1351,289 +1369,264 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
 </defs>
 
 <!-- ============ OFFLINE BAND ============ -->
-<rect x="12" y="20" width="1376" height="436" rx="10" class="d-boff"/>
-<text x="36" y="50" class="d-band">OFFLINE · RUN ONCE BEFORE USE · FREE KAGGLE T4 (vLLM, PREFIX CACHING) · FULL-BUDGET RUNS ALLOWED</text>
+<rect x="12" y="12" width="1376" height="280" rx="10" class="d-boff"/>
+<text x="36" y="38" class="d-band">OFFLINE · RUN ONCE BEFORE USE · FREE KAGGLE T4 (vLLM, PREFIX CACHING) · FULL-BUDGET RUNS ALLOWED</text>
 
 <!-- A: dataset -->
 <g>
-  <rect x="30" y="76" width="250" height="360" rx="10" class="d-card"/>
-  <use href="#i-db" x="46" y="94" width="44" height="44" class="d-ic"/>
-  <text x="102" y="110" class="d-k">STEP A</text>
-  <text x="102" y="130" class="d-t">Dataset + split</text>
-  <rect x="46" y="156" width="104" height="22" rx="5" class="d-chip"/><text x="98" y="171" text-anchor="middle" class="d-chipt">CPU · STORAGE</text>
-  <rect x="46" y="206" width="120" height="24" rx="4" class="d-tr"/><text x="54" y="222" class="d-v">Train · 40%</text>
-  <rect x="46" y="242" width="90" height="24" rx="4" class="d-cal"/><text x="144" y="258" class="d-v">Calibration · 30%</text>
-  <rect x="46" y="278" width="90" height="24" rx="4" class="d-tst"/><text x="144" y="294" class="d-v">Test · 30%</text>
-  <text x="46" y="326" class="d-k">calib/test re-split 20 times</text>
-  <text x="46" y="366" class="d-s">~10K pool deduped, ~4K run</text>
-  <text x="46" y="384" class="d-s">MATH train + DeepScaleR pool</text>
-  <text x="46" y="402" class="d-s">Held out: MATH-500, AIME, GPQA</text>
+  <rect x="30" y="54" width="250" height="226" rx="10" class="d-card"/>
+  <use href="#i-db" x="44" y="66" width="34" height="34" class="d-ic"/>
+  <text x="88" y="80" class="d-k">STEP A</text>
+  <text x="88" y="98" class="d-t">Dataset + split</text>
+  <rect x="44" y="110" width="104" height="18" rx="5" class="d-chip"/><text x="96" y="123" text-anchor="middle" class="d-chipt">CPU · STORAGE</text>
+  <rect x="44" y="136" width="120" height="16" rx="4" class="d-tr"/><text x="52" y="148" class="d-v">Train · 40%</text>
+  <rect x="44" y="156" width="90" height="16" rx="4" class="d-cal"/><text x="142" y="168" class="d-v">Calibration · 30%</text>
+  <rect x="44" y="176" width="90" height="16" rx="4" class="d-tst"/><text x="142" y="188" class="d-v">Test · 30%</text>
+  <text x="44" y="212" class="d-k">calib/test re-split 20 times</text>
+  <text x="44" y="240" class="d-s">~10K pool deduped, ~4K run</text>
+  <text x="44" y="255" class="d-s">MATH train + DeepScaleR pool</text>
+  <text x="44" y="270" class="d-s">Held out: MATH-500, AIME, GPQA</text>
 </g>
 
 <!-- B: multi-budget runs -->
 <g>
-  <rect x="302" y="76" width="250" height="360" rx="10" class="d-card"/>
-  <use href="#i-rack" x="318" y="94" width="44" height="44" class="d-ic"/>
-  <text x="374" y="110" class="d-k">STEP B</text>
-  <text x="374" y="130" class="d-t">One run, checkpoints</text>
-  <rect x="318" y="156" width="140" height="22" rx="5" class="d-chip"/><text x="388" y="171" text-anchor="middle" class="d-chipt">FREE T4 · vLLM</text>
-  <text x="362" y="206" text-anchor="middle" class="d-k">1K</text><text x="402" y="206" text-anchor="middle" class="d-k">2K</text><text x="442" y="206" text-anchor="middle" class="d-k">4K</text><text x="482" y="206" text-anchor="middle" class="d-k">8K</text>
-  <text x="318" y="227" class="d-k">Q1</text>
-  <rect x="345" y="214" width="34" height="18" rx="3" class="d-yes"/><text x="362" y="227" text-anchor="middle" class="d-yt">✓</text>
-  <rect x="385" y="214" width="34" height="18" rx="3" class="d-yes"/><text x="402" y="227" text-anchor="middle" class="d-yt">✓</text>
-  <rect x="425" y="214" width="34" height="18" rx="3" class="d-yes"/><text x="442" y="227" text-anchor="middle" class="d-yt">✓</text>
-  <rect x="465" y="214" width="34" height="18" rx="3" class="d-yes"/><text x="482" y="227" text-anchor="middle" class="d-yt">✓</text>
-  <text x="506" y="227" class="d-k">easy</text>
-  <text x="318" y="249" class="d-k">Q2</text>
-  <rect x="345" y="236" width="34" height="18" rx="3" class="d-no"/><text x="362" y="249" text-anchor="middle" class="d-nt">✗</text>
-  <rect x="385" y="236" width="34" height="18" rx="3" class="d-yes"/><text x="402" y="249" text-anchor="middle" class="d-yt">✓</text>
-  <rect x="425" y="236" width="34" height="18" rx="3" class="d-yes"/><text x="442" y="249" text-anchor="middle" class="d-yt">✓</text>
-  <rect x="465" y="236" width="34" height="18" rx="3" class="d-yes"/><text x="482" y="249" text-anchor="middle" class="d-yt">✓</text>
-  <text x="318" y="271" class="d-k">Q3</text>
-  <rect x="345" y="258" width="34" height="18" rx="3" class="d-no"/><text x="362" y="271" text-anchor="middle" class="d-nt">✗</text>
-  <rect x="385" y="258" width="34" height="18" rx="3" class="d-no"/><text x="402" y="271" text-anchor="middle" class="d-nt">✗</text>
-  <rect x="425" y="258" width="34" height="18" rx="3" class="d-yes"/><text x="442" y="271" text-anchor="middle" class="d-yt">✓</text>
-  <rect x="465" y="258" width="34" height="18" rx="3" class="d-yes"/><text x="482" y="271" text-anchor="middle" class="d-yt">✓</text>
-  <text x="318" y="293" class="d-k">Q4</text>
-  <rect x="345" y="280" width="34" height="18" rx="3" class="d-no"/><text x="362" y="293" text-anchor="middle" class="d-nt">✗</text>
-  <rect x="385" y="280" width="34" height="18" rx="3" class="d-no"/><text x="402" y="293" text-anchor="middle" class="d-nt">✗</text>
-  <rect x="425" y="280" width="34" height="18" rx="3" class="d-no"/><text x="442" y="293" text-anchor="middle" class="d-nt">✗</text>
-  <rect x="465" y="280" width="34" height="18" rx="3" class="d-yes"/><text x="482" y="293" text-anchor="middle" class="d-yt">✓</text>
-  <text x="506" y="293" class="d-k">hard</text>
-  <text x="318" y="315" class="d-k">Q5</text>
-  <rect x="345" y="302" width="34" height="18" rx="3" class="d-no"/><text x="362" y="315" text-anchor="middle" class="d-nt">✗</text>
-  <rect x="385" y="302" width="34" height="18" rx="3" class="d-no"/><text x="402" y="315" text-anchor="middle" class="d-nt">✗</text>
-  <rect x="425" y="302" width="34" height="18" rx="3" class="d-no"/><text x="442" y="315" text-anchor="middle" class="d-nt">✗</text>
-  <rect x="465" y="302" width="34" height="18" rx="3" class="d-no"/><text x="482" y="315" text-anchor="middle" class="d-nt">✗</text>
-  <text x="506" y="315" class="d-k">none</text>
-  <text x="318" y="366" class="d-s">One run per question to 16K</text>
-  <text x="318" y="384" class="d-s">Answer read out at each cap:</text>
-  <text x="318" y="402" class="d-s">✓/✗, tokens, confidence</text>
+  <rect x="302" y="54" width="250" height="226" rx="10" class="d-card"/>
+  <use href="#i-rack" x="316" y="66" width="34" height="34" class="d-ic"/>
+  <text x="360" y="80" class="d-k">STEP B</text>
+  <text x="360" y="98" class="d-t">One run, checkpoints</text>
+  <rect x="316" y="110" width="140" height="18" rx="5" class="d-chip"/><text x="386" y="123" text-anchor="middle" class="d-chipt">FREE T4 · vLLM</text>
+  <text x="362" y="142" text-anchor="middle" class="d-k">1K</text><text x="402" y="142" text-anchor="middle" class="d-k">2K</text><text x="442" y="142" text-anchor="middle" class="d-k">4K</text><text x="482" y="142" text-anchor="middle" class="d-k">8K</text>
+  <text x="316" y="157" class="d-k">Q1</text><rect x="345" y="147" width="34" height="13" rx="3" class="d-yes"/><text x="362" y="157" text-anchor="middle" class="d-yt" style="font-size:10px">✓</text><rect x="385" y="147" width="34" height="13" rx="3" class="d-yes"/><text x="402" y="157" text-anchor="middle" class="d-yt" style="font-size:10px">✓</text><rect x="425" y="147" width="34" height="13" rx="3" class="d-yes"/><text x="442" y="157" text-anchor="middle" class="d-yt" style="font-size:10px">✓</text><rect x="465" y="147" width="34" height="13" rx="3" class="d-yes"/><text x="482" y="157" text-anchor="middle" class="d-yt" style="font-size:10px">✓</text><text x="506" y="157" class="d-k">easy</text>
+  <text x="316" y="172" class="d-k">Q2</text><rect x="345" y="162" width="34" height="13" rx="3" class="d-no"/><text x="362" y="172" text-anchor="middle" class="d-nt" style="font-size:10px">✗</text><rect x="385" y="162" width="34" height="13" rx="3" class="d-yes"/><text x="402" y="172" text-anchor="middle" class="d-yt" style="font-size:10px">✓</text><rect x="425" y="162" width="34" height="13" rx="3" class="d-yes"/><text x="442" y="172" text-anchor="middle" class="d-yt" style="font-size:10px">✓</text><rect x="465" y="162" width="34" height="13" rx="3" class="d-yes"/><text x="482" y="172" text-anchor="middle" class="d-yt" style="font-size:10px">✓</text>
+  <text x="316" y="187" class="d-k">Q3</text><rect x="345" y="177" width="34" height="13" rx="3" class="d-no"/><text x="362" y="187" text-anchor="middle" class="d-nt" style="font-size:10px">✗</text><rect x="385" y="177" width="34" height="13" rx="3" class="d-no"/><text x="402" y="187" text-anchor="middle" class="d-nt" style="font-size:10px">✗</text><rect x="425" y="177" width="34" height="13" rx="3" class="d-yes"/><text x="442" y="187" text-anchor="middle" class="d-yt" style="font-size:10px">✓</text><rect x="465" y="177" width="34" height="13" rx="3" class="d-yes"/><text x="482" y="187" text-anchor="middle" class="d-yt" style="font-size:10px">✓</text>
+  <text x="316" y="202" class="d-k">Q4</text><rect x="345" y="192" width="34" height="13" rx="3" class="d-no"/><text x="362" y="202" text-anchor="middle" class="d-nt" style="font-size:10px">✗</text><rect x="385" y="192" width="34" height="13" rx="3" class="d-no"/><text x="402" y="202" text-anchor="middle" class="d-nt" style="font-size:10px">✗</text><rect x="425" y="192" width="34" height="13" rx="3" class="d-no"/><text x="442" y="202" text-anchor="middle" class="d-nt" style="font-size:10px">✗</text><rect x="465" y="192" width="34" height="13" rx="3" class="d-yes"/><text x="482" y="202" text-anchor="middle" class="d-yt" style="font-size:10px">✓</text><text x="506" y="202" class="d-k">hard</text>
+  <text x="316" y="217" class="d-k">Q5</text><rect x="345" y="207" width="34" height="13" rx="3" class="d-no"/><text x="362" y="217" text-anchor="middle" class="d-nt" style="font-size:10px">✗</text><rect x="385" y="207" width="34" height="13" rx="3" class="d-no"/><text x="402" y="217" text-anchor="middle" class="d-nt" style="font-size:10px">✗</text><rect x="425" y="207" width="34" height="13" rx="3" class="d-no"/><text x="442" y="217" text-anchor="middle" class="d-nt" style="font-size:10px">✗</text><rect x="465" y="207" width="34" height="13" rx="3" class="d-no"/><text x="482" y="217" text-anchor="middle" class="d-nt" style="font-size:10px">✗</text><text x="506" y="217" class="d-k">none</text>
+  <text x="316" y="240" class="d-s">One run per question to 16K</text>
+  <text x="316" y="255" class="d-s">Answer read out at each cap:</text>
+  <text x="316" y="270" class="d-s">✓/✗, tokens, confidence</text>
 </g>
 
 <!-- C: train estimator -->
 <g>
-  <rect x="574" y="76" width="250" height="360" rx="10" class="d-card new"/>
-  <use href="#i-net" x="590" y="94" width="44" height="44" class="d-ic vio"/>
-  <text x="646" y="110" class="d-k">STEP C · NEW</text>
-  <text x="646" y="130" class="d-t">Train estimator</text>
-  <rect x="590" y="156" width="118" height="22" rx="5" class="d-chip"/><text x="649" y="171" text-anchor="middle" class="d-chipt">1 GPU · MINUTES</text>
-  <path d="M606 206V320H808" class="d-ax"/>
-  <line x1="606" y1="232" x2="808" y2="232" class="d-thr"/><text x="612" y="226" class="d-el vio">τ = 0.80</text>
-  <rect x="620" y="286" width="30" height="34" class="d-bar"/><text x="635" y="281" text-anchor="middle" class="d-v">.31</text>
-  <rect x="665" y="256" width="30" height="64" class="d-bar"/><text x="680" y="251" text-anchor="middle" class="d-v">.58</text>
-  <rect x="710" y="230" width="30" height="90" class="d-bar hi"/><text x="725" y="225" text-anchor="middle" class="d-v" style="fill:var(--accent);font-weight:600">.82</text>
-  <rect x="755" y="215" width="30" height="105" class="d-bar"/><text x="770" y="210" text-anchor="middle" class="d-v">.95</text>
-  <text x="635" y="334" text-anchor="middle" class="d-k">1K</text><text x="680" y="334" text-anchor="middle" class="d-k">2K</text><text x="725" y="334" text-anchor="middle" class="d-k">4K</text><text x="770" y="334" text-anchor="middle" class="d-k">8K</text>
-  <text x="590" y="366" class="d-s">Tiny probe (small MLP) on</text>
-  <text x="590" y="384" class="d-s">the LLM's hidden state</text>
-  <text x="590" y="402" class="d-s">Output: chance per budget</text>
+  <rect x="574" y="54" width="250" height="226" rx="10" class="d-card new"/>
+  <use href="#i-net" x="588" y="66" width="34" height="34" class="d-ic vio"/>
+  <text x="632" y="80" class="d-k">STEP C · NEW</text>
+  <text x="632" y="98" class="d-t">Train estimator</text>
+  <rect x="588" y="110" width="118" height="18" rx="5" class="d-chip"/><text x="647" y="123" text-anchor="middle" class="d-chipt">1 GPU · MINUTES</text>
+  <path d="M606 138V212H808" class="d-ax"/>
+  <line x1="606" y1="154" x2="808" y2="154" class="d-thr"/><text x="612" y="149" class="d-el vio">τ = 0.80</text>
+  <rect x="620" y="190" width="30" height="22" class="d-bar"/><text x="635" y="186" text-anchor="middle" class="d-v">.31</text>
+  <rect x="665" y="170" width="30" height="42" class="d-bar"/><text x="680" y="166" text-anchor="middle" class="d-v">.58</text>
+  <rect x="710" y="153" width="30" height="59" class="d-bar hi"/><text x="725" y="149" text-anchor="middle" class="d-v" style="fill:var(--accent);font-weight:600">.82</text>
+  <rect x="755" y="144" width="30" height="68" class="d-bar"/><text x="770" y="140" text-anchor="middle" class="d-v">.95</text>
+  <text x="635" y="225" text-anchor="middle" class="d-k">1K</text><text x="680" y="225" text-anchor="middle" class="d-k">2K</text><text x="725" y="225" text-anchor="middle" class="d-k">4K</text><text x="770" y="225" text-anchor="middle" class="d-k">8K</text>
+  <text x="588" y="240" class="d-s">Tiny probe (small MLP) on</text>
+  <text x="588" y="255" class="d-s">the LLM's hidden state</text>
+  <text x="588" y="270" class="d-s">Output: chance per budget</text>
 </g>
 
 <!-- D: calibrate -->
 <g>
-  <rect x="846" y="76" width="250" height="360" rx="10" class="d-card new"/>
-  <use href="#i-gauge" x="862" y="94" width="44" height="44" class="d-ic vio"/>
-  <text x="918" y="110" class="d-k">STEP D · NEW</text>
-  <text x="918" y="130" class="d-t">Calibrate τ and λ</text>
-  <rect x="862" y="156" width="112" height="22" rx="5" class="d-chip"/><text x="918" y="171" text-anchor="middle" class="d-chipt">CPU · SECONDS</text>
-  <text x="866" y="204" class="d-k">accuracy loss</text>
-  <path d="M866 210V320H1080" class="d-ax"/>
-  <path d="M874 214C920 250 960 284 1076 306" class="d-line"/>
-  <line x1="866" y1="290" x2="1080" y2="290" class="d-thr"/><text x="870" y="304" class="d-el vio">ε = 2%</text>
-  <circle cx="990" cy="290" r="6" class="d-dot acc"/>
-  <path d="M990 282V252" class="d-ax"/><text x="1084" y="246" text-anchor="end" class="d-el acc">cheapest certified pair</text>
-  <text x="866" y="336" class="d-k">cheap ── settings ──▶ safe</text>
-  <text x="862" y="366" class="d-s">Order (τ, λ) pairs on train</text>
-  <text x="862" y="384" class="d-s">Binomial test in that order</text>
-  <text x="862" y="402" class="d-s">Stop at first fail, pick cheapest</text>
+  <rect x="846" y="54" width="250" height="226" rx="10" class="d-card new"/>
+  <use href="#i-gauge" x="860" y="66" width="34" height="34" class="d-ic vio"/>
+  <text x="904" y="80" class="d-k">STEP D · NEW</text>
+  <text x="904" y="98" class="d-t">Calibrate τ and λ</text>
+  <rect x="860" y="110" width="112" height="18" rx="5" class="d-chip"/><text x="916" y="123" text-anchor="middle" class="d-chipt">CPU · SECONDS</text>
+  <text x="866" y="140" class="d-k">accuracy loss</text>
+  <path d="M866 144V212H1080" class="d-ax"/>
+  <path d="M874 148C920 170 960 192 1076 204" class="d-line"/>
+  <line x1="866" y1="196" x2="1080" y2="196" class="d-thr"/><text x="870" y="208" class="d-el vio">ε = 2%</text>
+  <circle cx="1017" cy="196" r="6" class="d-dot acc"/>
+  <path d="M1017 188V168" class="d-ax"/><text x="1084" y="162" text-anchor="end" class="d-el acc">cheapest certified pair</text>
+  <text x="866" y="225" class="d-k">cheap ── settings ──▶ safe</text>
+  <text x="860" y="240" class="d-s">Order (τ, λ) pairs on train</text>
+  <text x="860" y="255" class="d-s">Binomial test in that order</text>
+  <text x="860" y="270" class="d-s">Stop at first fail, pick cheapest</text>
 </g>
 
 <!-- E: evaluate -->
 <g>
-  <rect x="1118" y="76" width="250" height="360" rx="10" class="d-card"/>
-  <use href="#i-chart" x="1134" y="94" width="44" height="44" class="d-ic"/>
-  <text x="1190" y="110" class="d-k">STEP E</text>
-  <text x="1190" y="130" class="d-t">Evaluate</text>
-  <rect x="1134" y="156" width="104" height="22" rx="5" class="d-chip"/><text x="1186" y="171" text-anchor="middle" class="d-chipt">GPU + vLLM</text>
-  <text x="1138" y="204" class="d-k">accuracy</text>
-  <path d="M1138 210V320H1352" class="d-ax"/>
-  <circle cx="1170" cy="300" r="4" class="d-dot"/><circle cx="1210" cy="276" r="4" class="d-dot"/><circle cx="1260" cy="252" r="4" class="d-dot"/><circle cx="1316" cy="236" r="4" class="d-dot"/>
-  <text x="1220" y="294" class="d-el">fixed budgets</text>
-  <path d="M1160 262C1190 236 1230 226 1290 222" class="d-line"/><text x="1168" y="246" class="d-el acc">ours</text>
-  <path d="M1340 220l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" style="fill:var(--gold)"/><text x="1346" y="212" text-anchor="end" class="d-el">full budget</text>
-  <text x="1352" y="336" text-anchor="end" class="d-k">tokens ▶ · illustrative</text>
-  <text x="1134" y="366" class="d-s">20 splits + vLLM load test</text>
-  <text x="1134" y="384" class="d-s">vs. full budget and baselines</text>
-  <text x="1134" y="402" class="d-s">risk · tokens · p99 latency</text>
+  <rect x="1118" y="54" width="250" height="226" rx="10" class="d-card"/>
+  <use href="#i-chart" x="1132" y="66" width="34" height="34" class="d-ic"/>
+  <text x="1176" y="80" class="d-k">STEP E</text>
+  <text x="1176" y="98" class="d-t">Evaluate</text>
+  <rect x="1132" y="110" width="104" height="18" rx="5" class="d-chip"/><text x="1184" y="123" text-anchor="middle" class="d-chipt">GPU + vLLM</text>
+  <text x="1138" y="140" class="d-k">accuracy</text>
+  <path d="M1138 144V212H1352" class="d-ax"/>
+  <circle cx="1170" cy="200" r="4" class="d-dot"/><circle cx="1210" cy="186" r="4" class="d-dot"/><circle cx="1260" cy="173" r="4" class="d-dot"/><circle cx="1316" cy="163" r="4" class="d-dot"/>
+  <text x="1222" y="204" class="d-el">fixed budgets</text>
+  <path d="M1160 178C1190 163 1230 157 1290 155" class="d-line"/><text x="1162" y="166" class="d-el acc">ours</text>
+  <path d="M1340 150l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" style="fill:var(--gold)"/><text x="1334" y="146" text-anchor="end" class="d-el">full budget</text>
+  <text x="1352" y="225" text-anchor="end" class="d-k">tokens ▶ · illustrative</text>
+  <text x="1132" y="240" class="d-s">20 splits + vLLM load test</text>
+  <text x="1132" y="255" class="d-s">vs. full budget and baselines</text>
+  <text x="1132" y="270" class="d-s">risk · tokens · p99 latency</text>
 </g>
 
 <!-- offline arrows -->
-<path d="M280 118H300" class="d-a"/>
-<path d="M552 118H572" class="d-a"/>
-<path d="M824 118H844" class="d-a"/>
-<path d="M1096 118H1116" class="d-a"/>
+<path d="M280 84H300" class="d-a"/>
+<path d="M552 84H572" class="d-a"/>
+<path d="M824 84H844" class="d-a"/>
+<path d="M1096 84H1116" class="d-a"/>
 
 <!-- deployment bundle -->
-<path d="M699 436V476" class="d-a vio"/>
-<path d="M971 436V513H844" class="d-a vio"/>
+<path d="M699 280V298" class="d-a vio"/>
+<path d="M971 280V324H884" class="d-a vio"/>
 <g>
-  <rect x="560" y="478" width="280" height="70" rx="10" class="d-card new"/>
-  <use href="#i-file" x="572" y="490" width="44" height="44" class="d-ic vio"/>
-  <text x="624" y="506" class="d-t" style="font-size:14px">Deployment bundle</text>
-  <text x="624" y="524" class="d-s">probe weights · τ · λ</text>
-  <text x="624" y="540" class="d-s">budget list 1K / 2K / 4K / 8K</text>
+  <rect x="520" y="300" width="360" height="48" rx="10" class="d-card new"/>
+  <use href="#i-file" x="530" y="304" width="40" height="40" class="d-ic vio"/>
+  <text x="578" y="320" class="d-t" style="font-size:14px">Deployment bundle</text>
+  <text x="578" y="338" class="d-s">probe weights · τ · λ · budget list 1K / 2K / 4K / 8K</text>
 </g>
 
 <!-- ============ ONLINE BAND ============ -->
-<rect x="12" y="566" width="1376" height="488" rx="10" class="d-bon"/>
-<text x="36" y="592" class="d-band">ONLINE · EVERY REQUEST · FULL-BUDGET RUN NEVER NEEDED</text>
-<rect x="180" y="636" width="1010" height="402" rx="12" class="d-srv"/>
-<text x="196" y="658" class="d-k" style="font-weight:600">INFERENCE SERVER · in this study: 1 × T4 16 GB (free Kaggle) + CPU</text>
+<rect x="12" y="358" width="1376" height="358" rx="10" class="d-bon"/>
+<text x="1364" y="382" text-anchor="end" class="d-band">ONLINE · EVERY REQUEST · FULL-BUDGET RUN NEVER NEEDED</text>
+<rect x="180" y="408" width="1010" height="296" rx="12" class="d-srv"/>
+<text x="552" y="426" class="d-k" style="font-weight:600">INFERENCE SERVER · in this study: 1 × T4 16 GB (free Kaggle) + CPU</text>
 
 <!-- bundle to online -->
-<path d="M600 548V612H301V672" class="d-a vio"/><text x="310" y="630" class="d-el vio">probe weights</text>
-<path d="M700 548V622H532V672" class="d-a vio"/><text x="540" y="642" class="d-el vio">τ</text>
-<path d="M800 548V612H1069V672" class="d-a vio"/><text x="1077" y="642" class="d-el vio">λ</text>
+<path d="M600 348V392H301V434" class="d-a vio"/><text x="310" y="386" class="d-el vio">probe weights</text>
+<path d="M700 348V400H532V434" class="d-a vio"/><text x="616" y="395" class="d-el vio">τ</text>
+<path d="M800 348V392H1069V434" class="d-a vio"/><text x="1077" y="414" class="d-el vio">λ</text>
 
 <!-- 1 client -->
 <g>
-  <rect x="40" y="676" width="120" height="210" rx="10" class="d-card"/>
-  <circle cx="60" cy="696" r="11" class="d-num"/><text x="60" y="700" text-anchor="middle" class="d-numt">1</text>
-  <use href="#i-laptop" x="78" y="716" width="44" height="44" class="d-ic"/>
-  <text x="54" y="790" class="d-t">User / app</text>
-  <text x="54" y="810" class="d-s">Sends a</text>
-  <text x="54" y="826" class="d-s">question</text>
-  <text x="54" y="852" class="d-k">via API</text>
+  <rect x="40" y="438" width="120" height="164" rx="10" class="d-card"/>
+  <circle cx="60" cy="458" r="11" class="d-num"/><text x="60" y="462" text-anchor="middle" class="d-numt">1</text>
+  <use href="#i-laptop" x="80" y="470" width="40" height="40" class="d-ic"/>
+  <text x="54" y="534" class="d-t">User / app</text>
+  <text x="54" y="554" class="d-s">Sends a</text>
+  <text x="54" y="569" class="d-s">question</text>
+  <text x="54" y="590" class="d-k">via API</text>
 </g>
 
 <!-- 2 probe -->
 <g>
-  <rect x="196" y="676" width="210" height="210" rx="10" class="d-card new"/>
-  <circle cx="216" cy="696" r="11" class="d-num"/><text x="216" y="700" text-anchor="middle" class="d-numt">2</text>
-  <use href="#i-search" x="234" y="680" width="34" height="34" class="d-ic vio"/>
-  <text x="276" y="702" class="d-t">Estimate</text>
-  <rect x="212" y="724" width="146" height="20" rx="5" class="d-chip"/><text x="285" y="738" text-anchor="middle" class="d-chipt">GPU · PREFILL ONLY</text>
-  <text x="212" y="784" class="d-k">1K</text><rect x="236" y="775" width="47" height="11" rx="2" class="d-bar"/>
-  <text x="212" y="800" class="d-k">2K</text><rect x="236" y="791" width="87" height="11" rx="2" class="d-bar"/>
-  <text x="212" y="816" class="d-k">4K</text><rect x="236" y="807" width="123" height="11" rx="2" class="d-bar hi"/>
-  <text x="212" y="832" class="d-k">8K</text><rect x="236" y="823" width="143" height="11" rx="2" class="d-bar"/>
-  <line x1="356" y1="768" x2="356" y2="840" class="d-thr"/><text x="360" y="766" class="d-el vio">τ</text>
-  <text x="212" y="858" class="d-s">Reads hidden state after</text>
-  <text x="212" y="874" class="d-s">the prompt: almost free</text>
+  <rect x="196" y="438" width="210" height="164" rx="10" class="d-card new"/>
+  <circle cx="216" cy="458" r="11" class="d-num"/><text x="216" y="462" text-anchor="middle" class="d-numt">2</text>
+  <use href="#i-search" x="234" y="442" width="34" height="34" class="d-ic vio"/>
+  <text x="276" y="464" class="d-t">Estimate</text>
+  <rect x="212" y="482" width="146" height="18" rx="5" class="d-chip"/><text x="285" y="495" text-anchor="middle" class="d-chipt">GPU · PREFILL ONLY</text>
+  <text x="212" y="520" class="d-k">1K</text><rect x="236" y="512" width="47" height="9" rx="2" class="d-bar"/>
+  <text x="212" y="534" class="d-k">2K</text><rect x="236" y="526" width="87" height="9" rx="2" class="d-bar"/>
+  <text x="212" y="548" class="d-k">4K</text><rect x="236" y="540" width="123" height="9" rx="2" class="d-bar hi"/>
+  <text x="212" y="562" class="d-k">8K</text><rect x="236" y="554" width="143" height="9" rx="2" class="d-bar"/>
+  <line x1="356" y1="506" x2="356" y2="568" class="d-thr"/><text x="362" y="510" class="d-el vio">τ</text>
+  <text x="212" y="582" class="d-s">Reads hidden state after</text>
+  <text x="212" y="596" class="d-s">the prompt: almost free</text>
 </g>
 
 <!-- 3 allocate -->
 <g>
-  <rect x="442" y="676" width="180" height="210" rx="10" class="d-card"/>
-  <circle cx="462" cy="696" r="11" class="d-num"/><text x="462" y="700" text-anchor="middle" class="d-numt">3</text>
-  <use href="#i-sliders" x="480" y="680" width="34" height="34" class="d-ic"/>
-  <text x="522" y="702" class="d-t">Allocate</text>
-  <rect x="458" y="724" width="122" height="20" rx="5" class="d-chip"/><text x="519" y="738" text-anchor="middle" class="d-chipt">CPU · CONTROLLER</text>
-  <rect x="458" y="784" width="34" height="26" rx="4" class="d-meter"/><text x="475" y="801" text-anchor="middle" class="d-v">1K</text>
-  <rect x="496" y="784" width="34" height="26" rx="4" class="d-meter"/><text x="513" y="801" text-anchor="middle" class="d-v">2K</text>
-  <rect x="534" y="784" width="34" height="26" rx="4" class="d-fill"/><text x="551" y="801" text-anchor="middle" class="d-v" style="fill:var(--paper);font-weight:600">4K</text>
-  <rect x="572" y="784" width="34" height="26" rx="4" class="d-meter"/><text x="589" y="801" text-anchor="middle" class="d-v">8K</text>
-  <text x="551" y="828" text-anchor="middle" class="d-el acc">▲ start here</text>
-  <text x="458" y="858" class="d-s">Cheapest budget whose</text>
-  <text x="458" y="874" class="d-s">chance ≥ τ</text>
+  <rect x="442" y="438" width="180" height="164" rx="10" class="d-card"/>
+  <circle cx="462" cy="458" r="11" class="d-num"/><text x="462" y="462" text-anchor="middle" class="d-numt">3</text>
+  <use href="#i-sliders" x="480" y="442" width="34" height="34" class="d-ic"/>
+  <text x="522" y="464" class="d-t">Allocate</text>
+  <rect x="458" y="482" width="122" height="18" rx="5" class="d-chip"/><text x="519" y="495" text-anchor="middle" class="d-chipt">CPU · CONTROLLER</text>
+  <rect x="458" y="512" width="34" height="26" rx="4" class="d-meter"/><text x="475" y="529" text-anchor="middle" class="d-v">1K</text>
+  <rect x="496" y="512" width="34" height="26" rx="4" class="d-meter"/><text x="513" y="529" text-anchor="middle" class="d-v">2K</text>
+  <rect x="534" y="512" width="34" height="26" rx="4" class="d-fill"/><text x="551" y="529" text-anchor="middle" class="d-v" style="fill:var(--paper);font-weight:600">4K</text>
+  <rect x="572" y="512" width="34" height="26" rx="4" class="d-meter"/><text x="589" y="529" text-anchor="middle" class="d-v">8K</text>
+  <text x="551" y="556" text-anchor="middle" class="d-el acc">▲ start here</text>
+  <text x="458" y="582" class="d-s">Cheapest budget whose</text>
+  <text x="458" y="596" class="d-s">chance ≥ τ</text>
 </g>
 
 <!-- 4 reasoning LLM -->
 <g>
-  <rect x="658" y="676" width="270" height="210" rx="10" class="d-card"/>
-  <circle cx="678" cy="696" r="11" class="d-num"/><text x="678" y="700" text-anchor="middle" class="d-numt">4</text>
-  <use href="#i-chip" x="696" y="680" width="34" height="34" class="d-ic"/>
-  <text x="738" y="702" class="d-t">Reasoning LLM</text>
-  <rect x="674" y="724" width="132" height="20" rx="5" class="d-chip"/><text x="740" y="738" text-anchor="middle" class="d-chipt">GPU · vLLM DECODE</text>
-  <text x="674" y="772" class="d-k">tokens used</text><text x="908" y="772" text-anchor="end" class="d-el bad">cap = 4K</text>
-  <rect x="678" y="780" width="230" height="18" rx="3" class="d-meter"/>
-  <rect x="678" y="780" width="108" height="18" rx="3" class="d-fill"/>
-  <line x1="793.5" y1="774" x2="793.5" y2="804" class="d-cap"/>
-  <text x="678" y="816" class="d-k">0</text><text x="707" y="816" text-anchor="middle" class="d-k">1K</text><text x="736" y="816" text-anchor="middle" class="d-k">2K</text><text x="793" y="816" text-anchor="middle" class="d-k">4K</text><text x="908" y="816" text-anchor="end" class="d-k">8K</text>
-  <use href="#i-mem" x="674" y="826" width="26" height="26" class="d-ic acc"/>
-  <text x="706" y="843" class="d-el acc">KV cache kept in GPU memory</text>
-  <text x="674" y="874" class="d-s">Thinks step by step, stops at the cap</text>
+  <rect x="658" y="438" width="270" height="164" rx="10" class="d-card"/>
+  <circle cx="678" cy="458" r="11" class="d-num"/><text x="678" y="462" text-anchor="middle" class="d-numt">4</text>
+  <use href="#i-chip" x="696" y="442" width="34" height="34" class="d-ic"/>
+  <text x="738" y="464" class="d-t">Reasoning LLM</text>
+  <rect x="674" y="482" width="132" height="18" rx="5" class="d-chip"/><text x="740" y="495" text-anchor="middle" class="d-chipt">GPU · vLLM DECODE</text>
+  <text x="674" y="518" class="d-k">tokens used</text><text x="908" y="518" text-anchor="end" class="d-el bad">cap = 4K</text>
+  <rect x="678" y="524" width="230" height="16" rx="3" class="d-meter"/>
+  <rect x="678" y="524" width="108" height="16" rx="3" class="d-fill"/>
+  <line x1="793.5" y1="519" x2="793.5" y2="545" class="d-cap"/>
+  <text x="678" y="556" class="d-k">0</text><text x="707" y="556" text-anchor="middle" class="d-k">1K</text><text x="736" y="556" text-anchor="middle" class="d-k">2K</text><text x="793" y="556" text-anchor="middle" class="d-k">4K</text><text x="908" y="556" text-anchor="end" class="d-k">8K</text>
+  <use href="#i-mem" x="674" y="562" width="22" height="22" class="d-ic acc"/>
+  <text x="702" y="577" class="d-el acc">KV cache kept in GPU memory</text>
+  <text x="674" y="596" class="d-s">Thinks step by step, stops at the cap</text>
 </g>
 
 <!-- 5 verifier -->
 <g>
-  <rect x="964" y="676" width="210" height="210" rx="10" class="d-card"/>
-  <circle cx="984" cy="696" r="11" class="d-num"/><text x="984" y="700" text-anchor="middle" class="d-numt">5</text>
-  <use href="#i-shield" x="1002" y="680" width="34" height="34" class="d-ic"/>
-  <text x="1044" y="702" class="d-t">Check answer</text>
-  <rect x="980" y="724" width="150" height="20" rx="5" class="d-chip"/><text x="1055" y="738" text-anchor="middle" class="d-chipt">GPU · ANSWER BRANCH</text>
-  <text x="980" y="772" class="d-k">score</text>
-  <line x1="984" y1="800" x2="1154" y2="800" style="stroke:var(--line);stroke-width:6;stroke-linecap:round"/>
-  <line x1="1137" y1="786" x2="1137" y2="812" class="d-thr"/><text x="1137" y="782" text-anchor="middle" class="d-el vio">λ 0.9</text>
-  <circle cx="1089" cy="800" r="6" class="d-dot bad"/><circle cx="1145" cy="800" r="6" class="d-dot ok"/>
-  <text x="984" y="822" class="d-k">0</text><text x="1154" y="822" text-anchor="end" class="d-k">1</text>
-  <text x="980" y="840" class="d-el bad">● 0.62 fail</text><text x="1170" y="840" text-anchor="end" class="d-el ok">● 0.95 pass</text>
-  <text x="980" y="858" class="d-s">Forced answer, then scored;</text>
-  <text x="980" y="874" class="d-s">branch discarded after</text>
+  <rect x="964" y="438" width="210" height="164" rx="10" class="d-card"/>
+  <circle cx="984" cy="458" r="11" class="d-num"/><text x="984" y="462" text-anchor="middle" class="d-numt">5</text>
+  <use href="#i-shield" x="1002" y="442" width="34" height="34" class="d-ic"/>
+  <text x="1044" y="464" class="d-t">Check answer</text>
+  <rect x="980" y="482" width="150" height="18" rx="5" class="d-chip"/><text x="1055" y="495" text-anchor="middle" class="d-chipt">GPU · ANSWER BRANCH</text>
+  <text x="980" y="518" class="d-k">score</text>
+  <line x1="984" y1="532" x2="1154" y2="532" style="stroke:var(--line);stroke-width:6;stroke-linecap:round"/>
+  <line x1="1137" y1="522" x2="1137" y2="542" class="d-thr"/><text x="1137" y="518" text-anchor="middle" class="d-el vio">λ 0.9</text>
+  <circle cx="1089" cy="532" r="6" class="d-dot bad"/><circle cx="1145" cy="532" r="6" class="d-dot ok"/>
+  <text x="984" y="552" class="d-k">0</text><text x="1154" y="552" text-anchor="end" class="d-k">1</text>
+  <text x="980" y="568" class="d-el bad">● 0.62 fail</text><text x="1170" y="568" text-anchor="end" class="d-el ok">● 0.95 pass</text>
+  <text x="980" y="584" class="d-s">Forced answer, then scored;</text>
+  <text x="980" y="598" class="d-s">branch discarded after</text>
 </g>
 
 <!-- 6 answer -->
 <g>
-  <rect x="1210" y="676" width="160" height="210" rx="10" class="d-card ok"/>
-  <circle cx="1230" cy="696" r="11" class="d-num" style="fill:var(--ok)"/><text x="1230" y="700" text-anchor="middle" class="d-numt">6</text>
-  <use href="#i-check" x="1268" y="716" width="44" height="44" class="d-ic ok"/>
-  <text x="1226" y="790" class="d-t">Answer</text>
-  <text x="1226" y="810" class="d-s">Verified answer</text>
-  <text x="1226" y="826" class="d-s">returned to user</text>
-  <text x="1226" y="852" class="d-k">tokens + latency</text>
-  <text x="1226" y="866" class="d-k">logged</text>
+  <rect x="1210" y="438" width="160" height="164" rx="10" class="d-card ok"/>
+  <circle cx="1230" cy="458" r="11" class="d-num" style="fill:var(--ok)"/><text x="1230" y="462" text-anchor="middle" class="d-numt">6</text>
+  <use href="#i-check" x="1270" y="468" width="40" height="40" class="d-ic ok"/>
+  <text x="1226" y="534" class="d-t">Answer</text>
+  <text x="1226" y="554" class="d-s">Verified answer</text>
+  <text x="1226" y="569" class="d-s">returned to user</text>
+  <text x="1226" y="586" class="d-k">tokens + latency</text>
+  <text x="1226" y="598" class="d-k">logged</text>
 </g>
 
 <!-- row-1 arrows -->
-<path d="M160 781H192" class="d-a"/>
-<path d="M406 781H438" class="d-a"/>
-<path d="M622 781H654" class="d-a"/>
-<path d="M928 781H960" class="d-a"/>
-<path d="M1174 781H1206" class="d-a ok"/><text x="1190" y="766" text-anchor="middle" class="d-el ok">pass</text>
+<path d="M160 520H192" class="d-a"/>
+<path d="M406 520H438" class="d-a"/>
+<path d="M622 520H654" class="d-a"/>
+<path d="M928 520H960" class="d-a"/>
+<path d="M1174 520H1206" class="d-a ok"/><text x="1192" y="512" text-anchor="middle" class="d-el ok" style="font-size:10px">pass</text>
 
 <!-- row 2: logs -->
 <g>
-  <rect x="196" y="926" width="426" height="100" rx="10" class="d-card"/>
-  <use href="#i-db" x="210" y="944" width="40" height="40" class="d-ic"/>
-  <text x="262" y="958" class="d-t" style="font-size:14px">Metrics log</text>
-  <rect x="362" y="944" width="78" height="20" rx="5" class="d-chip"/><text x="401" y="958" text-anchor="middle" class="d-chipt">STORAGE</text>
-  <text x="262" y="982" class="d-s">tokens · latency · escalations · abstains</text>
-  <text x="262" y="1000" class="d-s">feeds the paper's results tables</text>
+  <rect x="196" y="622" width="426" height="70" rx="10" class="d-card"/>
+  <use href="#i-db" x="208" y="634" width="36" height="36" class="d-ic"/>
+  <text x="256" y="646" class="d-t" style="font-size:14px">Metrics log</text>
+  <rect x="356" y="633" width="78" height="18" rx="5" class="d-chip"/><text x="395" y="646" text-anchor="middle" class="d-chipt">STORAGE</text>
+  <text x="256" y="667" class="d-s">tokens · latency · escalations · abstains</text>
+  <text x="256" y="683" class="d-s">feeds the paper's results tables</text>
 </g>
-<path d="M532 886V922" class="d-a dot"/><text x="540" y="910" class="d-el">log</text>
+<path d="M532 602V618" class="d-a dot"/><text x="540" y="614" class="d-el">log</text>
 
 <!-- row 2: continuation -->
 <g>
-  <rect x="658" y="926" width="270" height="100" rx="10" class="d-card new"/>
-  <use href="#i-loop" x="668" y="934" width="30" height="30" class="d-ic vio"/>
-  <text x="704" y="954" class="d-t" style="font-size:14px">Continue, don't restart</text>
-  <rect x="678" y="968" width="115" height="16" rx="3" class="d-fill"/>
-  <rect x="793" y="968" width="115" height="16" rx="3" class="d-hatch"/>
-  <text x="678" y="1000" class="d-k">kept 4K (KV cache)</text><text x="908" y="1000" text-anchor="end" class="d-k">+ new, up to 8K</text>
-  <text x="678" y="1018" class="d-s">Retry pays only for new tokens</text>
+  <rect x="658" y="622" width="270" height="70" rx="10" class="d-card new"/>
+  <use href="#i-loop" x="668" y="628" width="28" height="28" class="d-ic vio"/>
+  <text x="704" y="647" class="d-t" style="font-size:14px">Continue, don't restart</text>
+  <rect x="678" y="658" width="115" height="13" rx="3" class="d-fill"/>
+  <rect x="793" y="658" width="115" height="13" rx="3" class="d-hatch"/>
+  <text x="678" y="686" class="d-k">kept 4K (KV cache)</text><text x="908" y="686" text-anchor="end" class="d-k">+ new, up to 8K</text>
 </g>
 
 <!-- decision -->
-<polygon points="1005,976 1069,936 1133,976 1069,1016" class="d-dia"/>
-<text x="1069" y="972" text-anchor="middle" class="d-t" style="font-size:13px">Budget</text>
-<text x="1069" y="988" text-anchor="middle" class="d-t" style="font-size:13px">left?</text>
+<polygon points="1011,657 1069,625 1127,657 1069,689" class="d-dia"/>
+<text x="1069" y="653" text-anchor="middle" class="d-t" style="font-size:13px">Budget</text>
+<text x="1069" y="668" text-anchor="middle" class="d-t" style="font-size:13px">left?</text>
 
 <!-- 7 abstain -->
 <g>
-  <rect x="1210" y="926" width="160" height="100" rx="10" class="d-card bad"/>
-  <circle cx="1230" cy="946" r="11" class="d-num" style="fill:var(--bad)"/><text x="1230" y="950" text-anchor="middle" class="d-numt">7</text>
-  <use href="#i-flag" x="1322" y="934" width="34" height="34" class="d-ic bad"/>
-  <text x="1226" y="980" class="d-t" style="font-size:14px">Abstain / flag</text>
-  <text x="1226" y="998" class="d-s">“not confident”, no</text>
-  <text x="1226" y="1014" class="d-s">wrong answer given</text>
+  <rect x="1210" y="622" width="160" height="70" rx="10" class="d-card bad"/>
+  <circle cx="1228" cy="640" r="11" class="d-num" style="fill:var(--bad)"/><text x="1228" y="644" text-anchor="middle" class="d-numt">7</text>
+  <use href="#i-flag" x="1346" y="628" width="20" height="20" class="d-ic bad"/>
+  <text x="1245" y="645" class="d-t" style="font-size:14px">Abstain / flag</text>
+  <text x="1222" y="667" class="d-s">“not confident”, no</text>
+  <text x="1222" y="683" class="d-s">wrong answer given</text>
 </g>
 
 <!-- row-2 arrows -->
-<path d="M1069 886V932" class="d-a bad"/><text x="1077" y="912" class="d-el bad">fail</text>
-<path d="M1005 976H932" class="d-a acc"/><text x="968" y="968" text-anchor="middle" class="d-el acc">yes</text>
-<path d="M793 926V890" class="d-a acc"/><text x="801" y="912" class="d-el acc">≤ K_max rounds</text>
-<path d="M1133 976H1206" class="d-a bad"/><text x="1170" y="968" text-anchor="middle" class="d-el bad">no</text>
+<path d="M1069 602V621" class="d-a bad"/><text x="1077" y="616" class="d-el bad">fail</text>
+<path d="M1011 657H932" class="d-a acc"/><text x="970" y="649" text-anchor="middle" class="d-el acc">yes</text>
+<path d="M793 622V606" class="d-a acc"/><text x="801" y="617" class="d-el acc">≤ K_max rounds</text>
+<path d="M1127 657H1206" class="d-a bad"/><text x="1166" y="649" text-anchor="middle" class="d-el bad">no</text>
 </svg>
   </div>
 </section>
@@ -1721,7 +1714,7 @@ const botPkt=mountBot($('pkt-bot'));
 const runA=mountBot($('runner-a').querySelector('svg')),runB=mountBot($('runner-b').querySelector('svg'));
 
 /* ================= TABS ================= */
-const TABS=['paper','problem','why','timeline','toolkit','story','playground','race','offline','figure'];
+const TABS=['paper','problem','why','timeline','toolkit','story','playground','race','offline','video','figure'];
 let curTab='paper';
 function showTab(t,push){
   if(!TABS.includes(t))t='paper';
@@ -1730,6 +1723,8 @@ function showTab(t,push){
   if(push){try{history.replaceState(null,'','#'+t)}catch(e){location.hash=t}}
   const v=$('v-'+t);v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');
   if(t==='offline')oRender(oIdx,false);
+  const vf=$('vid-frame');if(t==='video'&&!vf.getAttribute('src'))vf.setAttribute('src','video.html');
+  if(t!=='video'&&vf.getAttribute('src')){try{vf.contentWindow.postMessage('tb-pause','*')}catch(e){}}
   moveInk(false);tabIntoView();tabEdges();armReveal(v);jUpdate();
 }
 
@@ -2058,13 +2053,13 @@ const SC={
   {n:'q',emo:'📥',say:'Whoa, a big competition problem. This one looks tough.',t:'A hard question arrives',what:'A user asks a multi-step competition problem.',why:'Hard questions need room to think. A small fixed budget would fail here.',hw:'User’s app → API → inference server'},
   {n:'est',e:'e1',emo:'🔍',say:'Hmm… 1K only 20%, 2K 55%. I’ll need more room.',set:{probe:[.20,.55,.84,.93]},t:'Estimate the chance of success',what:'The probe predicts: 1K 20%, 2K 55%, 4K 84%, 8K 93%.',why:'Low chances at small budgets warn us not to start too small.',hw:'GPU, during the prefill (reading) pass'},
   {n:'alloc',e:'e2',emo:'🎚️',say:'4K is the cheapest with at least 80%. Starting there!',set:{budget:4000},t:'Pick the starting budget',what:'1K (20%) and 2K (55%) are below τ = 0.80. 4K (84%) is the cheapest that passes, so start at 4K.',why:'Skipping budgets that will likely fail saves wasted attempts.',hw:'CPU (the controller)'},
-  {n:'reason',e:'e3',emo:'🧠',say:'Thinking hard… 3,900 tokens and I hit the wall.',set:{tok:3900},t:'Reason inside the budget',what:'The model writes 3,900 tokens and stops near the 4K cap.',why:'The cap keeps cost under control, even when the estimate was a bit optimistic.',hw:'GPU (vLLM decoding)'},
-  {n:'ver',e:'e4',emo:'🛡️',say:'Uh-oh, only 0.62. The checker doesn’t trust it.',set:{score:.62},t:'Check the answer',what:'The score is 0.62, below the pass mark λ = 0.90, so the answer is not trusted.',why:'Without this check, a wrong answer would go straight to the user.',hw:'GPU (short read-out branch on the cached prefix)'},
+  {n:'reason',e:'e3',emo:'🧠',say:'Thinking hard… 3,900 tokens and I hit the wall.',set:{tok:3900},t:'Reason inside the budget',what:'The model starts writing its reasoning, token by token, and stops at 3,900 tokens, just under the 4K cap. It has not finished: it is still in the middle of working the problem out.',why:'The cap is the safety limit. Without it the model could run on for thousands more tokens. These 3,900 tokens are real cost, but they are not wasted, because we keep them for later.',hw:'GPU (vLLM decoding)'},
+  {n:'ver',e:'e4',emo:'🛡️',say:'Uh-oh, only 0.62. The checker doesn’t trust it.',set:{score:.62},t:'Check the answer',what:'A short side branch asks the model to stop and give its final answer now, then scores how confident that answer is: 0.62. The pass mark λ is 0.90, so the answer is not trusted. The side branch is then thrown away.',why:'Without this check, a half-finished answer would go straight to the user. The check costs only about 30 tokens (max 40), because it reuses the cached work.',hw:'GPU (short read-out branch on the cached prefix)'},
   {n:'dec',e:'e6',emo:'❓',say:'Do I have budget left? Cap is 4K, max is 8K… yes!',t:'Is there budget left?',what:'The current cap is 4K and the maximum is 8K, so yes.',why:'Escalation is bounded: at most K_max rounds, never past 8K.',hw:'CPU (the controller)'},
-  {n:'cont',e:'e7',emo:'🔁',say:'I’ll keep my 3,900 tokens of notes and just keep going!',set:{keep:1,budget:8000},t:'Continue, don’t restart',what:'The cap rises to 8K. The 3,900 tokens already written stay in the KV cache.',why:'A restart would throw them away and pay again. The read-out branch is discarded; the main run continues from cache.',hw:'GPU memory (KV cache)'},
-  {n:'reason',e:'e8',emo:'🧠',say:'Picking up where I stopped… 2,900 more tokens. Got it!',set:{tok:6800},t:'Keep thinking from where it stopped',what:'The model continues and adds 2,900 more tokens: 6,800 in total.',why:'Total cost is 6,800 tokens, not 3,900 + 6,800 = 10,700 with a restart.',hw:'GPU (vLLM decoding)'},
-  {n:'ver',e:'e4',emo:'🛡️',say:'0.93 now! Above 0.90. The checker is happy.',set:{score:.93},t:'Check again',what:'The new score is 0.93, at or above 0.90, so it passes.',why:'The extra budget fixed the answer, and the check confirms it.',hw:'GPU (short read-out branch on the cached prefix)'},
-  {n:'ans',e:'e5',emo:'✅',say:'Solved! 6,800 tokens instead of about 9,000. 🎉',set:{out:'ok'},t:'Answer returned',what:'The answer goes back after two rounds: 6,800 tokens and two checks.',why:'Full reasoning used about 9,000 tokens on this question (example).',hw:'Server → user'}
+  {n:'cont',e:'e7',emo:'🔁',say:'I’ll keep my 3,900 tokens of notes and just keep going!',set:{keep:1,budget:8000},t:'Continue, don’t restart',what:'The cap rises from 4K to 8K. The 3,900 tokens already written stay in the KV cache, which is the model’s memory of its own notes. Nothing is thrown away and nothing is written again.',why:'A restart would throw the 3,900 tokens away and pay for them again. Keeping them means the new work starts exactly where the old work stopped.',hw:'GPU memory (KV cache)'},
+  {n:'reason',e:'e8',emo:'🧠',say:'Picking up where I stopped… 2,900 more tokens. Got it!',set:{tok:6800},t:'Keep thinking from where it stopped',what:'The model carries on from token 3,900 and writes 2,900 new tokens: the extra thinking this question needed, since 3,900 was not enough. 3,900 + 2,900 = 6,800 tokens in total.',why:'Only the 2,900 new tokens cost new GPU work; the first 3,900 come from the cache. A restart would cost 3,900 + 6,800 = 10,700 tokens. (Example numbers.)',hw:'GPU (vLLM decoding)'},
+  {n:'ver',e:'e4',emo:'🛡️',say:'0.93 now! Above 0.90. The checker is happy.',set:{score:.93},t:'Check again',what:'Another short read-out gives a new answer and scores it: 0.93. That is above the pass mark of 0.90, so the answer is trusted. The extra 2,900 tokens of thinking fixed the answer, and the check confirms it.',why:'The check is what tells us the extra tokens were worth it. If the score had still been below 0.90 at the 8K cap, the system would say “not confident” instead of answering.',hw:'GPU (short read-out branch on the cached prefix)'},
+  {n:'ans',e:'e5',emo:'✅',say:'Solved! 6,800 tokens instead of about 9,000. 🎉',set:{out:'ok'},t:'Answer returned',what:'The answer goes back after two rounds. Token ledger: 3,900 + 2,900 = 6,800 thinking tokens, plus two read-outs of about 30 tokens each, so about 6,860 in total.',why:'Full reasoning would have used about 9,000 tokens (example). 6,860 is about 24% fewer, and the answer was checked before it reached the user. The probe adds almost nothing because it reuses the prefill.',hw:'Server → user'}
  ]},
  too:{full:9500,q:['an unusually','hard proof'],steps:[
   {n:'q',emo:'📥',say:'Yikes, a really hard proof. Let’s give it a go.',t:'A very hard question arrives',what:'A user asks an unusually hard proof.',why:'Some questions are beyond the model, even with full reasoning.',hw:'User’s app → API → inference server'},

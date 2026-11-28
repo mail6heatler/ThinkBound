@@ -396,16 +396,13 @@ main a:hover{text-decoration-thickness:2px}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 /* ---- header mark: a token bar fills to its cap, then the answer is accepted ---- */
-.mark{width:34px;height:34px;flex:none}
-.mk-bg{fill:var(--hi)}
-.mk-rail{fill:var(--paper);stroke:var(--line);stroke-width:1}
-.mk-fill{fill:var(--accent);transform-box:fill-box;transform-origin:left center;animation:mkfill 4.8s cubic-bezier(.4,.1,.3,1) infinite}
-.mk-cap{stroke:var(--fg);stroke-width:1.6;stroke-linecap:round}
-.mk-ok{transform-box:fill-box;transform-origin:center;animation:mkok 4.8s ease-out infinite}
-.mk-ok circle{fill:var(--ok)}
-.mk-tick{fill:none;stroke:var(--paper);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@keyframes mkfill{0%{transform:scaleX(0)}38%,82%{transform:scaleX(1)}92%,100%{transform:scaleX(0)}}
-@keyframes mkok{0%,40%{transform:scale(0)}48%{transform:scale(1.18)}54%,82%{transform:scale(1)}92%,100%{transform:scale(0)}}
+/* logo D: the bounded token stream (tokens slide in, the bracket snaps shut) */
+.mark{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
+.lg-tk{animation:lgtk 3.6s cubic-bezier(.3,.7,.3,1) infinite;opacity:0}
+.lg-t2{animation-delay:.3s}.lg-t3{animation-delay:.6s}
+@keyframes lgtk{0%{transform:translateX(-6px);opacity:0}10%{opacity:1}35%,80%{transform:translateX(var(--x));opacity:1}95%,100%{transform:translateX(var(--x));opacity:0}}
+.lg-brk{animation:lgbrk 3.6s ease infinite}
+@keyframes lgbrk{0%,40%{transform:translateX(5px)}52%{transform:translateX(-1px)}58%,82%{transform:translateX(0)}100%{transform:translateX(5px)}}
 
 /* ---- sliding highlight behind the active tab ---- */
 .tab-ink{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;background:var(--accent);z-index:0;pointer-events:none;transition:transform .38s cubic-bezier(.3,.8,.25,1),width .38s cubic-bezier(.3,.8,.25,1),height .38s}
@@ -549,7 +546,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .view.enter .reveal{animation:rise .55s cubic-bezier(.2,.7,.2,1) backwards}
 
 @media (prefers-reduced-motion:reduce){
-  .mk-fill,.mk-ok,.view.enter .chips>*,.view.enter .reveal{animation:none!important}
+  .lg-brk,.lg-tk,.view.enter .chips>*,.view.enter .reveal{animation:none!important}
+  .lg-tk{opacity:1;transform:translateX(var(--x))}
   .tab-ink,.run,.ptbl td,.gl,.glopen,.fback,.fhead,.fbody,.ffoot,.fold-b,.fold-c,.fold-s,.jc{transition:none!important}
   .fbody.swap{animation:none!important}
   .gl:hover{transform:none}
@@ -563,13 +561,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <main id="app">
 <div class="top">
   <div class="brand">
-    <svg class="mark" viewBox="0 0 34 34" aria-hidden="true">
-      <rect class="mk-bg" x="0" y="0" width="34" height="34" rx="9"/>
-      <rect class="mk-rail" x="6" y="20" width="22" height="6" rx="3"/>
-      <rect class="mk-fill" x="6" y="20" width="11" height="6" rx="3"/>
-      <path class="mk-cap" d="M17 16.5v13"/>
-      <g class="mk-ok"><circle cx="17" cy="10" r="5"/><path class="mk-tick" d="M14.6 10.1l1.7 1.7 3.2-3.4"/></g>
-    </svg>
+    <span class="mark" aria-hidden="true"><svg width="32" height="23" viewBox="0 0 40 28">
+      <path d="M8 3H4V25H8" fill="none" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="lg-brk" d="M32 3H36V25H32" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect class="lg-tk" style="--x:24px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--accent)"/>
+      <rect class="lg-tk lg-t2" style="--x:17px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--accent)"/>
+      <rect class="lg-tk lg-t3" style="--x:10px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--accent)"/>
+    </svg></span>
     <div>
       <h1>Think<span>Bound</span></h1>
       <p>Risk-Controlled Adaptive Reasoning Budgets for Efficient Large Language Model Serving</p>
@@ -674,7 +672,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <li><b>Models:</b> R1-Distill-Qwen-1.5B (~4K questions) and Qwen3-4B thinking (~2K).</li>
         <li><b>Data:</b> MATH train + DeepScaleR; MATH-500 held out; GPQA for the shift test.</li>
         <li><b>Compute:</b> free only: laptop CPU + Kaggle T4s, about 10 weeks as an estimate.</li>
-        <li><b>Target:</b> ICML 2027; fallback workshop or TMLR.</li>
+        <li><b>Venue:</b> to be decided: a Q1 journal or a conference (ICML 2027 was the earlier target).</li>
       </ul>
     </article>
   </div>
@@ -882,7 +880,7 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
     <div class="panel">
       <span class="lbl">Gates: each must pass before the next phase relies on it</span>
       <ul class="gates" id="gates"></ul>
-      <p class="note">If a gate fails, the plan changes, not the claims: for example, if G4 fails the paper becomes a serving-evaluation paper. ICML 2027 is the first target; if the pilot runs late, the fallback is a 2027 workshop or TMLR (rolling). Confirm all venue dates on their own sites.</p>
+      <p class="note">If a gate fails, the plan changes, not the claims: for example, if G4 fails the paper becomes a serving-evaluation paper. The venue is still to be decided (a Q1 journal or a conference; ICML 2027 was the earlier target). Confirm all venue dates on their own sites.</p>
     </div>
   </div>
 </section>
@@ -1964,7 +1962,7 @@ const PH=[
  {id:'P7',name:'Writing',ico:'✍️',w:5,len:3,c:'var(--ok)',where:'Laptop + Overleaf',goal:'A full, honest draft where every number has a run id.',gate:'G6',
   subs:[['7.1','Four main figures and the tables','todo','Built from report.json'],['7.2','Method, theorem and proof','todo','Section done'],['7.3','Experiments and results','todo','Section done'],['7.4','Intro, related work, limitations; abstract last','todo','Full draft'],['7.5','Proofread by someone else','todo','Comments addressed']]},
  {id:'P8',name:'Submission & release',ico:'🚀',w:8,len:2,c:'var(--accent)',where:'Laptop',goal:'Submitted, on arXiv, code and data public.',gate:'G7',
-  subs:[['8.1','Choose the venue; confirm dates on its own site','todo','ICML 2027 if on time, else a workshop or TMLR'],['8.2','Style file, page limit, anonymise, venue checklist','todo','Submission-ready PDF'],['8.3','arXiv preprint (check policy, endorsement)','todo','arXiv id'],['8.4','Public code (licence, README) and trajectories on Hugging Face','todo','Links live'],['8.5','CV and LinkedIn','todo','Done']]}
+  subs:[['8.1','Choose the venue; confirm dates on its own site','todo','Q1 journal or conference, decided and dates confirmed'],['8.2','Style file, page limit, anonymise, venue checklist','todo','Submission-ready PDF'],['8.3','arXiv preprint (check policy, endorsement)','todo','arXiv id'],['8.4','Public code (licence, README) and trajectories on Hugging Face','todo','Links live'],['8.5','CV and LinkedIn','todo','Done']]}
 ];
 const GATES=[
  ['G1','Pilot passes','Parser checked, fp16 stable, throughput measured, resume works',false],

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThinkBound · The offline part, animated</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#18202e;--mut:#5a6476;--line:#d5dbe5;--soft:#f4f6f9;
+  --blue:#1d63c4;--blue2:#dceafc;--vio:#6d47b5;--vio2:#efe8fb;--teal:#23804b;--teal2:#e2f3e8;
+  --ok:#23804b;--ok2:#e2f3e8;--bad:#c2412b;--bad2:#fbe8e4;--gold:#b7791f;--gold2:#fbf1dd;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0f1319;color:#e3e8f0;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+#player{height:100vh;height:100dvh;display:flex;flex-direction:column}
+#vp{position:relative;flex:1;min-height:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:12px;color:var(--ink);font-size:22px;
+  background:#f4f6f9;background-image:radial-gradient(700px 420px at 0% 0%,#e9f1fb 0,transparent 60%),radial-gradient(700px 420px at 100% 100%,#efe8fb 0,transparent 60%)}
+.scene{position:absolute;inset:0;display:none}
+.abs{position:absolute}
+.head{font-size:30px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:12px}
+.cn{display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 8px;border-radius:12px;background:var(--blue);color:#fff;font-size:20px}
+.box{background:#fff;border:1.5px solid var(--line);border-radius:16px;box-shadow:0 10px 26px -18px rgba(29,99,196,.35)}
+.note{background:var(--gold2);border-radius:14px;padding:12px 16px;font-size:20px;line-height:1.4}
+.mono{font-family:var(--mono)}
+b.bl{color:var(--blue)} b.vi{color:var(--vio)} b.okc{color:var(--ok)} b.bd{color:var(--bad)}
+
+.lgd{display:inline-block;vertical-align:-.06em;margin-right:.32em}.lgd-tk{opacity:0;animation:lgdtk 3.6s cubic-bezier(.3,.7,.3,1) infinite}.lgd-t2{animation-delay:.15s}.lgd-t3{animation-delay:.3s}.lgd-t4{animation-delay:.45s}.lgd-t5{animation-delay:.6s}@keyframes lgdtk{0%{transform:translateX(-6px);opacity:0}10%{opacity:1}35%,80%{transform:translateX(var(--x));opacity:1}95%,100%{transform:translateX(var(--x));opacity:0}}.lgd-brk{animation:lgdbrk 3.6s ease infinite}@keyframes lgdbrk{0%,40%{transform:translateX(5px)}52%{transform:translateX(-1px)}58%,82%{transform:translateX(0)}100%{transform:translateX(5px)}}@media (prefers-reduced-motion:reduce){.lgd-tk,.lgd-brk{animation:none}.lgd-tk{opacity:1;transform:translateX(var(--x))}}
+/* title */
+.ttl{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:84px;font-weight:700;letter-spacing:-.02em}
+.ttl i{font-style:normal;color:var(--blue)}
+.tile{border-radius:20px;padding:18px 16px;text-align:center;border:2px solid}
+.tile .sym{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-weight:700;font-size:64px;line-height:1}
+.tile .tl{font-size:19px;font-weight:700;margin-top:6px}
+.tile .who{display:inline-block;margin-top:10px;font-size:13px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px;color:#fff}
+.tile.you{border-color:#b9d2f3;background:linear-gradient(180deg,#fff,var(--blue2))}.tile.you .sym{color:var(--blue)}.tile.you .who{background:var(--blue)}
+.tile.test{border-color:#d9c9ff;background:linear-gradient(180deg,#fff,var(--vio2))}.tile.test .sym{color:var(--vio)}.tile.test .who{background:var(--vio)}
+
+/* bars */
+.tick{width:0;border-left:2px dashed #cfd8ea}
+.rowlab{font-size:19px;font-weight:650;height:32px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.qi{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#e6ecf8;color:var(--mut);font:700 14px var(--mono)}
+.track{height:24px;border-radius:8px;background:#e9eef8}
+.fill{height:24px;border-radius:8px;background:linear-gradient(90deg,#9cc0ef,var(--blue))}
+.val{font:700 16px var(--mono);height:24px;display:flex;align-items:center;white-space:nowrap;color:var(--ink)}
+.val.in{color:#fff}
+.badge{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:17px}
+.badge.r{background:var(--ok2);color:var(--ok)}.badge.w{background:var(--bad2);color:var(--bad)}
+.edot{width:18px;height:18px;border-radius:50%;background:var(--ok);border:3px solid #fff;box-shadow:0 0 0 2px var(--ok)}
+
+/* dial */
+.dial .dbg{fill:none;stroke:#e3e9f5;stroke-width:22;stroke-linecap:round}
+.dial .dfg{fill:none;stroke-width:22;stroke-linecap:round}
+.dial .ndl{stroke:#18202e;stroke-width:5;stroke-linecap:round}
+.dsym{position:absolute;left:4px;top:-6px;font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-weight:700;font-size:52px}
+.dval{position:absolute;left:0;right:0;top:172px;text-align:center;font:800 40px var(--mono)}
+.code{background:#18202e;color:#cbd5e1;border-radius:16px;padding:16px 20px;font:500 22px/1.6 var(--mono)}
+.code .f{color:#93a3bd;font-size:15px;margin-bottom:6px}
+.code .k{color:#93c5fd}.code .n{color:#fbbf24}.code .c{color:#64748b}
+.lock{background:var(--ok);color:#fff;font-weight:800;font-size:19px;padding:8px 16px;border-radius:999px;box-shadow:0 10px 24px -10px rgba(35,128,75,.7)}
+.sent{background:linear-gradient(90deg,var(--blue2),var(--vio2));border-radius:16px;padding:14px 20px;font-size:26px;text-align:center}
+
+/* split */
+.dotq{width:18px;height:18px;border-radius:6px;background:#94a3b8}
+.bin{border-radius:20px;border:2.5px dashed;padding:14px 16px}
+.bin h3{font-size:24px}.bin p{font-size:17px;color:var(--mut);margin-top:4px;line-height:1.35}
+.bin.tr{border-color:#9cc0ef;background:#e9f1fb}.bin.tr h3{color:var(--blue)}
+.bin.ca{border-color:#c4b5fd;background:#f4efff}.bin.ca h3{color:var(--vio)}
+.bin.te{border-color:#9ddcb5;background:#e2f3e8}.bin.te h3{color:var(--teal)}
+.tagp{background:var(--vio);color:#fff;font-weight:800;font-size:16px;padding:5px 12px;border-radius:999px}
+
+/* collect */
+.qcard{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 16px;font-size:22px;font-weight:650}
+.qcard span{color:var(--mut);font-weight:500;font-size:18px;margin-left:12px}
+.bub{width:200px;border-radius:12px;padding:8px 10px;font-size:16px;line-height:1.35;text-align:center;border:2px solid}
+.bub.r{background:var(--ok2);border-color:#86d9a5}.bub.w{background:var(--bad2);border-color:#f3a3a3}
+.bub b{font-family:var(--mono)}
+.gcell{border-radius:8px;display:grid;place-items:center;font:700 15px var(--mono)}
+.gcell.r{background:var(--ok2);color:#1b6a3d}.gcell.w{background:var(--bad2);color:#a3361f}
+.ghd{font:800 15px var(--mono);color:var(--mut);display:grid;place-items:center}
+.saved{background:var(--ink);color:#fff;font-weight:700;font-size:16px;padding:6px 12px;border-radius:999px}
+
+/* guess table */
+.gc{border-radius:9px;display:grid;place-items:center;font:700 17px var(--mono);transition:none}
+.gc.hit{box-shadow:inset 0 0 0 2px #23804b}
+.gc.start{box-shadow:inset 0 0 0 4px var(--blue),0 6px 16px -6px rgba(29,99,196,.7)}
+.startc{font:800 22px var(--mono);color:var(--blue);display:flex;align-items:center;height:36px}
+.probe{border-radius:22px;background:linear-gradient(160deg,#fff,var(--blue2));border:2px solid #b9d2f3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.probe .ic{font-size:64px}
+.probe b{font-size:24px}
+.beam{height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(29,99,196,0),var(--blue))}
+.bigv{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-weight:700;font-size:72px;color:var(--blue)}
+.bigv span{font-family:var(--mono);font-style:normal;font-size:56px;color:var(--ink)}
+
+/* lambda */
+.hdr{font-size:14px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.rc{display:inline-flex;align-items:center;font:700 15px var(--mono);padding:5px 9px;border-radius:9px;white-space:nowrap}
+.rc.more{background:var(--gold2);color:var(--gold)}
+.rc.accR{background:var(--ok);color:#fff}
+.rc.accW{background:var(--bad);color:#fff}
+.rc.stop{background:#64748b;color:#fff}
+.res{display:inline-block;font-weight:800;font-size:16px;padding:4px 12px;border-radius:999px;white-space:nowrap}
+.res.r{background:var(--ok2);color:var(--ok)}.res.w{background:var(--bad2);color:var(--bad)}.res.n{background:#eceff5;color:var(--mut)}
+.lossp{background:var(--bad);color:#fff;font-weight:900;font-size:16px;padding:4px 12px;border-radius:999px}
+.rowbg{border-radius:10px;background:#fff;border:1px solid var(--line)}
+.sumx{border-radius:14px;padding:12px 16px;font-size:21px;border:2px solid}
+.sumx.a{background:#fff5f5;border-color:#f3b4b4}.sumx.b{background:#f0fbf4;border-color:#9ddcb5}
+.lpill{background:var(--blue);color:#fff;font:800 28px var(--mono);padding:6px 16px;border-radius:14px}
+
+/* pairs */
+.pcell{border-radius:16px;border:2px solid rgba(24,32,46,.08);overflow:hidden}
+.pcell .g1,.pcell .g2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.pcell .g1{flex-direction:column;gap:2px}
+.pcell .g1 .ls{font-size:26px;font-weight:800}.pcell .g1 .sv{font:700 18px var(--mono)}.pcell .g1 .pp{font:600 14px var(--mono);color:var(--mut)}
+.pcell .g2{justify-content:space-between;padding:0 14px;font-size:17px;font-weight:700;white-space:nowrap}
+.pcell .g2 span{font-family:var(--mono)}
+.l0{background:#d9f5e3}.l1{background:#fdf0d3}.l2{background:#fde1c8}.l3{background:#fbd0d0}
+.axh{font:800 20px var(--mono);color:var(--mut);text-align:center}
+
+/* histogram */
+.hb{border-radius:8px 8px 3px 3px;background:#c9d3e8}
+.hb.o{background:#e3b057}.hb.v{background:var(--vio)}
+.hl{font:800 18px var(--mono);text-align:center}
+.hp{font:700 15px var(--mono);color:var(--mut);text-align:center}
+.vline{border-left:4px dashed var(--vio)}
+.vline span{position:absolute;top:-34px;left:-60px;width:120px;text-align:center;background:var(--vio);color:#fff;font:800 15px var(--mono);border-radius:8px;padding:3px 0}
+.pl{font-size:22px;line-height:1.4}
+.meter{height:22px;border-radius:11px;background:#e6ebf5;position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:11px}
+.meter u{position:absolute;top:-8px;bottom:-8px;border-left:3px solid var(--ink)}
+.bigline{font-size:36px;font-weight:800;color:var(--vio)}
+.real{background:var(--vio2);border:2px solid #cdbcff;border-radius:16px;padding:12px 16px;font-size:20px;line-height:1.45}
+
+/* test */
+.tcard{height:42px;border-radius:12px;background:#fff;border:2px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 12px;font-size:18px;white-space:nowrap;width:390px}
+.tcard .ci{font:700 14px var(--mono);color:var(--mut)}
+.tcard .pp{font:700 17px var(--mono)}
+.tcard .cl{margin-left:auto;font-weight:700;font-size:16px;color:var(--mut)}
+.tcard .stp{font-weight:900;font-size:16px;min-width:0}
+.tcard.pass{background:#effaf3;border-color:#9ddcb5}.tcard.pass .stp{color:var(--ok)}
+.tcard.fail{background:var(--bad2);border-color:var(--bad)}.tcard.fail .stp{color:var(--bad)}
+.tcard.ship{border-color:var(--ok);box-shadow:0 0 0 4px rgba(35,128,75,.25),0 12px 26px -10px rgba(35,128,75,.6)}
+.gate{border-left:5px dashed var(--vio)}
+.gsign{background:var(--vio);color:#fff;font:800 17px var(--mono);padding:6px 12px;border-radius:10px;white-space:nowrap}
+.barrier{background:repeating-linear-gradient(45deg,var(--bad) 0 14px,#fff 14px 24px);border-radius:6px}
+.shipb{background:linear-gradient(90deg,var(--ok2),#fff);border:2px solid #9ddcb5;border-radius:16px;padding:10px 18px;font-size:22px;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.pv{font:800 22px var(--mono);background:var(--ink);color:#fff;border-radius:999px;padding:3px 14px}
+.cf{width:12px;height:7px;border-radius:2px}
+
+/* serve */
+.bitem{background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:21px;font-weight:650}
+.sq{border-radius:10px;display:grid;place-items:center;font:800 20px var(--mono)}
+
+/* exam */
+.eb{border-radius:6px 6px 2px 2px}
+.eline{border-top:3px dashed var(--bad)}
+.cnt{font:800 64px var(--mono)}
+.verd{background:var(--ok2);color:var(--ok);font-weight:900;font-size:26px;padding:10px 18px;border-radius:14px}
+
+/* recap */
+.rbox{border-radius:18px;padding:16px;background:#fff;border:2px solid var(--line);box-shadow:0 12px 26px -18px rgba(29,99,196,.4)}
+.rbox h4{font-size:24px;margin-bottom:10px}.rbox p{font-size:21px;line-height:1.42;color:#334155}
+.rbox.y{border-color:#b9d2f3}.rbox.y h4{color:var(--blue)}
+.rbox.t{border-color:#d9c9ff}.rbox.t h4{color:var(--vio)}
+.arr{font-size:40px;color:var(--blue);font-weight:900}
+
+/* narrator + subs */
+#bot{position:absolute;left:18px;top:634px;width:66px;height:66px}
+#sub{position:absolute;left:96px;right:40px;bottom:16px;display:flex;justify-content:center;pointer-events:none}
+#sub span{background:rgba(24,32,46,.86);color:#fff;font-size:24px;line-height:1.35;padding:8px 16px;border-radius:12px;text-align:center;max-width:1080px}
+#sub span:empty{display:none}
+
+/* player chrome */
+#bigplay{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:rgba(29,99,196,.95);color:#fff;font-size:38px;display:grid;place-items:center;box-shadow:0 18px 40px -12px rgba(29,99,196,.8);z-index:3;transition:transform .2s}
+#bigplay:hover{transform:scale(1.08)}
+#rot{display:none;text-align:center;font-size:13px;color:#98a2b3;padding:6px}
+#capOut{display:none;padding:8px 12px;font-size:15px;line-height:1.4;text-align:center;min-height:52px;color:#e3e8f0}
+#bar{display:flex;align-items:center;gap:10px;padding:8px 14px 10px;background:#171c24;border-top:1px solid #384151;position:relative;flex-wrap:wrap}
+.cb{height:36px;min-width:36px;padding:0 10px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#e3e8f0}
+.cb:hover{background:#1c2547}
+.cb.on{background:#24305a;color:#fff}
+#time{font:600 13px var(--mono);color:#9fb0d4;white-space:nowrap}
+#tlw{flex:1;min-width:160px;display:flex;flex-direction:column;gap:4px}
+#tl{position:relative;height:22px;cursor:pointer;touch-action:none}
+#tl .tr{position:absolute;left:0;right:0;top:9px;height:5px;border-radius:3px;background:#2a3660}
+#tl .fl{position:absolute;left:0;top:9px;height:5px;border-radius:3px;background:#3b7fd9}
+#tl .kn{position:absolute;top:4px;width:15px;height:15px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(79,134,255,.35)}
+#tl .tk{position:absolute;top:7px;width:3px;height:9px;margin-left:-1px;background:#171c24;border-radius:1px}
+#tip{position:absolute;bottom:26px;transform:translateX(-50%);background:#fff;color:#18202e;font-size:12px;font-weight:700;padding:4px 8px;border-radius:7px;white-space:nowrap;display:none}
+#chap{font-size:12.5px;color:#9fb0d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu{position:absolute;right:12px;bottom:58px;background:#121b3a;border:1px solid #26325c;border-radius:12px;padding:6px;display:none;max-height:60vh;overflow:auto;z-index:10;min-width:280px}
+#menu button{display:flex;gap:10px;width:100%;text-align:left;padding:7px 10px;border-radius:8px;font-size:14px;color:#e3e8f0}
+#menu button:hover,#menu button.on{background:#1f2a52}
+#sndm{position:absolute;right:12px;bottom:58px;background:#121b3a;border:1px solid #26325c;border-radius:12px;padding:10px 12px;display:none;z-index:10;min-width:250px;flex-direction:column;gap:8px;font-size:14px}
+#sndm label{display:flex;gap:8px;align-items:center;cursor:pointer}
+#sndm input[type=checkbox]{width:16px;height:16px;accent-color:#3b7fd9}
+.vrow{display:flex;gap:8px;align-items:center}.vrow input{flex:1;accent-color:#3b7fd9}
+.vnote{font-size:12px;color:#98a2b3;max-width:240px}
+#dlm{position:absolute;right:12px;bottom:58px;background:#121b3a;border:1px solid #26325c;border-radius:12px;padding:6px;display:none;z-index:10;width:300px;flex-direction:column;gap:2px}
+#dlm button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:8px 10px;border-radius:8px;color:#e3e8f0}
+#dlm button:hover{background:#1f2a52}
+#dlm button b{font-size:14px;font-weight:600}
+#dlm button span{font-size:12px;color:#98a2b3}
+#dlm button:disabled{opacity:.5;cursor:wait}
+.dln{font-size:11.5px;color:#98a2b3;padding:6px 10px 4px;line-height:1.4}
+#menu button span{font-family:var(--mono);color:#98a2b3;min-width:44px}
+@media (max-aspect-ratio:1/1){
+  #capOut{display:block}
+  #rot{display:block}
+  #sub{display:none}
+  #bar{gap:6px;padding:8px}
+  #tlw{order:-1;flex-basis:100%}
+  .hideS{display:none}
+}
+@media (prefers-reduced-motion:reduce){#bigplay{transition:none}}
+</style>
+</head>
+<body>
+<div id="player">
+  <div id="vp">
+    <div id="stage">
+      <div id="scenes"></div>
+      <svg id="bot" viewBox="-40 -44 80 84" aria-hidden="true"><g id="botg">
+        <line x1="0" y1="-26" x2="0" y2="-34" stroke="#1d63c4" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="-37" r="4.5" fill="#7c3aed"/>
+        <rect x="-28" y="-26" width="56" height="46" rx="16" fill="#dbe8ff" stroke="#1d63c4" stroke-width="3"/>
+        <circle id="e1" cx="-10" cy="-6" r="5" fill="#18202e"/><circle id="e2" cx="10" cy="-6" r="5" fill="#18202e"/>
+        <path id="mouth" d="M-9 7 Q0 15 9 7" stroke="#18202e" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="-14" y="22" width="28" height="12" rx="5" fill="#1d63c4"/></g></svg>
+      <div id="sub"><span></span></div>
+    </div>
+    <button id="bigplay" aria-label="Play">▶</button>
+  </div>
+  <div id="rot">📱 Tip: turn your phone sideways for a bigger picture.</div>
+  <div id="capOut"></div>
+  <div id="bar">
+    <button class="cb" id="pp" aria-label="Play or pause">▶</button>
+    <button class="cb hideS" id="back" aria-label="Back 5 seconds">−5s</button>
+    <button class="cb hideS" id="fwd" aria-label="Forward 5 seconds">+5s</button>
+    <div id="tlw"><div id="tl"><div class="tr"></div><div class="fl"></div><div class="kn"></div><div id="tip"></div></div><div id="chap"></div></div>
+    <span id="time">0:00 / 0:00</span>
+    <button class="cb on" id="cc" aria-label="Subtitles">CC</button>
+    <button class="cb" id="spd" aria-label="Speed">1×</button>
+    <button class="cb" id="sndb" aria-label="Sound settings">🔊 Sound</button>
+    <button class="cb" id="dlb" aria-label="Download">⤓ Download</button>
+    <button class="cb" id="chb" aria-label="Chapters">☰ Chapters</button>
+    <button class="cb" id="fs" aria-label="Fullscreen">⛶</button>
+    <div id="menu"></div>
+    <div id="dlm" role="menu">
+      <button data-dl="video" role="menuitem"><b>🎬 Video</b><span>MP4 · picture, music and effects, subtitle track</span></button>
+      <button data-dl="subs" role="menuitem"><b>💬 Subtitles</b><span>ZIP · .srt and .vtt (English)</span></button>
+      <button data-dl="audio" role="menuitem"><b>🎵 Audio only</b><span>MP4 (AAC) · music and effects</span></button>
+      <button data-dl="all" role="menuitem"><b>📦 Everything</b><span>ZIP · video, audio, subtitles, readme</span></button>
+      <div class="dln" id="dlnote">The narrator voice comes from your browser, so it isn’t in the files yet.</div>
+    </div>
+    <div id="sndm"><label><input type="checkbox" id="sVoice" checked> 🗣 Narrator voice</label><label><input type="checkbox" id="sMus" checked> 🎵 Background music</label><label><input type="checkbox" id="sFx" checked> ✨ Sound effects</label><div class="vrow">🔉 <input type="range" id="sVol" min="0" max="100" value="80" aria-label="Volume"></div><div class="vnote" id="vnote"></div></div>
+  </div>
+</div>
+
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>1+2.70158*Math.pow(x-1,3)+1.70158*Math.pow(x-1,2);
+const lerp=(a,b,p)=>a+(b-a)*p;
+const fmt=n=>Math.round(n).toLocaleString('en-US'),f2=x=>x.toFixed(2),pc=x=>Math.round(x*100)+'%';
+function mk(p,cls,css,html){const e=document.createElement('div');if(cls)e.className=cls;if(css)e.style.cssText=css;if(html!=null)e.innerHTML=html;p.appendChild(e);return e}
+function A(e,lt,a,d=.5,dy=14,dx=0){const p=eo(seg(lt,a,a+d));e.style.opacity=p;e.style.transform='translate('+((1-p)*dx)+'px,'+((1-p)*dy)+'px)';return p}
+function pop(e,lt,a,d=.45){const p=seg(lt,a,a+d);e.style.opacity=cl(p*3);e.style.transform='scale('+(p<=0?.5:.5+.5*back(p))+')';return p}
+function head(r,n,t){return mk(r,'abs head','left:48px;top:22px','<span class="cn">'+n+'</span>'+t)}
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+
+/* ---------- toy data (same as the worked example) ---------- */
+const CAPS=[1000,2000,4000,8000],CL=['1K','2K','4K','8K'];
+const Q=[
+ {q:'15% of 80?',L:900,fin:[1,.97],ro:[],g:[.95,.97,.98,.99]},
+ {q:'Solve 2x + 3 = 11',L:1400,fin:[1,.96],ro:[[1,.82]],g:[.85,.95,.97,.98]},
+ {q:'Train-speed puzzle',L:1800,fin:[1,.93],ro:[[0,.66]],g:[.70,.90,.94,.96]},
+ {q:'Triangle area',L:2600,fin:[1,.96],ro:[[0,.85],[0,.70]],g:[.60,.80,.90,.93]},
+ {q:'Sum of primes < 30',L:3000,fin:[1,.95],ro:[[0,.50],[1,.78]],g:[.40,.72,.90,.95]},
+ {q:'Circle chord length',L:4500,fin:[1,.94],ro:[[0,.35],[1,.62],[1,.88]],g:[.30,.50,.75,.90]},
+ {q:'Divisors of 360?',L:5200,fin:[1,.97],ro:[[0,.40],[0,.55],[1,.91]],g:[.30,.55,.82,.93]},
+ {q:'Two-dice probability',L:7000,fin:[1,.93],ro:[[0,.30],[0,.45],[0,.82]],g:[.20,.35,.60,.85]},
+ {q:'Olympiad counting',L:7600,fin:[1,.92],ro:[[0,.20],[0,.30],[0,.50]],g:[.10,.20,.35,.55]},
+ {q:'Hard proof',L:16000,fin:[0,.60],ro:[[0,.20],[0,.30],[0,.40],[0,.60]],g:[.05,.10,.20,.30]}
+];
+const FULL=Q.reduce((a,x)=>a+x.L,0);
+const readAt=(x,i)=>CAPS[i]>=x.L?x.fin:x.ro[i];
+const startOf=(x,tau)=>{const s=x.g.findIndex(v=>v>=tau);return s<0?3:s};
+function run(x,tau,lam){const s=startOf(x,tau);let reads=0;const steps=[];
+  for(let i=s;i<4;i++){const [ok,c]=readAt(x,i);reads++;const done=CAPS[i]>=x.L;
+    if(c>=lam){steps.push({i,ok,c,k:ok?'accR':'accW'});return{s,steps,out:ok?'r':'w',tok:Math.min(CAPS[i],x.L)+30*reads}}
+    steps.push({i,ok,c,k:'more'});if(done)return{s,steps,out:'n',tok:x.L+30*reads}}
+  return{s,steps,out:'n',tok:Math.min(8000,x.L)+30*reads}}
+function evalPair(t,l){let loss=0,tok=0;const rs=Q.map(x=>{const r=run(x,t,l);tok+=r.tok;r.loss=x.fin[0]===1&&r.out!=='r';if(r.loss)loss++;return r});return{t,l,loss,tok,rs,save:1-tok/FULL}}
+const TAUS=[.5,.7,.9],LAMS=[.6,.8,.9];
+const PAIRS=[];TAUS.forEach(t=>LAMS.forEach(l=>PAIRS.push(evalPair(t,l))));
+const ORDER=PAIRS.slice().sort((a,b)=>b.tok-a.tok||b.l-a.l);
+const FAIL=ORDER.findIndex(p=>p.loss>0),SHIP=FAIL-1;
+const heat=g=>'rgba(29,99,196,'+(.1+.62*g).toFixed(3)+')';
+
+/* ---------- scenes ---------- */
+const SC=[];
+SC.push({name:'Intro',dur:9,subs:[[0,4.6,'This video shows, step by step, how ThinkBound fixes its four numbers before it serves any user.'],[4.6,9,'Two of them we choose ourselves. The other two are found by a strict test.']],
+build(r){
+  const t1=mk(r,'abs ttl','left:0;right:0;top:150px;text-align:center','<svg class="lgd" width="1.55em" height="0.8em" viewBox="0 0 54 28" aria-hidden="true"><path d="M8 3H4V25H8" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="lgd-brk" d="M46 3H50V25H46" fill="none" stroke="var(--blue)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect class="lgd-tk lgd-t1" style="--x:38px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--blue)"/><rect class="lgd-tk lgd-t2" style="--x:31px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--blue)"/><rect class="lgd-tk lgd-t3" style="--x:24px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--blue)"/><rect class="lgd-tk lgd-t4" style="--x:17px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--blue)"/><rect class="lgd-tk lgd-t5" style="--x:10px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--blue)"/></svg>Think<i>Bound</i>');
+  const t2=mk(r,'abs','left:0;right:0;top:256px;text-align:center;font-size:28px;color:var(--mut)','How ε, δ, τ and λ get fixed: the offline part');
+  const T=[['ε','extra-mistake limit','you','WE CHOOSE'],['δ','chance the promise fails','you','WE CHOOSE'],['τ','start rule','test','THE TEST FINDS'],['λ','trust rule','test','THE TEST FINDS']];
+  const tiles=T.map((x,i)=>mk(r,'abs tile '+x[2],'left:'+(190+i*230)+'px;top:330px;width:210px','<div class="sym">'+x[0]+'</div><div class="tl">'+x[1]+'</div><div class="who">'+x[3]+'</div>'));
+  const tag=mk(r,'abs','left:0;right:0;top:540px;text-align:center;font-size:24px','First <b class="bl">ε and δ</b>, then the test finds <b class="vi">τ and λ</b>, then they are frozen.');
+  return lt=>{A(t1,lt,.2,.8,26);A(t2,lt,1,.7);tiles.forEach((e,i)=>pop(e,lt,2.2+i*.35));A(tag,lt,5.6)}}});
+
+SC.push({name:'The problem',dur:22,subs:[[0,6,'Here are 10 practice questions. Each one was run once with full thinking, up to 16,000 tokens.'],[6,12,'Full thinking got 9 of them right and used 50,000 tokens in total.'],[12,22,'But look at the green dots: many answers were already right much earlier. Our goal: spend fewer tokens, and keep those 9 right answers.']],
+build(r){
+  const h=head(r,1,'The problem: thinking runs long, even when the answer is ready');
+  const X0=370,BW=800;const xs=c=>X0+c/16000*BW;
+  const ticks=[1000,2000,4000,8000,16000].map(c=>[mk(r,'abs','left:'+(xs(c)-30)+'px;top:80px;width:60px;text-align:center;font:800 16px var(--mono);color:var(--mut)',(c/1000)+'K'),mk(r,'abs tick','left:'+xs(c)+'px;top:104px;height:424px')]);
+  const rows=Q.map((x,i)=>{const y=110+i*41;return{x,y,
+    lab:mk(r,'abs rowlab','left:48px;top:'+y+'px;width:310px','<span class="qi">'+(i+1)+'</span>'+x.q),
+    tr:mk(r,'abs track','left:'+X0+'px;top:'+(y+4)+'px;width:'+BW+'px'),
+    fi:mk(r,'abs fill','left:'+X0+'px;top:'+(y+4)+'px;width:0'),
+    va:mk(r,'abs val'+(x.L>=16000?' in':''),'top:'+(y+4)+'px'),
+    bd:mk(r,'abs badge '+(x.fin[0]?'r':'w'),'left:1190px;top:'+(y+1)+'px',x.fin[0]?'✓':'✗')}});
+  const dots=[];Q.forEach((x,i)=>{const k=x.ro.findIndex(v=>v[0]===1);if(k>=0)dots.push(mk(r,'abs edot','left:'+(xs(CAPS[k])-9)+'px;top:'+(110+i*41+7)+'px'))});
+  const sum=mk(r,'abs box','left:48px;top:548px;width:560px;padding:12px 16px;font-size:22px','Full thinking: <b>50,000 tokens</b> · <b class="okc">9 of 10 right</b>');
+  const leg=mk(r,'abs box','left:630px;top:548px;width:600px;padding:12px 16px;font-size:20px;display:flex;gap:10px;align-items:center','<span class="edot" style="position:static;flex:none"></span>a quick answer here was already right, but thinking went on');
+  return lt=>{A(h,lt,.1);ticks.forEach(([g,l],k)=>{const p=A(g,lt,.4+k*.08);l.style.opacity=p});
+    rows.forEach((o,i)=>{A(o.lab,lt,.5+i*.07,.4,0,-20);o.tr.style.opacity=cl(lt/.6);const p=eo(seg(lt,1+i*.22,2.6+i*.22)),w=p*o.x.L/16000*BW;
+      o.fi.style.width=w+'px';o.va.style.opacity=p;o.va.textContent=fmt(o.x.L*p);o.va.style.left=(o.x.L>=16000?X0+w-80:X0+w+8)+'px';pop(o.bd,lt,6+i*.12)});
+    dots.forEach((d,k)=>pop(d,lt,12.4+k*.45));A(sum,lt,7.5);A(leg,lt,12.2)}}});
+
+function dial(r,left,top,sym,max,color){
+  const e=mk(r,'abs dial','left:'+left+'px;top:'+top+'px;width:280px;height:220px','<svg viewBox="0 0 280 170" width="280" height="170"><path d="M30 150 A110 110 0 0 1 250 150" class="dbg"/><path d="M30 150 A110 110 0 0 1 250 150" class="dfg" style="stroke:'+color+'"/><line x1="140" y1="150" x2="140" y2="55" class="ndl"/><circle cx="140" cy="150" r="10" fill="#18202e"/></svg><div class="dsym" style="color:'+color+'">'+sym+'</div><div class="dval"></div>');
+  const fg=e.querySelector('.dfg'),nd=e.querySelector('.ndl'),dv=e.querySelector('.dval'),L=Math.PI*110;fg.style.strokeDasharray=L;
+  return{e,set(v){const f=cl(v/max),a=Math.PI*(1-f);fg.style.strokeDashoffset=L*(1-f);nd.setAttribute('x2',140+92*Math.cos(a));nd.setAttribute('y2',150-92*Math.sin(a));dv.textContent=Math.round(v*100)+'%'}}}
+SC.push({name:'Set the promise: ε and δ',dur:26,subs:[[0,5.5,'Step one, before anything runs: we choose ε and δ, and write them into the config file.'],[5.5,11,'ε is how much extra error we allow compared with full reasoning. δ is the chance that this promise fails.'],[11,16,'So the promise reads: with 90% confidence, the extra error is at most 2%.'],[16,26,'Our toy has only 10 questions, so we loosen ε to 30%. The rules stay exactly the same.']],
+build(r){
+  const h=head(r,2,'Set the promise first: we choose ε and δ');
+  const de=dial(r,70,110,'ε',.4,'#1d63c4'),dd=dial(r,400,110,'δ',.3,'#7c3aed');
+  const m1=mk(r,'abs','left:60px;top:352px;width:300px;font-size:19px;line-height:1.4;text-align:center','<b class="bl">ε</b>: extra mistakes we allow vs full reasoning');
+  const m2=mk(r,'abs','left:390px;top:352px;width:300px;font-size:19px;line-height:1.4;text-align:center','<b class="vi">δ</b>: chance the promise fails, so we are <b>1 − δ = 90%</b> sure');
+  const code=mk(r,'abs code','left:770px;top:110px;width:440px','<div class="f">configs/default.yaml</div><div><span class="k" id="cl1"></span></div><div><span class="k" id="cl2"></span></div><div class="c"># set before any results</div>');
+  const l1=code.querySelector('#cl1'),l2=code.querySelector('#cl2');const L1='epsilon: 0.02',L2='delta:   0.10';
+  const lock=mk(r,'abs lock','left:850px;top:290px','🔒 locked before any results');
+  const sent=mk(r,'abs sent','left:60px;top:430px;width:1160px','Promise: with <b class="vi">90%</b> confidence, extra error vs full reasoning is at most <b class="bl">2%</b>.');
+  const toy=mk(r,'abs note','left:60px;top:520px;width:1160px','Toy example below: <b>10 questions</b>, so ε = <b>30%</b> and δ = 10%. The real project uses ε = 2% with 2,000 questions.');
+  return lt=>{A(h,lt,.1);A(de.e,lt,.4);A(dd.e,lt,.7);
+    de.set(lt<16?.02*eio(seg(lt,1.4,3)):lerp(.02,.3,eio(seg(lt,16,18))));dd.set(.1*eio(seg(lt,3,4.5)));
+    A(m1,lt,5.6);A(m2,lt,7.6);A(code,lt,5.6,.5,0,30);
+    const c=s=>s.replace(/(\d[\d.]*)/,'<span class="n">$1</span>');
+    l1.innerHTML=c(L1.slice(0,Math.floor(seg(lt,6.2,7.6)*L1.length)));l2.innerHTML=c(L2.slice(0,Math.floor(seg(lt,7.8,9.2)*L2.length)));
+    pop(lock,lt,9.6);A(sent,lt,11);A(toy,lt,17.5)}}});
+
+SC.push({name:'Split the questions',dur:16,subs:[[0,6,'Next, the questions are split into three piles that never share a question.'],[6,11,'Train teaches the probe. Calibration picks τ and λ. Test stays hidden until the very end.'],[11,16,'Our 10 toy questions play the role of the calibration pile.']],
+build(r){
+  const h=head(r,3,'Split the questions into three piles');
+  const B=[['tr','Train','teaches the probe · fixes the order of the pairs',12],['ca','Calibration','τ and λ are picked here',9],['te','Test','hidden final exam',9]];
+  const bins=B.map((b,i)=>mk(r,'abs bin '+b[0],'left:'+(60+i*400)+'px;top:300px;width:370px;height:230px','<h3>'+b[1]+'</h3><p>'+b[2]+'</p>'));
+  const R=rng(7),perm=Array.from({length:30},(_,i)=>i).sort(()=>R()-.5);
+  const dots=[];let n=0;B.forEach((b,bi)=>{for(let j=0;j<b[3];j++){const pi=perm[n++];dots.push({e:mk(r,'abs dotq',''),sx:505+(pi%10)*28,sy:130+Math.floor(pi/10)*28,tx:60+bi*400+24+(j%6)*52,ty:420+Math.floor(j/6)*40,col:['#1d63c4','#7c3aed','#0f766e'][bi],k:dots.length})}});
+  const lock=mk(r,'abs','left:0;right:0;top:552px;text-align:center;font-size:22px','🔒 No question appears in two piles (duplicates removed first).');
+  const tag=mk(r,'abs tagp','left:495px;top:272px','our 10 toy questions');
+  return lt=>{A(h,lt,.1);bins.forEach((b,i)=>A(b,lt,.6+i*.2));
+    dots.forEach(d=>{const ap=A(d.e,lt,.3+d.k*.02,.3,0);const p=eio(seg(lt,2+d.k*.08,3.2+d.k*.08));d.e.style.left=lerp(d.sx,d.tx,p)+'px';d.e.style.top=(lerp(d.sy,d.ty,p)-Math.sin(p*Math.PI)*60)+'px';d.e.style.background=p>=1?d.col:'#94a3b8';d.e.style.opacity=ap});
+    A(lock,lt,8.3);pop(tag,lt,11.2);bins[1].style.boxShadow=lt>11.2?'0 0 0 6px rgba(124,58,237,'+(.18+.12*Math.sin(lt*4))+')':'none'}}});
+
+SC.push({name:'Run once, save everything',dur:28,subs:[[0,4,'Each calibration question is run once, with the full budget.'],[4,13.5,'At 1K, 2K, 4K and 8K tokens we pause, ask for a quick answer, and write down if it is right and how confident it is.'],[13.5,22,'We do this for all 10 questions and save the results in one table.'],[22,28,'Everything after this reuses the saved table. No more model runs are needed.']],
+build(r){
+  const h=head(r,4,'Run each question once, record quick answers');
+  const qc=mk(r,'abs qcard','left:120px;top:86px','Q7 · “How many divisors does 360 have?”<span>answer key: 24</span>');
+  const X0=120,K=.13,xs=t=>X0+t*K;
+  const tk=CAPS.map(c=>[mk(r,'abs','left:'+(xs(c)-30)+'px;top:150px;width:60px;text-align:center;font:800 16px var(--mono);color:var(--mut)',CL[CAPS.indexOf(c)]),mk(r,'abs tick','left:'+xs(c)+'px;top:172px;height:60px')]);
+  const tr=mk(r,'abs track','left:'+X0+'px;top:190px;width:1040px;height:26px'),fi=mk(r,'abs fill','left:'+X0+'px;top:190px;height:26px');
+  const cnt=mk(r,'abs val','top:191px');
+  const BB=[[1000,'20',.40,0,236],[2000,'18',.55,0,306],[4000,'24',.91,1,236],[5200,'24',.97,1,306]];
+  const bubs=BB.map((b,i)=>mk(r,'abs bub '+(b[3]?'r':'w'),'left:'+(xs(b[0])-100)+'px;top:'+b[4]+'px',(i===3?'finished at 5,200<br>':CL[i]+' quick answer<br>')+'<b>'+b[1]+'</b> · conf <b>'+b[2].toFixed(2)+'</b> '+(b[3]?'✓':'✗')));
+  const nf=mk(r,'abs','left:'+(xs(8000)-120)+'px;top:236px;width:240px;text-align:center;font-size:16px;color:var(--mut)','(finished before 8K)');
+  const T0=386,CW=96,X1=200;
+  const rl=['1K','2K','4K','8K','full'].map((s,i)=>mk(r,'abs ghd','left:110px;top:'+(T0+34+i*34)+'px;width:80px;height:30px',s));
+  const ch=Q.map((x,c)=>mk(r,'abs ghd','left:'+(X1+c*CW)+'px;top:'+T0+'px;width:'+(CW-6)+'px;height:30px'+(c===6?';color:var(--blue)':''),'Q'+(c+1)));
+  const cells=[];Q.forEach((x,c)=>{for(let i=0;i<5;i++){const v=i<4?readAt(x,i):x.fin;cells.push({c,i,e:mk(r,'abs gcell '+(v[0]?'r':'w'),'left:'+(X1+c*CW)+'px;top:'+(T0+34+i*34)+'px;width:'+(CW-6)+'px;height:30px',(v[0]?'✓ ':'✗ ')+v[1].toFixed(2).slice(1))})}});
+  const ring=mk(r,'abs','left:'+(X1+6*CW-4)+'px;top:'+(T0-4)+'px;width:'+(CW+2)+'px;height:206px;border:3px solid var(--blue);border-radius:12px');
+  const sv=mk(r,'abs saved','left:1000px;top:'+(T0-44)+'px','💾 saved: reused later');
+  function tok(lt){const P=[[2,3.5,0,1000],[5.5,6.5,1000,2000],[8.5,10,2000,4000],[12,13,4000,5200]];let v=0;for(const p of P){if(lt>=p[0])v=lerp(p[2],p[3],eio(seg(lt,p[0],p[1])))}return v}
+  return lt=>{A(h,lt,.1);A(qc,lt,.4);tk.forEach(([a,b],k)=>{A(a,lt,.8+k*.1);b.style.opacity=seg(lt,.8,1.3)});tr.style.opacity=seg(lt,.8,1.3);
+    const t=tok(lt);fi.style.width=(t*K)+'px';cnt.style.left=(xs(t)+10)+'px';cnt.textContent=fmt(t)+' tokens';cnt.style.opacity=seg(lt,2,2.3);
+    [3.6,6.6,10.1,13.1].forEach((a,i)=>pop(bubs[i],lt,a));A(nf,lt,13.6);
+    rl.forEach((e,i)=>A(e,lt,14+i*.05));ch.forEach((e,c)=>A(e,lt,14.2+c*.05));
+    cells.forEach(o=>pop(o.e,lt,15+o.c*.55+o.i*.08,.35));A(ring,lt,15,.4,0);A(sv,lt,22.5)}}});
+
+function guessTable(r,startCol){const rows=Q.map((x,i)=>{const y=104+i*45;
+  return{lab:mk(r,'abs rowlab','left:330px;top:'+(y+2)+'px;width:290px','<span class="qi">'+(i+1)+'</span>'+x.q),
+    cells:x.g.map((g,j)=>mk(r,'abs gc','left:'+(630+j*116)+'px;top:'+y+'px;width:106px;height:38px;background:'+heat(g)+';color:'+(g>.55?'#fff':'#1e3a8a'),pc(g))),
+    st:startCol?mk(r,'abs startc','left:1112px;top:'+(y+1)+'px',''):null}});
+  const hd=CL.map((c,j)=>mk(r,'abs ghd','left:'+(630+j*116)+'px;top:74px;width:106px;height:26px',c));
+  const sh=startCol?mk(r,'abs ghd','left:1090px;top:74px;width:110px;height:26px','START'):null;
+  return{rows,hd,sh}}
+SC.push({name:'The probe guesses',dur:16,subs:[[0,5,'Before any thinking, a small probe looks at each question.'],[5,11,'It guesses the chance of a right answer at each budget: high for easy questions, low for hard ones.'],[11,16,'The probe was trained on the train pile, never on calibration.']],
+build(r){
+  const h=head(r,5,'The probe guesses success at each budget');
+  const pb=mk(r,'abs probe','left:48px;top:120px;width:240px;height:280px','<div class="ic">🔎</div><b>probe</b><div style="font-size:16px;color:var(--mut);text-align:center;padding:0 14px">reads the question, guesses for 1K · 2K · 4K · 8K</div>');
+  const beam=mk(r,'abs beam','left:292px;width:330px');
+  const G=guessTable(r,false);
+  const nt=mk(r,'abs note','left:48px;top:430px;width:250px;font-size:17px','Trained on the train pile. Almost free: it reuses the model’s reading of the question.');
+  return lt=>{A(h,lt,.1);A(pb,lt,.4,.5,0,-30);G.hd.forEach((e,j)=>A(e,lt,.8+j*.08));
+    const cur=Math.floor((lt-1.6)/.8);beam.style.opacity=(lt>1.6&&lt<9.8)?1:0;beam.style.top=(104+cl(cur,0,9)*45+18)+'px';
+    G.rows.forEach((o,i)=>{A(o.lab,lt,1+i*.05,.4,0,-14);o.cells.forEach((c,j)=>pop(c,lt,1.6+i*.8+j*.12,.35))});A(nt,lt,11)}}});
+
+SC.push({name:'τ: where to start',dur:26,subs:[[0,7,'τ is the start rule: begin at the cheapest budget whose guess is at least τ. With τ = 0.5, many questions start small.'],[7,14,'With τ = 0.9 almost everything starts big. Safe, but expensive.'],[14,26,'τ = 0.7 sits in between. But which τ is right? We will not pick it by eye. The strict test will decide.']],
+build(r){
+  const h=head(r,6,'τ picks where to start');
+  const big=mk(r,'abs bigv','left:60px;top:110px','τ <span>0.50</span>');const bv=big.querySelector('span');
+  const lg=mk(r,'abs','left:60px;top:210px;width:250px;font-size:18px;line-height:1.5','<span style="display:inline-block;width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 2px #23804b;vertical-align:-3px"></span> guess ≥ τ<br><span style="display:inline-block;width:18px;height:18px;border-radius:5px;box-shadow:inset 0 0 0 4px var(--blue);vertical-align:-3px"></span> start here: the cheapest one');
+  const cnt=mk(r,'abs box','left:48px;top:310px;width:260px;padding:12px 14px;font-size:19px;line-height:1.55');
+  const G=guessTable(r,true);
+  function tau(lt){return lt<7?.5:lt<14?lerp(.5,.9,eio(seg(lt,7,8.5))):lerp(.9,.7,eio(seg(lt,14,15.5)))}
+  return lt=>{A(h,lt,.1);A(big,lt,.3);A(lg,lt,.6);A(cnt,lt,.9);G.hd.forEach(e=>A(e,lt,.2));A(G.sh,lt,.2);
+    const t=tau(lt);bv.textContent=f2(t);const n=[0,0,0,0];
+    G.rows.forEach((o,i)=>{A(o.lab,lt,.2+i*.03,.3,0);const s=startOf(Q[i],t);n[s]++;
+      o.cells.forEach((c,j)=>{A(c,lt,.2+i*.03,.3,0);c.className='abs gc'+(Q[i].g[j]>=t?' hit':'')+(j===s?' start':'')});
+      A(o.st,lt,.5+i*.03,.3,0);o.st.textContent=CL[s]});
+    cnt.innerHTML='start at 1K: <b>'+n[0]+'</b><br>start at 2K: <b>'+n[1]+'</b><br>start at 4K: <b>'+n[2]+'</b><br>start at 8K: <b>'+n[3]+'</b>'}}});
+
+SC.push({name:'λ: when to trust',dur:34,subs:[[0,6,'Now quick answers come with a confidence score. λ is the trust rule: accept an answer only if its confidence is at least λ.'],[6,15,'With λ = 0.6, two wrong answers sound confident enough and get accepted. Full thinking got both right, so these are losses.'],[15,24,'With λ = 0.8, those shaky answers are rejected. The model thinks a little more, and gets them right.'],[24,34,'Zero losses, but a few more tokens. Every τ and λ pair has its own losses and token cost.']],
+build(r){
+  const h=head(r,7,'λ decides when to trust an answer');
+  const tl=mk(r,'abs','left:760px;top:30px;font-size:20px;color:var(--mut)','τ = 0.70 (for now)');
+  const lp=mk(r,'abs lpill','left:1000px;top:20px','λ = 0.60');
+  const HD=[['QUESTION',48],['START',300],['QUICK ANSWERS: budget · ✓/✗ · confidence',380],['RESULT',830],['TOKENS',975],['LOSS?',1110]];
+  const hds=HD.map(x=>mk(r,'abs hdr','left:'+x[1]+'px;top:84px',x[0]));
+  const V=[evalPair(.7,.6),evalPair(.7,.8)];
+  const rows=Q.map((x,i)=>{const y=110+i*41;const bg=mk(r,'abs rowbg','left:40px;top:'+y+'px;width:1200px;height:36px');
+    const lab=mk(r,'abs rowlab','left:48px;top:'+(y+2)+'px;width:250px;font-size:18px','<span class="qi">'+(i+1)+'</span>'+x.q);
+    const st=mk(r,'abs startc','left:300px;top:'+y+'px;font-size:19px',CL[V[0].rs[i].s]);
+    const vs=V.map(P=>{const rr=P.rs[i];const chips=rr.steps.map((s,j)=>mk(r,'abs rc '+s.k,'left:'+(380+j*140)+'px;top:'+(y+4)+'px',CL[s.i]+' '+(s.ok?'✓':'✗')+' '+f2(s.c)));
+      if(rr.out==='n')chips.push(mk(r,'abs rc stop','left:'+(380+rr.steps.length*140)+'px;top:'+(y+4)+'px','not sure'));
+      const res=mk(r,'abs res '+rr.out,'left:830px;top:'+(y+4)+'px',rr.out==='r'?'✓ right':rr.out==='w'?'✗ wrong':'— not sure');
+      const tk=mk(r,'abs mono','left:975px;top:'+(y+6)+'px;font-size:17px;font-weight:700',fmt(rr.tok));
+      const ls=rr.loss?mk(r,'abs lossp','left:1110px;top:'+(y+4)+'px','LOSS'):mk(r,'abs','left:1110px;top:'+(y+6)+'px;font-size:15px;color:#9aa3b5',x.fin[0]?'no':'no (full wrong too)');
+      return{chips,res,tk,ls,loss:rr.loss}});
+    return{bg,lab,st,vs}});
+  const sa=mk(r,'abs sumx a','left:48px;top:534px;width:560px','λ = 0.60 → <b class="bd">2 losses</b> · 37,800 tokens (saves 24%)');
+  const sb=mk(r,'abs sumx b','left:632px;top:534px;width:600px','λ = 0.80 → <b class="okc">0 losses</b> · 40,290 tokens (saves 19%)');
+  return lt=>{A(h,lt,.1);A(tl,lt,.3);A(lp,lt,.3);lp.textContent='λ = '+(lt<15.5?'0.60':'0.80');if(lt>=15.5&&lt<16.2)lp.style.transform='scale('+(1+.25*Math.sin(seg(lt,15.5,16.2)*Math.PI))+')';
+    hds.forEach(e=>A(e,lt,.4));
+    rows.forEach((o,i)=>{A(o.bg,lt,.4+i*.04,.3,0);A(o.lab,lt,.4+i*.04,.3,0);A(o.st,lt,.5+i*.04,.3,0);
+      o.vs.forEach((v,k)=>{const base=k===0?1.3+i*.95:16+i*.72,gap=k===0?.3:.22;const vis=k===0?1-seg(lt,15,15.4):1;
+        v.chips.forEach((c,j)=>{pop(c,lt,base+j*gap,.3);c.style.opacity=Math.min(+c.style.opacity,vis)});
+        const end=base+v.chips.length*gap;[v.res,v.tk,v.ls].forEach(e=>{pop(e,lt,end,.3);e.style.opacity=Math.min(+e.style.opacity,vis)})});
+      const lossA=o.vs[0].loss&&lt>=1.3+i*.95+o.vs[0].chips.length*.3&&lt<15.2;o.bg.style.background=lossA?'rgba(254,226,226,'+(.6+.4*Math.sin(lt*6))+')':'#fff'});
+    A(sa,lt,11.5);sa.style.opacity=Math.min(+sa.style.opacity,lt>15.5?.55:1);A(sb,lt,25)}}});
+
+SC.push({name:'All pairs, ordered',dur:18,subs:[[0,7,'3 values of τ times 3 values of λ gives 9 pairs, all scored on the same saved table. The real project tries 80 pairs.'],[7,13,'The pairs are lined up from safest to cheapest. This order is fixed in advance, using the train pile only.'],[13,18,'Now: which pairs are good enough? This is where ε and δ come back.']],
+build(r){
+  const h=head(r,8,'Every pair, scored on the same table');
+  const lh=LAMS.map((l,c)=>mk(r,'abs axh','left:'+(150+c*215)+'px;top:112px;width:200px','λ '+f2(l)));
+  const th=TAUS.map((t,k)=>mk(r,'abs axh','left:40px;top:'+(185+k*125)+'px;width:100px','τ '+f2(t)));
+  const cells=PAIRS.map(p=>{const c=LAMS.indexOf(p.l),k=TAUS.indexOf(p.t),rk=ORDER.indexOf(p);
+    const e=mk(r,'abs pcell l'+Math.min(p.loss,3),'','<div class="g1"><div class="pp">τ '+f2(p.t)+' · λ '+f2(p.l)+'</div><div class="ls">'+p.loss+' loss'+(p.loss===1?'':'es')+'</div><div class="sv">saves '+pc(p.save)+'</div></div><div class="g2"><span>#'+(rk+1)+' τ '+f2(p.t)+' · λ '+f2(p.l)+'</span><b>'+p.loss+' L · '+pc(p.save)+'</b></div>');
+    return{e,g1:e.firstChild,g2:e.lastChild,gx:150+c*215,gy:150+k*125,qx:820,qy:90+rk*50,rk}});
+  const s1=mk(r,'abs','left:820px;top:62px;font-size:17px;font-weight:800;color:var(--ok)','▲ safest (most tokens)');
+  const s2=mk(r,'abs','left:820px;top:540px;font-size:17px;font-weight:800;color:var(--gold)','▼ cheapest (fewest tokens)');
+  const nt=mk(r,'abs note','left:48px;top:540px;width:700px;font-size:19px','Order fixed in advance, using the train pile only.');
+  return lt=>{A(h,lt,.1);
+    cells.forEach(o=>{const ap=pop(o.e,lt,.8+o.rk*.12,.4);const p=eio(seg(lt,7.5+o.rk*.18,8.9+o.rk*.18));
+      o.e.style.left=lerp(o.gx,o.qx,p)+'px';o.e.style.top=lerp(o.gy,o.qy,p)+'px';o.e.style.width=lerp(200,400,p)+'px';o.e.style.height=lerp(110,42,p)+'px';
+      o.g1.style.opacity=1-cl(p*2.2);o.g2.style.opacity=cl(p*2.2-1.2)});
+    const gp=seg(lt,7.3,7.8);lh.forEach(e=>{A(e,lt,.5);e.style.opacity=Math.min(+e.style.opacity,1-gp)});th.forEach(e=>{A(e,lt,.5);e.style.opacity=Math.min(+e.style.opacity,1-gp)});
+    A(s1,lt,9.6);A(s2,lt,10.2);A(nt,lt,9.4)}}});
+
+SC.push({name:'ε + δ → the pass line',dur:34,subs:[[0,7,'Picture a pair that is just barely too risky: its true extra-mistake rate is exactly ε, 30%.'],[7,14,'On 10 random questions, luck can make it look fine. With plain counting, ε × 10 = 3 losses, it would sneak through 65% of the time.'],[14,23,'δ says: a pair like that may sneak through at most 10% of the time. So the line moves down until that is true.'],[23,34,'Here the pass line is 0 losses. At real size, with 2,000 questions, it is 31 losses instead of 40.']],
+build(r){
+  const h=head(r,9,'ε and δ turn into a pass line');
+  const B=[.0282,.1211,.2335,.2668,.2001,.1029,.0368,.0090,.0014,.0001,0];
+  const CUM=[];B.reduce((a,b,i)=>(CUM[i]=a+b),0);
+  const tt=mk(r,'abs','left:60px;top:80px;width:640px;font-size:19px;line-height:1.4','A <b>borderline pair</b> (true extra-mistake rate exactly ε = 30%). How many losses does it show on 10 random questions?');
+  const X=80,SL=56,BW=42,BASE=500,HS=1000;
+  const bars=B.map((b,i)=>({e:mk(r,'abs hb','left:'+(X+i*SL)+'px;width:'+BW+'px'),pl:mk(r,'abs hp','left:'+(X+i*SL-10)+'px;width:'+(BW+20)+'px',b>=.005?Math.round(b*100)+'%':''),lb:mk(r,'abs hl','left:'+(X+i*SL)+'px;top:'+(BASE+8)+'px;width:'+BW+'px',i),h:b*HS}));
+  const ax=mk(r,'abs','left:'+X+'px;top:'+(BASE+38)+'px;width:620px;text-align:center;font-size:16px;color:var(--mut);font-weight:700','losses shown on 10 questions');
+  const vl=mk(r,'abs vline','top:190px;height:'+(BASE-190)+'px','<span></span>');const vs=vl.querySelector('span');
+  const p1=mk(r,'abs pl','left:760px;top:100px;width:470px','Plain counting: ε × 10 = <b style="color:#b7791f">3 losses</b>');
+  const p2=mk(r,'abs pl','left:760px;top:150px;width:470px','→ the risky pair sneaks through <b class="bd">65%</b> of the time ✗');
+  const p3=mk(r,'abs pl','left:760px;top:228px;width:470px','<b class="vi">δ = 10%</b>: sneaking through must happen at most 10% of the time.');
+  const mt=mk(r,'abs','left:760px;top:318px;width:470px','<div style="font-size:17px;font-weight:700;margin-bottom:8px">sneak-through chance at this line: <span class="mono" id="sk"></span></div><div class="meter"><i></i><u style="left:10%"></u></div><div style="font-size:14px;color:var(--mut);margin-top:6px;margin-left:calc(10% - 20px)">δ = 10%</div>');
+  const sk=mt.querySelector('#sk'),mi=mt.querySelector('i');
+  const p4=mk(r,'abs bigline','left:760px;top:420px','Pass line: ≤ 0 losses');
+  const rl=mk(r,'abs real','left:760px;top:490px;width:470px','Real size: n = 2,000 · ε = 2% · δ = 10%<br>plain counting <b>40</b> → pass line <b class="vi">31</b> losses');
+  function K(lt){if(lt<7.3)return -2;if(lt<16)return 3;if(lt<18)return 2;if(lt<20)return 1;return 0}
+  function xk(lt){const P=[[16,16.8,3,2],[18,18.8,2,1],[20,20.8,1,0]];let k=3;for(const p of P)if(lt>=p[0])k=lerp(p[2],p[3],eio(seg(lt,p[0],p[1])));return X+k*SL+BW+7}
+  return lt=>{A(h,lt,.1);A(tt,lt,.4);A(ax,lt,1);
+    const k=K(lt),vio=lt>=14;
+    bars.forEach((o,i)=>{const p=eo(seg(lt,1.4+i*.12,2.4+i*.12));o.e.style.height=(o.h*p)+'px';o.e.style.top=(BASE-o.h*p)+'px';o.pl.style.top=(BASE-o.h*p-24)+'px';o.pl.style.opacity=p;A(o.lb,lt,1);
+      o.e.className='abs hb'+(i<=k?(vio?' v':' o'):'')});
+    vl.style.opacity=seg(lt,7.3,7.8);vl.style.left=xk(lt)+'px';vs.textContent='≤ '+Math.max(k,0);
+    A(p1,lt,7.4);A(p2,lt,9.6);A(p3,lt,14);A(mt,lt,15);
+    const c=k>=0?CUM[k]:CUM[3];sk.textContent=(c*100).toFixed(c<.1?1:0)+'%';mi.style.width=(c*100)+'%';mi.style.background=c<=.1?'var(--ok)':'var(--bad)';
+    A(p4,lt,21.5);A(rl,lt,26)}}});
+
+SC.push({name:'Test in order, ship',dur:30,subs:[[0,6,'Now the strict test. Starting from the safest pair, each pair must stay within the pass line.'],[6,13.2,'One by one, they pass.'],[13.2,18,'This pair has 2 losses. It fails, so we stop right here and never look at the rest.'],[18,30,'The last pair that passed is shipped: τ = 0.70 and λ = 0.80. Stopping at the first fail is what keeps the δ promise honest.']],
+build(r){
+  const h=head(r,10,'Test the pairs in order, stop at the first fail');
+  const GX=500;
+  const gate=mk(r,'abs gate','left:'+GX+'px;top:96px;height:450px');
+  const gs=mk(r,'abs gsign','left:'+(GX-120)+'px;top:60px','pass line: ≤ 0 losses');
+  const pz=mk(r,'abs','left:760px;top:70px;font-size:17px;font-weight:800;color:var(--ok)','passed ✓');
+  const bar=mk(r,'abs barrier','left:'+(GX-16)+'px;top:96px;width:32px;height:0');
+  const cards=ORDER.map((p,i)=>mk(r,'abs tcard','top:'+(96+i*50)+'px','<span class="ci">#'+(i+1)+'</span><span class="pp">τ '+f2(p.t)+' · λ '+f2(p.l)+'</span><span class="cl">'+p.loss+' loss'+(p.loss===1?'':'es')+'</span><span class="stp"></span>'));
+  const stps=cards.map(c=>c.querySelector('.stp'));
+  const TI=i=>1.8+i*1.9,TF=TI(FAIL);
+  const sb=mk(r,'abs shipb','left:600px;top:552px','Shipped: <span class="pv">τ = 0.70</span><span class="pv">λ = 0.80</span> 0 losses · saves 19%');
+  const R=rng(11),cf=Array.from({length:70},()=>({e:mk(r,'abs cf',''),vx:(R()-.5)*700,vy:-250-R()*420,rot:(R()-.5)*20,c:['#1d63c4','#7c3aed','#23804b','#b7791f'][Math.floor(R()*4)]}));
+  cf.forEach(o=>o.e.style.background=o.c);
+  return lt=>{A(h,lt,.1);A(gate,lt,.4,.4,0);A(gs,lt,.5);A(pz,lt,.8);
+    cards.forEach((c,i)=>{const op=A(c,lt,.3+i*.06,.4,0,-20);let x=40,cls='abs tcard',st='';
+      if(i<FAIL){const ti=TI(i),p=eio(seg(lt,ti,ti+1));x=lerp(40,600,p);if(lt>=ti+.5){cls+=' pass';st='✓'}}
+      else if(i===FAIL){const p=eo(seg(lt,TF,TF+.5));x=40+50*p;if(lt>=TF+.6){cls+=' fail';st='✗ 2 > 0 STOP';const s=seg(lt,TF+.6,TF+1.1);x+=Math.sin(lt*70)*7*(s>0&&s<1?1-s:0)}}
+      else{if(lt>=TF+1.4)st='skipped';c.style.opacity=op*(1-.6*seg(lt,TF+1.3,TF+1.8))}
+      if(i===SHIP&&lt>=17)cls+=' ship';c.className=cls;c.style.left=x+'px';stps[i].textContent=st;
+      if(i!==FAIL&&i<FAIL)c.style.opacity=op});
+    bar.style.height=(450*eo(seg(lt,TF+.9,TF+1.2)))+'px';
+    A(sb,lt,18);const d=lt-18.3;cf.forEach(o=>{if(d<0||d>3){o.e.style.opacity=0;return}o.e.style.opacity=1-d/3;o.e.style.left=(880+o.vx*d)+'px';o.e.style.top=(570+o.vy*d+350*d*d)+'px';o.e.style.transform='rotate('+(o.rot*d)+'rad)'})}}});
+
+SC.push({name:'Freeze, then serve',dur:24,subs:[[0,7,'τ and λ are now frozen and packed with the probe. They never change again.'],[7,17,'A new user question: the probe guesses, τ says start at 4K, the quick answer scores 0.86, above λ, so it is sent.'],[17,24,'Online, only τ and λ are used. ε and δ did their job offline, once.']],
+build(r){
+  const h=head(r,11,'Freeze τ and λ, then serve users');
+  const bx=mk(r,'abs box','left:60px;top:100px;width:420px;height:380px;padding:16px;border:2.5px dashed var(--blue);background:#fafcff','<div style="font-size:16px;font-weight:800;letter-spacing:.06em;color:var(--blue);text-align:center">DEPLOYMENT BUNDLE</div>');
+  const items=['🧠 probe (trained on train)','τ = 0.70  start rule','λ = 0.80  trust rule','📏 budgets 1K · 2K · 4K · 8K'].map((s,i)=>mk(r,'abs bitem','left:82px;top:'+(150+i*64)+'px;width:376px',s));
+  const lk=mk(r,'abs lock','left:150px;top:418px','🔒 frozen: never re-tuned');
+  const qc=mk(r,'abs qcard','left:540px;top:100px;width:680px;font-size:20px','New question: “In how many ways can 5 books be arranged so that two of them are never side by side?”');
+  const G=[.35,.62,.84,.95];
+  const gh=CL.map((c,j)=>mk(r,'abs ghd','left:'+(560+j*130)+'px;top:200px;width:118px;height:24px',c));
+  const gc=G.map((g,j)=>mk(r,'abs sq','left:'+(560+j*130)+'px;top:228px;width:118px;height:46px;background:'+heat(g)+';color:'+(g>.55?'#fff':'#1e3a8a'),pc(g)));
+  const tn=mk(r,'abs','left:1090px;top:236px;font-size:18px;font-weight:700;color:var(--blue)','');
+  const tr=mk(r,'abs track','left:560px;top:310px;width:640px;height:26px'),fi=mk(r,'abs fill','left:560px;top:310px;height:26px');
+  const tks=CAPS.map((c,i)=>mk(r,'abs','left:'+(560+c*.08-20)+'px;top:340px;width:40px;text-align:center;font:700 14px var(--mono);color:var(--mut)',CL[i]));
+  const bb=mk(r,'abs bub r','left:640px;top:376px;width:400px;font-size:19px','4K quick answer: <b>✓ conf 0.86</b> ≥ λ 0.80 → <b>answer sent</b>');
+  const tk=mk(r,'abs','left:560px;top:446px;font-size:21px','Tokens: <b class="mono">4,030</b> vs about <b class="mono">6,000</b> with full thinking');
+  const nt=mk(r,'abs note','left:60px;top:520px;width:1160px','Online uses only <b>τ and λ</b>. ε and δ were used once, offline, to choose them.');
+  return lt=>{A(h,lt,.1);A(bx,lt,.3);items.forEach((e,i)=>A(e,lt,1+i*.5,.5,0,40));pop(lk,lt,3.6);
+    A(qc,lt,6.5);gh.forEach(e=>A(e,lt,7.5));gc.forEach((e,j)=>{pop(e,lt,7.7+j*.2);e.style.boxShadow=(lt>9.4&&j===2)?'inset 0 0 0 4px #18202e':'none'});
+    A(tn,lt,9.4);tn.textContent='τ 0.70 → start at 4K';tr.style.opacity=seg(lt,9.6,10);tks.forEach(e=>e.style.opacity=seg(lt,9.6,10));
+    fi.style.width=(320*eio(seg(lt,10,11.6)))+'px';pop(bb,lt,12);A(tk,lt,14);A(nt,lt,17.5)}}});
+
+SC.push({name:'The final exam',dur:20,subs:[[0,8,'Last, the frozen τ and λ face the hidden test pile at real size, repeated over 20 random splits.'],[8,14,'In each split we measure the real extra error and compare it with ε, 2%.'],[14,20,'The promise holds if at least 18 of the 20 splits stay within ε. That is 1 − δ, 90%.']],
+build(r){
+  const h=head(r,12,'The final exam on the hidden test pile');
+  const V=[1.3,1.6,1.1,1.8,1.4,2.3,1.2,1.5,1.7,1.0,1.4,1.9,1.3,1.6,1.2,1.5,1.8,1.1,1.4,1.6];
+  const X=110,W=760,TOP=120,HH=380,MX=3;const y=v=>TOP+HH-v/MX*HH;
+  const fr=mk(r,'abs box','left:'+(X-60)+'px;top:'+(TOP-20)+'px;width:'+(W+90)+'px;height:'+(HH+70)+'px');
+  [0,1,2,3].forEach(v=>mk(r,'abs mono','left:'+(X-50)+'px;top:'+(y(v)-10)+'px;font-size:14px;color:var(--mut)',v+'%'));
+  const el=mk(r,'abs eline','left:'+X+'px;top:'+y(2)+'px;width:'+W+'px','<span style="position:absolute;right:0;top:-26px;font:800 16px var(--mono);color:var(--bad)">ε = 2%</span>');
+  const bars=V.map((v,i)=>mk(r,'abs eb','left:'+(X+10+i*37.5)+'px;width:26px;background:'+(v<=2?'var(--ok)':'var(--bad)')));
+  const xl=mk(r,'abs','left:'+X+'px;top:'+(TOP+HH+12)+'px;width:'+W+'px;display:flex;justify-content:space-between;font-size:15px;color:var(--mut);font-weight:700','<span>split 1</span><span>extra error per split (illustrative)</span><span>split 20</span>');
+  const ct=mk(r,'abs','left:960px;top:140px;width:270px;text-align:center','<div style="font-size:18px;font-weight:700;color:var(--mut)">within ε</div><div class="cnt"><span id="cn">0</span> / 20</div><div style="font-size:18px;color:var(--mut)">need ≥ <b>18</b> (1 − δ = 90%)</div>');
+  const cn=ct.querySelector('#cn');
+  const vd=mk(r,'abs verd','left:960px;top:330px;width:270px;text-align:center','✓ Promise holds');
+  return lt=>{A(h,lt,.1);A(fr,lt,.3,.4,0);A(el,lt,1);A(xl,lt,1);A(ct,lt,1.2);let n=0;
+    bars.forEach((b,i)=>{const p=eo(seg(lt,2+i*.4,2.6+i*.4));const hv=V[i]/MX*HH*p;b.style.height=hv+'px';b.style.top=(TOP+HH-hv)+'px';if(lt>=2.6+i*.4&&V[i]<=2)n++});
+    cn.textContent=n;pop(vd,lt,13)}}});
+
+SC.push({name:'Recap',dur:17,subs:[[0,8.5,'So: we choose ε and δ first. Together with the number of questions, they set a pass line.'],[8.5,17,'The calibration test finds τ and λ against that line. Then they are frozen for serving.']],
+build(r){
+  const h=head(r,'✓','Recap');
+  const R=[['y','① We choose ε, δ','Written in the config before any results. ε = 2%, δ = 10%.'],['y','② Pass line','ε, δ and n = 2,000 give at most 31 losses.'],['t','③ Strict test','80 pairs in a fixed order. Stop at the first fail. Ship the last pass → τ, λ.'],['t','④ Freeze & check','τ, λ never change. Hidden test, 20 splits: at least 18 within ε.']];
+  const bx=R.map((x,i)=>mk(r,'abs rbox '+x[0],'left:'+(48+i*305)+'px;top:150px;width:265px;height:250px','<h4>'+x[1]+'</h4><p>'+x[2]+'</p>'));
+  const ar=[0,1,2].map(i=>mk(r,'abs arr','left:'+(48+i*305+268)+'px;top:245px','→'));
+  const lk=mk(r,'abs ttl','right:48px;top:40px;font-size:34px','<svg class="lgd" width="1.55em" height="0.8em" viewBox="0 0 54 28" aria-hidden="true"><path d="M8 3H4V25H8" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="lgd-brk" d="M46 3H50V25H46" fill="none" stroke="var(--blue)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect class="lgd-tk lgd-t1" style="--x:38px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--blue)"/><rect class="lgd-tk lgd-t2" style="--x:31px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--blue)"/><rect class="lgd-tk lgd-t3" style="--x:24px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--blue)"/><rect class="lgd-tk lgd-t4" style="--x:17px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--blue)"/><rect class="lgd-tk lgd-t5" style="--x:10px" x="0" y="11" width="6" height="6" rx="1.6" fill="var(--blue)"/></svg>Think<i>Bound</i>');
+  const fin=mk(r,'abs sent','left:48px;top:450px;width:1180px;font-size:28px','We choose <b class="bl">ε and δ</b>. The calibration test finds <b class="vi">τ and λ</b>. Then they are frozen.');
+  return lt=>{A(h,lt,.1);A(lk,lt,.1);bx.forEach((e,i)=>pop(e,lt,.8+i*1.6));ar.forEach((e,i)=>A(e,lt,1.7+i*1.6,.4,0,-20));A(fin,lt,8.5)}}});
+
+/* ---------- sound cues (local seconds per chapter) ---------- */
+const CUES=[
+ [[.2,'rise'],[2.2,'pop'],[2.55,'pop'],[2.9,'pop'],[3.25,'pop'],[5.6,'ding']],
+ [...Array.from({length:10},(_,i)=>[1+i*.22,'tick']),[6,'pop'],[7.5,'whoosh'],[12.4,'pop'],[12.85,'pop'],[13.3,'pop'],[13.75,'pop']],
+ [[1.4,'rise'],[3,'rise'],[5.6,'whoosh'],[6.2,'type'],[7.8,'type'],[9.6,'lock'],[11,'whoosh'],[16,'rise'],[17.5,'pop']],
+ [[.6,'whoosh'],[2,'whoosh'],[3.4,'whoosh'],[4.6,'whoosh'],[8.3,'pop'],[11.2,'ding']],
+ [[.4,'whoosh'],[2,'rise'],[3.6,'no'],[6.6,'no'],[10.1,'yes'],[13.1,'yes'],...Array.from({length:10},(_,c)=>[15+c*.55,'tick']),[22.5,'ding']],
+ [[.4,'whoosh'],...Array.from({length:10},(_,i)=>[1.6+i*.8,'blip']),[11,'pop']],
+ [[.3,'pop'],[7,'rise'],[14,'fall']],
+ [[.3,'pop']],
+ [...Array.from({length:9},(_,k)=>[.8+k*.12,'pop']),[7.5,'whoosh'],[9.4,'pop']],
+ [[1.4,'rise'],[7.4,'pop'],[9.6,'buzz'],[14,'pop'],[16,'fall'],[18,'fall'],[20,'fall'],[21.5,'ding'],[26,'pop']],
+ [[.4,'whoosh'],[18,'fanfare']],
+ [[1,'pop'],[1.5,'pop'],[2,'pop'],[2.5,'pop'],[3.6,'lock'],[6.5,'whoosh'],[7.7,'blip'],[7.9,'blip'],[8.1,'blip'],[8.3,'blip'],[10,'rise'],[12,'yes'],[17.5,'pop']],
+ [[.3,'whoosh'],[13,'fanfare']],
+ [[.8,'pop'],[2.4,'pop'],[4,'pop'],[5.6,'pop'],[8.5,'ding']]
+];
+/* ---------- engine ---------- */
+const host=$('#scenes');let acc=0;
+SC.forEach(s=>{s.start=acc;acc+=s.dur;s.root=mk(host,'scene','');s.update=s.build(s.root)});
+const TOTAL=acc;
+const CUE=[];SC.forEach((s,i)=>(CUES[i]||[]).forEach(c=>CUE.push({t:s.start+c[0],k:c[1]})));
+(function(){const s=SC[7].start,V=[evalPair(.7,.6),evalPair(.7,.8)];Q.forEach((x,i)=>V.forEach((P,k)=>{const r=P.rs[i],base=k===0?1.3+i*.95:16+i*.72,gap=k===0?.3:.22;const n=r.steps.length+(r.out==='n'?1:0);
+  CUE.push({t:s+base,k:'tick'});CUE.push({t:s+base+n*gap,k:r.loss?'buzz':(r.out==='r'?'yes':'blip')})}));
+  CUE.push({t:s+11.5,k:'pop'},{t:s+15.5,k:'whoosh'},{t:s+25,k:'ding'});
+  const s2=SC[10].start,TI=i=>1.8+i*1.9;for(let i=0;i<FAIL;i++){CUE.push({t:s2+TI(i),k:'whoosh'},{t:s2+TI(i)+.5,k:'yes'})}
+  CUE.push({t:s2+TI(FAIL),k:'whoosh'},{t:s2+TI(FAIL)+.6,k:'buzz'},{t:s2+TI(FAIL)+.9,k:'slam'});
+  const s3=SC[12].start;[1.3,1.6,1.1,1.8,1.4,2.3,1.2,1.5,1.7,1.0,1.4,1.9,1.3,1.6,1.2,1.5,1.8,1.1,1.4,1.6].forEach((v,i)=>CUE.push({t:s3+2.6+i*.4,k:v<=2?'blip':'no'}))})();
+CUE.sort((a,b)=>a.t-b.t);
+
+/* ---------- audio: effects + music (Web Audio, all synthesised) ---------- */
+const SND={voice:true,music:true,fx:true,vol:.8};
+let ac=null,master,fxG,musG,noiseBuf;
+function ensureAudio(){try{if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.gain.value=SND.vol;master.connect(ac.destination);
+  fxG=ac.createGain();fxG.gain.value=.9;fxG.connect(master);musG=ac.createGain();musG.gain.value=0;musG.connect(master);
+  noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
+function tone(f,dur,type,v,when=0,to=null,dest=null){const T=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,T);if(to)o.frequency.exponentialRampToValueAtTime(to,T+dur);
+  g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.006);g.gain.exponentialRampToValueAtTime(.0001,T+dur);o.connect(g);g.connect(dest||fxG);o.start(T);o.stop(T+dur+.05)}
+function noise(dur,f0,f1,v,ft='bandpass',when=0){const T=ac.currentTime+when,src=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf;fl.type=ft;fl.Q.value=1.2;
+  fl.frequency.setValueAtTime(f0,T);fl.frequency.exponentialRampToValueAtTime(f1,T+dur);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+dur*.3);g.gain.exponentialRampToValueAtTime(.0001,T+dur);
+  src.connect(fl);fl.connect(g);g.connect(fxG);src.start(T);src.stop(T+dur+.05)}
+const SFX={
+  pop:()=>tone(620,.13,'sine',.22,0,980),
+  tick:()=>tone(1900,.035,'square',.035),
+  blip:()=>tone(880,.09,'triangle',.12),
+  whoosh:()=>noise(.45,350,3200,.16),
+  rise:()=>tone(320,.5,'sine',.1,0,880),
+  fall:()=>tone(820,.35,'sine',.09,0,420),
+  yes:()=>{tone(784,.12,'triangle',.16);tone(1175,.2,'triangle',.16,.09)},
+  no:()=>{tone(330,.14,'triangle',.14);tone(247,.22,'triangle',.14,.1)},
+  buzz:()=>{tone(110,.42,'square',.07);tone(117,.42,'square',.06)},
+  slam:()=>{tone(95,.4,'sine',.5,0,38);noise(.2,900,200,.25,'lowpass')},
+  ding:()=>{tone(1046,.7,'sine',.16);tone(1568,.55,'sine',.07,.01)},
+  lock:()=>{tone(1600,.04,'square',.06);tone(2400,.04,'square',.05,.06);tone(1046,.6,'sine',.14,.12)},
+  type:()=>{for(let k=0;k<10;k++)tone(2100+Math.random()*500,.018,'square',.03,k*.14)},
+  fanfare:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,i===3?.8:.26,'triangle',.17,i*.11));tone(262,.9,'sine',.12,.33)}
+};
+function sfx(k){if(!SND.fx||!ac||!SFX[k])return;try{SFX[k]()}catch(e){}}
+// music: gentle C–Am–F–G pad with a soft arpeggio
+const CH=[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+let musNext=0,musStep=0,musTimer=0;
+function musOn(){return SND.music&&playing&&ac}
+function musLevel(){if(!ac)return;const lv=musOn()?(speaking?.35:.75):0;musG.gain.setTargetAtTime(lv,ac.currentTime,.35)}
+function musSched(){if(!musOn())return;if(musNext<ac.currentTime)musNext=ac.currentTime+.05;
+  while(musNext<ac.currentTime+.4){const ch=CH[Math.floor(musStep/8)%4],T=musNext-ac.currentTime;
+    if(musStep%8===0)ch.forEach(f=>{const t0=ac.currentTime+T,o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain();o.type='triangle';o.frequency.value=f/2;fl.type='lowpass';fl.frequency.value=700;
+      g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+1.2);g.gain.setValueAtTime(.05,t0+3);g.gain.linearRampToValueAtTime(0,t0+4.3);o.connect(fl);fl.connect(g);g.connect(musG);o.start(t0);o.stop(t0+4.4)});
+    const f=ch[[0,1,2,1,2,0,1,2][musStep%8]]*2;tone(f,.45,'sine',.035,T,null,musG);
+    musNext+=.5;musStep++}}
+musTimer=setInterval(musSched,120);
+
+/* ---------- narrator voice (browser speech) ---------- */
+const TTS='speechSynthesis' in window?window.speechSynthesis:null;
+let voice=null,speaking=false,spokenId=null,holdUntil=null,holdMax=0,uttTok=0;
+function pickVoice(){if(!TTS)return;const vs=TTS.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return;
+  const pref=['Google US English','Samantha','Aria','Jenny','Ava','Google UK English Female','Karen','Moira','Daniel','Alex'];
+  voice=null;for(const p of pref){voice=vs.find(v=>v.name.includes(p));if(voice)break}if(!voice)voice=vs.find(v=>v.default)||vs[0]}
+if(TTS){pickVoice();TTS.onvoiceschanged=pickVoice}
+const say=s=>s.replace(/1 − δ/g,'one minus delta').replace(/ε/g,'epsilon').replace(/δ/g,'delta').replace(/τ/g,'tau').replace(/λ/g,'lambda').replace(/×/g,'times').replace(/≥/g,'at least').replace(/(\d+)K\b/g,'$1 thousand');
+function stopVoice(){uttTok++;if(TTS)TTS.cancel();speaking=false;holdUntil=null;spokenId=null;musLevel()}
+function speakSub(id,text,endAbs){spokenId=id;if(!SND.voice||!TTS||!text)return;
+  const tok=++uttTok;TTS.cancel();const u=new SpeechSynthesisUtterance(say(text));if(voice)u.voice=voice;u.lang='en-US';u.rate=Math.max(.8,Math.min(1.5,speed))*1.02;u.pitch=1.05;u.volume=Math.min(1,SND.vol+.1);
+  u.onend=u.onerror=()=>{if(tok!==uttTok)return;speaking=false;holdUntil=null;musLevel()};
+  speaking=true;holdUntil=endAbs;holdMax=performance.now()+(text.split(/\s+/).length/2.3+2.5)/Math.max(.75,speed)*1000;musLevel();
+  try{TTS.speak(u)}catch(e){speaking=false;holdUntil=null}}
+
+let t=0,playing=false,speed=1,cur=-1,cc=true,curSub={sid:null};
+const subEl=$('#sub span'),capOut=$('#capOut'),mouth=$('#mouth'),botg=$('#botg');
+function sceneAt(tt){for(let i=SC.length-1;i>=0;i--)if(tt>=SC[i].start)return i;return 0}
+function render(tt){t=cl(tt,0,TOTAL);const i=Math.min(sceneAt(t),SC.length-1),s=SC[i],lt=t-s.start;
+  if(i!==cur){if(cur>=0)SC[cur].root.style.display='none';s.root.style.display='block';cur=i}
+  const fi=i===0?1:seg(lt,0,.35),fo=i===SC.length-1?1:1-seg(lt,s.dur-.35,s.dur);s.root.style.opacity=Math.min(fi,fo);
+  s.update(i===0&&t===0&&!playing?6:lt);
+  let txt='',sid=null,send=0;for(let k=0;k<s.subs.length;k++){const x=s.subs[k];if(lt>=x[0]&&lt<x[1]){txt=x[2];sid=i+'.'+k;send=s.start+Math.min(x[1],s.dur-.45);break}}
+  curSub={sid,txt,send};
+  if(subEl.textContent!==(cc?txt:''))subEl.textContent=cc?txt:'';if(capOut.textContent!==txt)capOut.textContent=cc?txt:'';
+  const talk=(speaking||(!SND.voice&&txt&&playing))&&Math.sin(performance.now()/60)>0;mouth.setAttribute('d',talk?'M-6 8 a6 5 0 1 0 12 0 a6 5 0 1 0 -12 0':'M-9 7 Q0 15 9 7');
+  botg.setAttribute('transform','translate(0,'+(Math.sin(t*2.4)*3).toFixed(2)+')');
+  ui()}
+const tf=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+function ui(){const p=t/TOTAL*100;$('#tl .fl').style.width=p+'%';$('#tl .kn').style.left=p+'%';$('#time').textContent=tf(t)+' / '+tf(TOTAL);
+  $('#chap').textContent='Chapter '+(cur+1)+' of '+SC.length+' · '+SC[cur].name;$('#pp').textContent=playing?'❚❚':'▶';
+  $('#bigplay').style.display=(!playing&&(t<=0||t>=TOTAL))?'grid':'none';$('#bigplay').textContent=t>=TOTAL?'↻':'▶'}
+let last=0;
+function frame(ts){const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;
+  if(playing){let nt=t+dt*speed;
+    if(SND.voice&&speaking&&holdUntil!=null){if(performance.now()>holdMax){speaking=false;holdUntil=null;musLevel()}else if(nt>=holdUntil-.02)nt=Math.max(t,holdUntil-.02)}
+    if(nt>=TOTAL){nt=TOTAL;playing=false;stopVoice()}
+    const prev=t;for(const c of CUE){if(c.t>prev&&c.t<=nt)sfx(c.k);if(c.t>nt)break}
+    render(nt);
+    if(playing&&curSub.sid&&curSub.sid!==spokenId)speakSub(curSub.sid,curSub.txt,curSub.send);
+    if(playing&&!curSub.sid)spokenId=null}
+  else if(!playing&&!musOn()&&ac)musLevel();
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+function play(v){if(v){ensureAudio();if(t>=TOTAL)t=0}playing=v;if(!v)stopVoice();else spokenId=null;musLevel();render(t)}
+$('#pp').onclick=()=>play(!playing);$('#vp').addEventListener('click',e=>{if(e.target.id!=='bigplay')play(!playing)});$('#bigplay').onclick=()=>play(true);
+function seek(x){stopVoice();render(x)}
+$('#back').onclick=()=>seek(t-5);$('#fwd').onclick=()=>seek(t+5);
+$('#cc').onclick=()=>{cc=!cc;$('#cc').classList.toggle('on',cc);render(t)};
+const SP=[.75,1,1.25,1.5];$('#spd').onclick=()=>{speed=SP[(SP.indexOf(speed)+1)%SP.length];$('#spd').textContent=speed+'×';if(speaking){stopVoice()}};
+const sndm=$('#sndm');$('#sndb').onclick=e=>{e.stopPropagation();sndm.style.display=sndm.style.display==='flex'?'none':'flex';menu.style.display='none'};
+sndm.addEventListener('click',e=>e.stopPropagation());
+$('#sVoice').onchange=e=>{SND.voice=e.target.checked;if(!SND.voice)stopVoice();else spokenId=null};
+$('#sMus').onchange=e=>{SND.music=e.target.checked;musLevel()};
+$('#sFx').onchange=e=>{SND.fx=e.target.checked};
+$('#sVol').oninput=e=>{SND.vol=e.target.value/100;if(ac)master.gain.setTargetAtTime(SND.vol,ac.currentTime,.05)};
+function sndIcon(){$('#sndb').textContent=(SND.vol===0||(!SND.voice&&!SND.music&&!SND.fx))?'🔇 Sound':'🔊 Sound'}
+['#sVoice','#sMus','#sFx','#sVol'].forEach(id=>$(id).addEventListener('input',sndIcon));
+if(!TTS){$('#sVoice').checked=false;$('#sVoice').disabled=true;SND.voice=false;$('#vnote').textContent='This browser has no built-in voice, so narration is off. Subtitles still show.'}
+else $('#vnote').textContent='The voice comes from your browser, so it sounds different on each device.';
+$('#fs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else $('#player').requestFullscreen()}catch(e){}};
+const menu=$('#menu');menu.innerHTML=SC.map((s,i)=>'<button data-i="'+i+'"><span>'+tf(s.start)+'</span>'+(i+1)+'. '+s.name+'</button>').join('');
+$('#chb').onclick=e=>{e.stopPropagation();sndm.style.display='none';menu.style.display=menu.style.display==='block'?'none':'block';[...menu.children].forEach((b,i)=>b.classList.toggle('on',i===cur))};
+menu.onclick=e=>{const b=e.target.closest('button');if(!b)return;seek(SC[+b.dataset.i].start+.01);menu.style.display='none'};
+document.addEventListener('click',()=>{menu.style.display='none';sndm.style.display='none'});
+const tl=$('#tl'),tip=$('#tip');
+SC.forEach(s=>{if(s.start>0){const k=document.createElement('div');k.className='tk';k.style.left=(s.start/TOTAL*100)+'%';tl.appendChild(k)}});
+let drag=false;const tAt=e=>{const r=tl.getBoundingClientRect();return cl((e.clientX-r.left)/r.width)*TOTAL};
+tl.addEventListener('pointerdown',e=>{drag=true;tl.setPointerCapture(e.pointerId);seek(tAt(e))});
+tl.addEventListener('pointermove',e=>{const x=tAt(e);tip.style.display='block';tip.style.left=(x/TOTAL*100)+'%';tip.textContent=tf(x)+' · '+SC[sceneAt(x)].name;if(drag)seek(x)});
+tl.addEventListener('pointerup',()=>drag=false);tl.addEventListener('pointerleave',()=>{if(!drag)tip.style.display='none'});
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='k'){e.preventDefault();play(!playing)}else if(e.key==='ArrowRight')seek(t+5);else if(e.key==='ArrowLeft')seek(t-5);else if(e.key==='m'){$('#sMus').click()}else if(e.key==='c')$('#cc').click();else if(e.key==='f')$('#fs').click()});
+function fit(){const vp=$('#vp'),w=vp.clientWidth,h=vp.clientHeight,s=Math.min(w/1280,h/720);const st=$('#stage');st.style.transform='translate('+((w-1280*s)/2)+'px,'+((h-720*s)/2)+'px) scale('+s+')'}
+addEventListener('resize',fit);new ResizeObserver(fit).observe($('#vp'));fit();
+render(0);
+addEventListener('message',e=>{if(e.data==='tb-pause'&&playing)play(false)});
+/* ---------- downloads ---------- */
+const MEDIA={video:'media/thinkbound-calibration.mp4',audio:'media/thinkbound-calibration-audio.mp4'};
+const BASE='ThinkBound-calibration';
+function ts(t,sep){const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60,ms=Math.round((s-Math.floor(s))*1000);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(Math.floor(s)).padStart(2,'0')+sep+String(ms).padStart(3,'0')}
+function subCues(){const c=[];SC.forEach(s=>s.subs.forEach(x=>c.push([s.start+x[0],s.start+Math.min(x[1],s.dur),x[2]])));return c}
+const SRT=()=>subCues().map((c,i)=>(i+1)+'\n'+ts(c[0],',')+' --> '+ts(c[1],',')+'\n'+c[2]+'\n').join('\n');
+const VTT=()=>'WEBVTT\n\n'+subCues().map(c=>ts(c[0],'.')+' --> '+ts(c[1],'.')+'\n'+c[2]+'\n').join('\n');
+const README='ThinkBound: how ε, δ, τ and λ get fixed (offline calibration, animated)\n\nFiles\n- '+BASE+'.mp4: the video (1280x720, 25 fps) with music, sound effects and an English subtitle track you can switch on in your player.\n- '+BASE+'-audio.mp4: the music and sound effects only (AAC).\n- '+BASE+'.en.srt and .en.vtt: English subtitles.\n\nThe narrator voice in the player comes from your browser, so it is not in these files yet.\nToy numbers are made up for teaching.\n';
+let dl=null,dlTried=false;
+async function getDl(){if(!dlTried){dlTried=true;try{let c=window.claude&&window.claude.use?window.claude:null;if(!c){try{if(window.parent!==window&&window.parent.claude&&window.parent.claude.use)c=window.parent.claude}catch(x){}}dl=c?await c.use('downloads'):null}catch(e){dl=null}}return dl}
+async function fetchBlob(u){const r=await fetch(u);if(!r.ok)throw new Error('missing '+u);return await r.blob()}
+let jszipP=null;function loadZip(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!jszipP)jszipP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>rej(new Error('zip library did not load'));document.head.appendChild(s)});return jszipP}
+const dlm=$('#dlm'),dln=$('#dlnote'),dlDefault=dln.textContent;
+function dlMsg(t){dln.textContent=t}
+async function doDownload(kind,btn){const d=await getDl();
+  if(!d){dlMsg('Downloads only work when this page is open on claude.ai.');return}
+  const all=[...dlm.querySelectorAll('button')];all.forEach(b=>b.disabled=true);
+  try{let file,data;
+    if(kind==='video'){dlMsg('Preparing the video…');file=BASE+'.mp4';data=await fetchBlob(MEDIA.video)}
+    else if(kind==='audio'){dlMsg('Preparing the audio…');file=BASE+'-audio.mp4';data=await fetchBlob(MEDIA.audio)}
+    else{dlMsg(kind==='all'?'Packing video, audio and subtitles…':'Packing subtitles…');const Z=await loadZip(),z=new Z();
+      z.file(BASE+'.en.srt',SRT());z.file(BASE+'.en.vtt',VTT());
+      if(kind==='all'){z.file('README.txt',README);z.file(BASE+'.mp4',await fetchBlob(MEDIA.video));z.file(BASE+'-audio.mp4',await fetchBlob(MEDIA.audio))}
+      data=await z.generateAsync({type:'blob',compression:kind==='all'?'STORE':'DEFLATE'});file=BASE+(kind==='all'?'':'-subtitles')+'.zip'}
+    dlMsg('Confirm the download…');const r=await d.save({filename:file,data});dlMsg(r&&r.status==='delivered'?'Sent.':'Saved: '+file)}
+  catch(e){const c=e&&e.code;dlMsg(c==='declined'?'Download cancelled.':c==='rate_limited'?'Another download is waiting. Try again in a moment.':c==='unavailable'||c==='not_granted'?'Downloads aren’t available in this view.':'Couldn’t prepare that file. Try again.')}
+  finally{all.forEach(b=>b.disabled=false);setTimeout(()=>{if(!dlm.matches(':hover'))dlMsg(dlDefault)},6000)}}
+$('#dlb').onclick=e=>{e.stopPropagation();const open=dlm.style.display==='flex';dlm.style.display=open?'none':'flex';menu.style.display='none';sndm.style.display='none'};
+dlm.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-dl]');if(b)doDownload(b.dataset.dl,b)});
+document.addEventListener('click',()=>{dlm.style.display='none'});
+window.__video={render:x=>{render(x)},TOTAL,cues:CUE,scenes:SC.map(s=>({name:s.name,start:s.start,dur:s.dur,subs:s.subs}))};
+})();
+</script>
+</body>
+</html>

@@ -1,19 +1,19 @@
 <div align="center">
 
-<img src="docs/landing/hero-desktop.png" alt="ThinkBound landing page" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg">
+  <img src="docs/assets/banner-light.svg" alt="ThinkBound: three token squares closed by a bracket. Think as long as it takes. Not a token more." width="100%">
+</picture>
 
-# ThinkBound
+**ThinkBound: Risk-Controlled Adaptive Reasoning Budgets for Efficient Large Language Model Serving**
 
-**Certified per-request reasoning budgets, from prefill to production serving**
-
-*Think as long as it takes. Not a token more.*
-
-![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Stage](https://img.shields.io/badge/stage-0%20%C2%B7%20setup-F5A524)
-![Compute](https://img.shields.io/badge/compute-free%20only%20(laptop%20%2B%20Kaggle%20T4)-20BEFF?logo=kaggle&logoColor=white)
-![Serving](https://img.shields.io/badge/serving-vLLM-5CC8E0)
-![Calibration](https://img.shields.io/badge/calibration-stdlib%20only-2EA043)
-![Target](https://img.shields.io/badge/target-ICML%202027-8B5CF6)
+![Python](https://img.shields.io/badge/python-3.10%2B-1d63c4?logo=python&logoColor=white)
+![Stage](https://img.shields.io/badge/stage-0%20%C2%B7%20setup-b7791f)
+![Compute](https://img.shields.io/badge/compute-free%20only%20(laptop%20%2B%20Kaggle%20T4)-5a6476?logo=kaggle&logoColor=white)
+![Serving](https://img.shields.io/badge/serving-vLLM-1d63c4)
+![Calibration](https://img.shields.io/badge/calibration-stdlib%20only-23804b)
+![Venue](https://img.shields.io/badge/venue-to%20be%20decided-b7791f)
 
 [**Explainer**](https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n) ·
 [The idea](#-the-idea) ·
@@ -35,7 +35,11 @@ the full-budget run stays within **ε** with probability at least **1 − δ**, 
 real serving system (vLLM), not only in token counts.
 
 <p align="center">
-  <img src="docs/assets/policy-ladder.svg" alt="Animated illustration: three requests on the 1K to 16K cap ladder" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/policy-ladder.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/policy-ladder-light.svg">
+    <img src="docs/assets/policy-ladder-light.svg" alt="Animated illustration: three requests on the 1K to 16K cap ladder" width="100%">
+  </picture>
 </p>
 
 ### The guarantee
@@ -63,7 +67,11 @@ $$
 ## 🔁 How a request runs
 
 <p align="center">
-  <img src="docs/assets/request-flow.svg" alt="How a request runs: probe, start cap, think, read out, accept, continue from the KV cache, or abstain" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/request-flow.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/request-flow-light.svg">
+    <img src="docs/assets/request-flow-light.svg" alt="How a request runs: probe, start cap, think, read out, accept, continue from the KV cache, or abstain" width="100%">
+  </picture>
 </p>
 
 **Offline, once:** on the calibration split, fixed-sequence Learn-then-Test keeps every (τ, λ) pair whose excess
@@ -86,7 +94,11 @@ error is certified ≤ ε, and the cheapest certified pair is deployed.
 ## ⚙️ Pipeline
 
 <p align="center">
-  <img src="docs/assets/pipeline.svg" alt="Pipeline: data, collect, probe, evaluate, serve_bench and the files passed between them" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pipeline.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/pipeline-light.svg">
+    <img src="docs/assets/pipeline-light.svg" alt="Pipeline: data, collect, probe, evaluate, serve_bench and the files passed between them" width="100%">
+  </picture>
 </p>
 
 | Step | Command | Runs on | Output (in `out_dir`, default `runs/dev`) |
@@ -102,7 +114,11 @@ Step 2 is the expensive one: it is done once and cached, and every calibration e
 ### Data and splits
 
 <p align="center">
-  <img src="docs/assets/data-splits.svg" alt="Data and splits: pool, train, 20 random calibration/test splits, MATH-500 test-only" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/data-splits.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/data-splits-light.svg">
+    <img src="docs/assets/data-splits-light.svg" alt="Data and splits: pool, train, 20 random calibration/test splits, MATH-500 test-only" width="100%">
+  </picture>
 </p>
 
 Train, calibration and test never share a question. ε, δ, the grid and the splits are never changed after looking at test results.
@@ -170,7 +186,11 @@ ThinkBound/
 ## 🗺️ Roadmap
 
 <p align="center">
-  <img src="docs/assets/roadmap.svg" alt="Roadmap: stages 0 to 10, currently at stage 0 (Setup)" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/roadmap.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/roadmap-light.svg">
+    <img src="docs/assets/roadmap-light.svg" alt="Roadmap: stages 0 to 10, currently at stage 0 (Setup)" width="100%">
+  </picture>
 </p>
 
 About 10 weeks from Mon 23 Nov 2026, an estimate rather than a deadline. The full timeline (phases, subphases,
@@ -181,7 +201,7 @@ gates and "done when") is in the explainer's 🗓️ Timeline tab; live progress
 | **In scope** | two models (R1-Distill-Qwen-1.5B, Qwen3-4B thinking), one pool of math data, confidence and prefill-probe signals, serving benchmark, one shift test (GPQA) |
 | **Stretch, only if ahead** | small external verifier, Dynasor baseline, AIME stress test |
 | **Future work** | agents (compute per multi-step task), online recalibration under drift |
-| **Venue** | ICML 2027; fallback an ICLR 2027 or COLM 2027 workshop, or TMLR (rolling), then an extended journal version |
+| **Venue** | to be decided: a Q1 journal or a conference (ICML 2027 was the earlier target) |
 
 The paper is meant to stay useful through about 2029.
 
@@ -191,7 +211,7 @@ The paper is meant to stay useful through about 2029.
 
 ```bibtex
 @misc{thinkbound,
-  title  = {ThinkBound: Certified Per-Request Reasoning Budgets, from Prefill to Production Serving},
+  title  = {ThinkBound: Risk-Controlled Adaptive Reasoning Budgets for Efficient Large Language Model Serving},
   author = {[AUTHORS]},
   year   = {[YEAR]},
   note   = {Preprint in preparation}

@@ -12,6 +12,9 @@ and goodput (share of requests finishing within the latency target, in seconds).
 
 STATUS: untested skeleton. Text-based continuation can re-tokenise slightly differently from the
 token-id path in collect.py; switch to token-id prompts (vLLM accepts lists of ints) before final runs.
+On vLLM 0.34.0 the `vllm serve` process itself hits bug #49920 (MiniMax-M3 warm-up import needs `cutlass`):
+start the server through a small launcher that calls thinkbound.compat.patch_vllm_warmup() first, or use a
+vLLM release with the fix (task P5).
 """
 from __future__ import annotations
 

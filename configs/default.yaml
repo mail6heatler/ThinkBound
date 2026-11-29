@@ -4,6 +4,7 @@
 
 model: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B
 max_model_len: 18000
+dtype: float16       # Kaggle T4 (compute capability 7.5) has no bf16; collect.py and probe.py both use this
 
 # Caps of the policy ladder, in generated reasoning tokens. The last one is the full-budget reference.
 budgets: [1024, 2048, 4096, 8192, 16384]

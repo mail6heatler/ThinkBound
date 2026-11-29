@@ -125,5 +125,146 @@ class TestEvaluateEndToEnd(unittest.TestCase):
         self.assertLess(rep["ours_tokens"]["mean"], rep["full_budget_tokens"]["mean"])
 
 
+# ---------------------------------------------------------------- GPU-stack compatibility (fakes, no GPU)
+
+class _CharTok:
+    """Character-level stand-in for the HF tokenizer; apply_chat_template behaves like transformers 5 (dict)."""
+    eos_token_id = 3
+
+    def encode(self, text, add_special_tokens=True):
+        return [ord(c) for c in text]
+
+    def decode(self, ids):
+        return "".join(chr(i) for i in ids if i != self.eos_token_id)
+
+    def apply_chat_template(self, msgs, add_generation_prompt=False, tokenize=True, return_dict=True, **kw):
+        ids = self.encode("<U>" + msgs[0]["content"] + "<A><think>\n")
+        return ({"input_ids": ids, "attention_mask": [1] * len(ids)} if return_dict else ids) if tokenize else ""
+
+
+class TestCompat(unittest.TestCase):
+    def test_chat_prompt_ids_handles_dict_and_list(self):
+        from thinkbound.compat import chat_prompt_ids
+        tok = _CharTok()
+        ids = chat_prompt_ids(tok, "2+2?")
+        self.assertTrue(all(isinstance(i, int) for i in ids))
+        self.assertEqual(tok.decode(ids), "<U>2+2?<A><think>\n")
+
+        class ListTok(_CharTok):        # older transformers: a plain list
+            def apply_chat_template(self, msgs, **kw):
+                return self.encode("x")
+        self.assertEqual(chat_prompt_ids(ListTok(), "q"), [ord("x")])
+
+    def test_patch_vllm_warmup_installs_stub_once(self):
+        import importlib.util
+        from thinkbound import compat
+        name = compat._MINIMAX_WARMUP
+        saved = sys.modules.pop(name, None)
+        try:
+            first = compat.patch_vllm_warmup()
+            if importlib.util.find_spec("vllm") is None:   # vLLM not installed: the import fails, the stand-in goes in
+                self.assertTrue(first)
+                self.assertIsNone(sys.modules[name].minimax_m3_msa_warmup(object()))
+            self.assertFalse(compat.patch_vllm_warmup())   # second call does nothing
+        finally:
+            sys.modules.pop(name, None)
+            if saved is not None:
+                sys.modules[name] = saved
+
+
+class TestCollectWithFakeVLLM(unittest.TestCase):
+    """Runs collect.main end to end with a fake vLLM: token-id prompts, caps, read-outs, finished runs, resume."""
+
+    def test_collect_loop(self):
+        try:
+            import yaml  # noqa: F401  (collect needs it; installed with the package)
+        except ImportError:
+            self.skipTest("pyyaml not installed")
+        import json
+        import tempfile
+        import types
+        from types import SimpleNamespace
+
+        tok = _CharTok()
+        long_text = "let me think step by step " * 10        # never finishes on its own
+        short_text = "easy: 7.\n</think>\nThe answer is \\boxed{7}."
+
+        class SamplingParams:
+            def __init__(self, **kw):
+                self.__dict__.update(kw)
+
+        class LLM:
+            def __init__(self, **kw):
+                self.kw = kw
+
+            def get_tokenizer(self):
+                return tok
+
+            def generate(self, prompts, sp, use_tqdm=True):
+                res = []
+                for p in prompts:
+                    ids = p["prompt_token_ids"]
+                    assert all(isinstance(i, int) for i in ids), "prompt must be a list of ints"
+                    text = tok.decode(ids)
+                    if sp.temperature == 0.0:          # read-out branch
+                        out = tok.encode("7} done")
+                        res.append(SimpleNamespace(outputs=[SimpleNamespace(
+                            token_ids=out, finish_reason="length",
+                            logprobs=[{t: SimpleNamespace(logprob=-0.1)} for t in out])]))
+                        continue
+                    body = short_text if "EASY" in text else long_text
+                    done = len(text.split("<think>\n", 1)[1])
+                    rest = tok.encode(body)[done:done + sp.max_tokens]
+                    stop = "EASY" in text and done + len(rest) >= len(body)
+                    out = rest + ([tok.eos_token_id] if stop else [])
+                    res.append(SimpleNamespace(outputs=[SimpleNamespace(
+                        token_ids=out, finish_reason="stop" if stop else "length", logprobs=None)]))
+                return res
+
+        fake = types.ModuleType("vllm")
+        fake.LLM, fake.SamplingParams = LLM, SamplingParams
+        from thinkbound.compat import _MINIMAX_WARMUP
+        saved = {k: sys.modules.get(k) for k in ("vllm", _MINIMAX_WARMUP)}
+        sys.modules["vllm"] = fake
+        try:
+            from thinkbound import collect
+            with tempfile.TemporaryDirectory() as d:
+                qs = [{"qid": "q-easy", "source": "t", "role": "pool", "problem": "EASY one", "answer": "7"},
+                      {"qid": "q-hard", "source": "t", "role": "pool", "problem": "hard one", "answer": "7"}]
+                with open(Path(d) / "questions.jsonl", "w", encoding="utf-8") as f:
+                    f.write("\n".join(json.dumps(q) for q in qs) + "\n")
+                cfg = {"model": "fake", "max_model_len": 512, "dtype": "float16", "budgets": [16, 32, 64],
+                       "sampling": {"temperature": 0.6, "top_p": 0.95, "seed": 0}, "prompt_suffix": " S",
+                       "force_answer": "\n</think>\nThe final answer is \\boxed{", "answer_max_tokens": 8,
+                       "batch_size": 8, "out_dir": d}
+                cfg_path = Path(d) / "cfg.yaml"
+                cfg_path.write_text(json.dumps(cfg), encoding="utf-8")       # JSON is valid YAML
+                argv = sys.argv
+                sys.argv = ["collect", "--config", str(cfg_path)]
+                try:
+                    collect.main()
+                    rows = {json.loads(l)["qid"]: json.loads(l) for l in open(Path(d) / "trajectories.jsonl", encoding="utf-8")}
+                    collect.main()       # resume: nothing left to do, no duplicate rows
+                finally:
+                    sys.argv = argv
+                n_lines = sum(1 for _ in open(Path(d) / "trajectories.jsonl", encoding="utf-8"))
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    sys.modules.pop(k, None)
+                else:
+                    sys.modules[k] = v
+
+        self.assertEqual(n_lines, 2)
+        easy, hard = rows["q-easy"], rows["q-hard"]
+        self.assertEqual([c["cap"] for c in hard["checkpoints"]], [16, 32, 64])
+        self.assertEqual([c["tokens_used"] for c in hard["checkpoints"]], [16, 32, 64])
+        self.assertFalse(any(c["finished"] for c in hard["checkpoints"]))
+        self.assertTrue(all(c["answer"] == "7" and c["correct"] == 1 for c in hard["checkpoints"]))   # forced read-out
+        self.assertTrue(easy["checkpoints"][-1]["finished"])
+        self.assertEqual(easy["checkpoints"][-1]["answer"], "7")                                   # its own boxed answer
+        self.assertEqual(easy["full_correct"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

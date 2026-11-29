@@ -35,13 +35,15 @@ def extract_features(cfg: dict, questions: list[dict], out: Path) -> dict[str, n
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    from thinkbound.compat import chat_prompt_ids
+
     tok = AutoTokenizer.from_pretrained(cfg["model"])
-    model = AutoModelForCausalLM.from_pretrained(cfg["model"], torch_dtype=torch.bfloat16, device_map="auto").eval()
+    dtype = getattr(torch, cfg.get("dtype", "float16"))    # same precision as collection; the T4 has no bf16
+    model = AutoModelForCausalLM.from_pretrained(cfg["model"], dtype=dtype, device_map="auto").eval()
     feats: dict[str, np.ndarray] = {}
     with torch.no_grad():
         for q in questions:
-            ids = tok.apply_chat_template([{"role": "user", "content": q["problem"] + cfg["prompt_suffix"]}],
-                                          add_generation_prompt=True, return_tensors="pt").to(model.device)
+            ids = torch.tensor([chat_prompt_ids(tok, q["problem"] + cfg["prompt_suffix"])], device=model.device)
             h = model(ids, output_hidden_states=True).hidden_states[cfg["probe"]["layer"]][0, -1]
             feats[q["qid"]] = h.float().cpu().numpy()
     np.savez(path, **feats)

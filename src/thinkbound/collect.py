@@ -14,10 +14,12 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 
 import yaml
 
+from thinkbound.compat import chat_prompt_ids, patch_vllm_warmup
 from thinkbound.data import is_correct, last_boxed, read_forced_answer
 
 RESTATE = "\n\nThe final answer is \\boxed{"   # used when the model already finished on its own
@@ -42,8 +44,13 @@ def main() -> None:
     args = ap.parse_args()
     cfg = yaml.safe_load(open(args.config, encoding="utf-8"))
 
+    # engine in this process, so the warm-up workaround below applies to it (vLLM 0.34.0 bug #49920)
+    os.environ.setdefault("VLLM_ENABLE_V1_MULTIPROCESSING", "0")
+    patch_vllm_warmup()
     from vllm import LLM, SamplingParams
-    from vllm.inputs import TokensPrompt
+
+    def tokens(ids: list[int]) -> dict:
+        return {"prompt_token_ids": ids}
 
     out = Path(cfg["out_dir"])
     qs = [json.loads(l) for l in open(out / "questions.jsonl", encoding="utf-8")]
@@ -54,7 +61,7 @@ def main() -> None:
     qs = [q for q in qs if q["qid"] not in done]
     print(f"{len(qs)} questions to collect ({len(done)} already done)")
 
-    llm = LLM(model=cfg["model"], max_model_len=cfg["max_model_len"],
+    llm = LLM(model=cfg["model"], dtype=cfg.get("dtype", "float16"), max_model_len=cfg["max_model_len"],
               enable_prefix_caching=True, seed=cfg["sampling"]["seed"])
     tok = llm.get_tokenizer()
     force_ids = tok.encode(cfg["force_answer"], add_special_tokens=False)
@@ -67,8 +74,7 @@ def main() -> None:
     for b0 in range(0, len(qs), bs):
         batch = qs[b0:b0 + bs]
         n = len(batch)
-        prompts = [tok.apply_chat_template([{"role": "user", "content": q["problem"] + cfg["prompt_suffix"]}],
-                                           add_generation_prompt=True, tokenize=True) for q in batch]
+        prompts = [chat_prompt_ids(tok, q["problem"] + cfg["prompt_suffix"]) for q in batch]
         gen: list[list[int]] = [[] for _ in range(n)]
         finished = [False] * n
         cps: list[list[dict]] = [[] for _ in range(n)]
@@ -77,8 +83,7 @@ def main() -> None:
             active = [i for i in range(n) if not finished[i]]
             if active:
                 sp = SamplingParams(max_tokens=cap - prev, temperature=s["temperature"], top_p=s["top_p"])
-                outs = llm.generate([TokensPrompt(prompt_token_ids=prompts[i] + gen[i]) for i in active], sp,
-                                    use_tqdm=False)
+                outs = llm.generate([tokens(prompts[i] + gen[i]) for i in active], sp, use_tqdm=False)
                 for i, o in zip(active, outs):
                     c = o.outputs[0]
                     ids = list(c.token_ids)
@@ -89,8 +94,8 @@ def main() -> None:
                     gen[i].extend(ids)
             prev = cap
             # read-out branches (forced for unfinished, restate for finished)
-            branch_inputs = [TokensPrompt(prompt_token_ids=prompts[i] + gen[i] +
-                                          (restate_ids if finished[i] else force_ids)) for i in range(n)]
+            branch_inputs = [tokens(prompts[i] + gen[i] + (restate_ids if finished[i] else force_ids))
+                             for i in range(n)]
             bouts = llm.generate(branch_inputs, branch_sp, use_tqdm=False)
             for i, o in enumerate(bouts):
                 c = o.outputs[0]

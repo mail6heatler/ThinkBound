@@ -74,8 +74,8 @@ md(r"""
 | 0.5.1 | Verify the Kaggle account by phone | ✓ 29 Nov |
 | 0.5.2 | GPU check | ✓ 29 Nov |
 | 0.5.3 | Code into Kaggle + vLLM | ✓ 29 Nov |
-| 0.5.4 | Smoke test: R1-Distill-1.5B in fp16 | ⏳ next |
-| 1.1–1.5 | Pilot: 200 questions, parser check, fp16 check, throughput, resume | later |
+| 0.5.4 | Smoke test: R1-Distill-1.5B in fp16 | ✓ 29 Nov |
+| 1.1–1.5 | Pilot: 200 questions, parser check, fp16 check, throughput, resume | ⏳ next |
 """)
 
 # ------------------------------------------------------------------ setup
@@ -239,7 +239,7 @@ print('tests:', t.stderr.strip().splitlines()[-1])
 """)
 
 md(r"""
-### 0.5.4 · Smoke test: R1-Distill-Qwen-1.5B in fp16 ⏳
+### 0.5.4 · Smoke test: R1-Distill-Qwen-1.5B in fp16 ✓
 
 Loads the model on **one** T4 with the collector's settings (fp16, 18,000-token context, prefix caching) and checks:
 
@@ -248,7 +248,12 @@ Loads the model on **one** T4 with the collector's settings (fp16, 18,000-token 
 3. a rough batched speed (32 requests × 512 tokens; task 1.4 measures it properly);
 4. which dtype and attention backend vLLM actually picked (its long startup log is hidden; the important lines and all warnings are kept).
 
-**Result:** *(to fill in after the run)*
+**Result, 29 Nov:** fp16; prompt 31 tokens ending `<｜Assistant｜><think>`; full run gave `oxed{12}`, graded
+correct, `</think>` seen, but it used all 2,048 tokens (after `</think>` the model keeps explaining: check in pilot
+1.1/1.2 what the caps should count); **forced read-out at 256 tokens: `12`, correct, confidence 0.881**; speed
+54 tok/s for one request, 914 tok/s for 32 requests × 512 tokens; attention backend TRITON_ATTN; the Triton
+"JIT compilation" warnings are one-time and harmless. Bugs fixed on the way: kernel import path, vLLM 0.34.0 bug
+#49920 (stubbed), transformers 5 returning a dict from the chat template.
 
 After this cell the model stays loaded in GPU memory; restart the session (or Stop) before a GPU task that loads another model.
 """)
@@ -349,7 +354,7 @@ print('...', full_text[-200:].replace(chr(10), ' '))
 # ------------------------------------------------------------------ next
 md(r"""
 ---
-# Phase P1 · Pilot (next)
+# Phase P1 · Pilot ⏳ next
 
 Goal: prove the collector works before spending real GPU hours. Gate **G1**: parser checked, fp16 stable,
 throughput measured, resume works. Each task gets its own numbered section here when it starts:

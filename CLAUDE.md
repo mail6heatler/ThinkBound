@@ -59,7 +59,7 @@ Outputs go to `out_dir` from the config (`runs/dev` by default; `runs/` is git-i
 - **Free compute only.** No paid GPUs, ever. Laptop = CPU stages + writing; Kaggle free T4s (fp16, ~30 GPU-h/week) = pilot, collection, probe, load test; Colab free = backup.
 - Models: R1-Distill-Qwen-1.5B (main, ~4K q) and Qwen3-4B thinking (second, ~2K q). Collection must resume across Kaggle sessions.
 - Windows 11 laptop: RTX 3060 Laptop **6 GB VRAM**, **7.4 GB RAM**: debugging only.
-- System Python is 3.14: fine for the CPU parts. GPU code runs in Kaggle notebooks (their own Python).
+- System Python is 3.15.2 (was 3.14 until late Nov 2026): fine for the CPU parts. The project `.venv` was rebuilt on it on 29 Nov 2026 (`pip install -e .`, datasets 5.2.0); run CPU commands with `.venv\Scripts\python.exe`. GPU code runs in Kaggle notebooks (their own Python).
 - vLLM does not run natively on Windows; WSL2 Ubuntu (not installed) is optional for laptop-GPU debugging.
 
 ## Method invariants (never break)

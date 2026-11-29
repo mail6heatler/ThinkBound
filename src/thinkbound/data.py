@@ -75,6 +75,14 @@ def _key(problem: str) -> str:
     return hashlib.sha1(re.sub(r"\s+", " ", problem.strip().lower()).encode()).hexdigest()
 
 
+def gold_answer(row: dict, spec: dict) -> str | None:
+    """The answer key of one dataset row, or None when it has none (missing, or an empty \\boxed{})."""
+    gold = row[spec["answer"]] if "answer" in spec else last_boxed(row[spec["solution"]])
+    if gold is None or not str(gold).strip():
+        return None
+    return str(gold)
+
+
 def load_questions(cfg: dict) -> list[dict]:
     from datasets import load_dataset
 
@@ -87,7 +95,7 @@ def load_questions(cfg: dict) -> list[dict]:
         n = 0
         for i, row in enumerate(ds):
             problem = row[spec["question"]]
-            gold = row[spec["answer"]] if "answer" in spec else last_boxed(row[spec["solution"]])
+            gold = gold_answer(row, spec)
             if gold is None:
                 continue
             k = _key(problem)

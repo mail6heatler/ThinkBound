@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from thinkbound.calibrate import binom_cdf, binom_pvalue, fixed_sequence_ltt, max_certifiable_losses  # noqa: E402
-from thinkbound.data import is_correct, last_boxed, make_splits, read_forced_answer  # noqa: E402
+from thinkbound.data import gold_answer, is_correct, last_boxed, make_splits, read_forced_answer  # noqa: E402
 from thinkbound.evaluate import evaluate  # noqa: E402
 from thinkbound.policy import Policy, run_fixed_budget, run_policy  # noqa: E402
 
@@ -79,6 +79,15 @@ class TestData(unittest.TestCase):
         self.assertEqual(last_boxed(r"so \boxed{\frac{1}{2}} done"), r"\frac{1}{2}")
         self.assertEqual(read_forced_answer(r"42} and more"), "42")
         self.assertIsNone(read_forced_answer("42 and no brace"))
+
+    def test_gold_answer_skips_missing_and_empty(self):
+        sol = {"question": "problem", "solution": "solution"}
+        self.assertEqual(gold_answer({"solution": r"so $\boxed{7}$."}, sol), "7")
+        self.assertIsNone(gold_answer({"solution": r"there are $\boxed{}$ primes"}, sol))   # MATH train 5341, 5343
+        self.assertIsNone(gold_answer({"solution": "no box at all"}, sol))
+        ans = {"question": "problem", "answer": "answer"}
+        self.assertEqual(gold_answer({"answer": 12}, ans), "12")
+        self.assertIsNone(gold_answer({"answer": "  "}, ans))
 
     def test_grading_fallback(self):
         self.assertTrue(is_correct(r"\dfrac{1}{2}", r"\frac{1}{2}"))

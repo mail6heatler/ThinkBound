@@ -23,14 +23,13 @@ Models: R1-Distill-Qwen-1.5B on ~4K questions (main) and Qwen3-4B thinking on ~2
 
 ## Where we are now
 
-- **Stage:** Setup, phase P0 of the timeline (Explainer → 🗓️ Timeline)
-- **Focus:** Dataset built (task 0.4, run data-002): 11,995 questions, train 4,598, 20 splits of calib 3,448 / test 3,449, MATH-500 test-only, no leakage. Next: Kaggle GPU (task 0.5), then the pilot.
+- **Stage:** Pilot, phase P1 (Setup P0 finished 29 Nov)
+- **Focus:** The model runs on Kaggle: smoke test `smoke-001` (R1-Distill-1.5B, fp16, one T4) answered correctly and the forced read-out works (conf 0.88). All GPU work goes through one Kaggle notebook, **ThinkBound** (`notebooks/ThinkBound.ipynb`): set `RUN_TASKS`, Run All. vLLM 0.34.0 / torch 2.14.0 / transformers 5.20.2 pinned; the pipeline is fixed for the vLLM warm-up bug (#49920) and transformers 5.
 - **Next up:**
-  1. You: verify the Kaggle account by phone so GPUs unlock (task 0.5), then a T4 notebook, code and vLLM, smoke test
-  2. You: switch the GitHub repo to private if it is still public
+  1. Pilot task 1.1: collect 200 train-split questions with read-outs at 1K–16K (new section in the ThinkBound notebook)
+  2. Decide what the caps count after `</think>` (the smoke test used all 2,048 tokens on an easy question), with pilot data (tasks 1.1–1.2)
   3. Read Learning to Stop (v3 PDF), Conformal Thinking and Knowing When to Quit in full (task R.1)
-  4. Pilot (P1): 200 train-split questions with R1-Distill-1.5B, needs 0.5
-- **Blockers:** Free GPU quota limits collection speed, so collection must resume across Kaggle sessions.
+- **Blockers:** Free GPU quota limits collection speed, so collection must resume across Kaggle sessions. `vllm serve` (P5) needs its own launcher for bug #49920.
 
 ## Novelty in one line (after the 21 Nov finding)
 
@@ -38,7 +37,7 @@ Certified stopping and KV continuation are now prior work (Learning to Stop, arX
 
 ## Checklist progress
 
-4 of 69 core items done · 0 of 4 stretch items done (last known on 21 Nov; the checklist page could not be found on 29 Nov). Task board: 1 of 43 tasks done (0.4).
+4 of 69 core items done · 0 of 4 stretch items done (last known on 21 Nov; the checklist page could not be found on 29 Nov). Task board: 2 of 43 tasks done (0.4, 0.5).
 
 ## Recent journal entries
 
@@ -46,11 +45,11 @@ The 29 Nov rows are kept here only, because the lab journal page could not be fo
 
 | Date | Type | Entry |
 | --- | --- | --- |
+| 2026-11-29 | Progress | Setup (P0) finished. Task 0.5 done: Kaggle 2 × T4, private repo cloned with a read-only token, vLLM 0.34.0 stack pinned, dataset on Kaggle identical to data-002; smoke test smoke-001: boxed 12 correct, forced read-out at 256 tokens correct (conf 0.881), 914 tok/s for 32 requests |
+| 2026-11-29 | Problem | GPU stack bugs fixed: vLLM 0.34.0 warm-up imports MiniMax-M3 code needing `cutlass` (#49920, stubbed); transformers 5 returns a dict from the chat template; probe loaded bf16 (T4 has none). New `thinkbound.compat`, collector test with a fake vLLM (16/16 tests) |
 | 2026-11-29 | Progress | Task 0.4 done, run data-002: 11,995 questions (MATH train 7,495 + DeepScaleR 4,000 + MATH-500 500), train 4,598, 20 splits of 3,448 / 3,449, no leakage; empty answer keys fixed (git `da8ffb7`); `.venv` rebuilt on Python 3.15.2 |
 | 2026-11-29 | Progress | Explainer: calibration pages merged as tabs that fit one screen, Present shows only the page, ε and δ explained through the bad-coin binomial |
 | 2026-11-21 | Progress | Explainer: new header and a live (simulated) demo on the Paper tab |
 | 2026-11-21 | Progress | Code on GitHub and package reinstalled as `thinkbound`: subphases 0.2 and 0.3 done (repo still public) |
 | 2026-11-21 | Finding | Abstention also appears in "Knowing When to Quit" (ICML 2026); our abstention claim needs checking |
 | 2026-11-21 | Progress | Explainer became the single main file (`ThinkBound.html`): Why now + references, Timeline (phases, subphases, gates), Toolkit |
-| 2026-11-21 | Progress | Setup started: option A confirmed, git repo, `.venv` with 12/12 tests passing |
-| 2026-11-21 | Progress | Problem statement merged into the explainer (🎯 Problem tab); start options rewritten for free compute |

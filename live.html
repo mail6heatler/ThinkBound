@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThinkBound · ε, δ, τ and λ live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1319;--paper:#171c24;--fg:#e3e8f0;--muted:#98a2b3;--line:#384151;--soft:#222936;
+  --accent:#6aa8f5;--hi:#1d3557;--wash:#152337;--ok:#5cc48a;--okbg:#173326;--bad:#f08a74;--badbg:#3a1d18;
+  --gold:#e3b057;--goldbg:#3a2d14;--violet:#b597ef;--violetbg:#2a2140;--onacc:#0f1319;--shadow:rgba(0,0,0,.6);color-scheme:dark;
+  --serif:"Source Serif 4",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme="light"]{
+  --bg:#f4f6f9;--paper:#ffffff;--fg:#18202e;--muted:#5a6476;--line:#c3cad6;--soft:#e7ebf1;
+  --accent:#1d63c4;--hi:#dceafc;--wash:#e9f1fb;--ok:#23804b;--okbg:#e2f3e8;--bad:#c2412b;--badbg:#fbe8e4;
+  --gold:#b7791f;--goldbg:#fbf1dd;--violet:#6d47b5;--violetbg:#efe8fb;--onacc:#ffffff;--shadow:rgba(24,32,46,.25);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{padding:12px 14px 18px;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono)}
+
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--soft);display:grid;place-items:center;flex:none}
+.brand h1{font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.1}.brand h1 span{color:var(--accent)}
+.brand p{font-size:12.5px;color:var(--muted)}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:6px 11px;font-size:13px;font-weight:500;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{border-color:var(--accent)}
+.btn.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)}
+.tk{animation:tk 3.6s cubic-bezier(.3,.7,.3,1) infinite;opacity:0}.t2{animation-delay:.3s}.t3{animation-delay:.6s}
+@keyframes tk{0%{transform:translateX(-6px);opacity:0}10%{opacity:1}35%,80%{transform:translateX(var(--x));opacity:1}95%,100%{transform:translateX(var(--x));opacity:0}}
+.brk{animation:brk 3.6s ease infinite}@keyframes brk{0%,40%{transform:translateX(5px)}52%{transform:translateX(-1px)}58%,82%{transform:translateX(0)}100%{transform:translateX(5px)}}
+
+/* flow strip */
+.flow{display:grid;grid-template-columns:1.25fr auto 1fr auto 1.35fr auto 1fr;gap:8px;align-items:stretch;margin-bottom:10px}
+.arrow{display:grid;place-items:center;color:var(--accent);font-size:20px}
+.arrow i{font-style:normal;display:inline-block;animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(4px)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 13px;min-width:0;position:relative;transition:border-color .3s,box-shadow .3s}
+.card.flash{border-color:var(--accent);box-shadow:0 0 0 3px var(--hi)}
+.kick{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:6px;margin-bottom:6px}
+.kick b{font-weight:600}
+.sym{font-family:var(--serif);font-style:italic;font-weight:700}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:6px 0}
+.ctl .sym{font-size:22px;width:20px;text-align:center}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+.ctl output{font-family:var(--mono);font-weight:600;font-size:14px;min-width:56px;text-align:right}
+.ctl small{grid-column:2/4;font-size:11.5px;color:var(--muted);margin-top:-4px}
+.eps .sym,.eps output{color:var(--accent)}.del .sym,.del output{color:var(--violet)}
+.sent{font-size:13px;line-height:1.45;background:var(--wash);border-radius:10px;padding:8px 10px;margin-top:6px}
+.sent b{color:var(--accent)}.sent em{font-style:normal;color:var(--violet);font-weight:600}
+.big{font-family:var(--mono);font-weight:600;font-size:40px;line-height:1}
+.sub{font-size:12.5px;color:var(--muted);line-height:1.45}
+.pair{display:flex;gap:10px;margin-top:6px}
+.pv{flex:1;background:var(--soft);border-radius:10px;padding:8px 10px;text-align:center}
+.pv .sym{font-size:20px;color:var(--accent)}
+.pv .n{font-family:var(--mono);font-weight:600;font-size:26px}
+.res{display:flex;flex-direction:column;gap:6px}
+.stat{display:flex;justify-content:space-between;gap:8px;font-size:13px;align-items:baseline}
+.stat b{font-family:var(--mono);font-size:18px}
+.good{color:var(--ok)}.badc{color:var(--bad)}.goldc{color:var(--gold)}
+.meter{height:8px;border-radius:5px;background:var(--soft);position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--ok);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+/* main grid */
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:10px}
+.lucky canvas{width:100%;height:210px;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.35;flex:1;min-width:150px}
+.chip b{font-family:var(--mono);font-size:15px;display:block}
+.chip.bad{background:var(--badbg);color:var(--bad)}.chip.ok{background:var(--okbg);color:var(--ok)}.chip.gold{background:var(--goldbg);color:var(--gold)}
+
+.strip{position:relative;height:170px;margin-top:4px}
+.bars{position:absolute;left:0;right:0;top:22px;bottom:18px;display:flex;align-items:flex-end;gap:2px}
+.b{flex:1;height:100%;display:flex;align-items:flex-end;min-width:0;position:relative}
+.b i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--line);transition:height .5s cubic-bezier(.2,.8,.2,1),background .25s,opacity .25s}
+.b.pass i{background:var(--ok)}.b.fail i{background:var(--bad)}.b.ign i{opacity:.28}.b.ship i{background:var(--accent);box-shadow:0 0 0 2px var(--hi)}
+.b.scan i{background:var(--fg)}
+.kl{position:absolute;left:0;right:0;border-top:2px dashed var(--violet);transition:bottom .5s cubic-bezier(.2,.8,.2,1);z-index:2;pointer-events:none}
+.kl span{position:absolute;right:0;top:-20px;background:var(--violetbg);color:var(--violet);font-family:var(--mono);font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:6px}
+.el{position:absolute;left:0;right:0;border-top:1px dotted var(--muted);z-index:1;transition:bottom .5s;pointer-events:none}
+.el span{position:absolute;left:0;top:-17px;color:var(--muted);font-family:var(--mono);font-size:10.5px}
+.ax{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.ticker{font-family:var(--mono);font-size:12.5px;min-height:20px;margin-top:6px;color:var(--muted)}
+.ticker b{color:var(--fg)}
+
+/* live request */
+.live{margin-top:10px}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) minmax(0,.9fr);gap:12px;align-items:stretch}
+.q{font-size:13.5px;line-height:1.4}
+.q .qt{font-family:var(--serif);font-weight:600;font-size:16px;margin-bottom:6px}
+.probe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.pb{background:var(--soft);border-radius:9px;padding:6px 4px;text-align:center;position:relative;transition:box-shadow .3s,background .3s}
+.pb .c{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.pb .v{font-family:var(--mono);font-weight:600;font-size:15px}
+.pb.hit{background:var(--okbg)}.pb.start{box-shadow:inset 0 0 0 2px var(--accent)}
+.lanes{position:relative;height:118px}
+.lane{position:absolute;left:0;right:0;height:18px;border-radius:9px;background:var(--soft);top:10px}
+.lfill{position:absolute;left:0;top:10px;height:18px;border-radius:9px;background:var(--accent);width:0}
+.ltick{position:absolute;top:2px;height:34px;border-left:2px dashed var(--line)}
+.ltick span{position:absolute;top:36px;left:-12px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.ro{position:absolute;top:64px;transform:translateX(-50%);font-family:var(--mono);font-size:11.5px;padding:4px 7px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s}
+.ro.show{opacity:1}
+.ro.acc{background:var(--okbg);color:var(--ok)}.ro.more{background:var(--goldbg);color:var(--gold)}.ro.wrong{background:var(--badbg);color:var(--bad)}
+.lout{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.stamp{font-weight:600;font-size:14px;padding:7px 10px;border-radius:10px;text-align:center;opacity:0;transform:scale(.8);transition:all .3s cubic-bezier(.3,1.4,.5,1)}
+.stamp.show{opacity:1;transform:none}
+.stamp.ok{background:var(--okbg);color:var(--ok)}.stamp.no{background:var(--goldbg);color:var(--gold)}
+.foot{font-size:11.5px;color:var(--muted);margin-top:8px}
+
+@media (max-width:1100px){.flow{grid-template-columns:1fr 1fr}.arrow{display:none}.main{grid-template-columns:1fr}.lgrid{grid-template-columns:1fr}}
+@media (max-width:560px){.flow{grid-template-columns:1fr}.big{font-size:34px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.tk{opacity:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><p>Move ε, δ or n. Watch the pass line, the test and the chosen τ and λ change.</p></div>
+  <span class="sp"></span>
+  <button class="btn" id="preset1">Real size</button><button class="btn" id="preset2">Tiny (10 questions)</button>
+  <button class="btn" id="theme" aria-label="Switch light or dark">☀ Light</button>
+</header>
+
+<section class="flow">
+  <div class="card" id="cPromise">
+    <div class="kick"><b>① We choose</b><span>the promise</span></div>
+    <div class="ctl eps"><span class="sym">ε</span><input type="range" id="eps" min="1" max="30" step="0.5" value="2" aria-label="epsilon"><output id="epsO">2%</output><small>extra mistakes allowed vs full thinking</small></div>
+    <div class="ctl del"><span class="sym">δ</span><input type="range" id="del" min="1" max="30" step="1" value="10" aria-label="delta"><output id="delO">10%</output><small>chance the promise may fail (bad luck)</small></div>
+    <div class="ctl"><span class="sym" style="font-size:17px;color:var(--muted)">n</span><input type="range" id="n" min="0" max="7" step="1" value="4" aria-label="calibration questions"><output id="nO">1,200</output><small>practice questions in the calibration pile</small></div>
+    <div class="sent" id="sent"></div>
+  </div>
+  <div class="arrow"><i>➜</i></div>
+  <div class="card" id="cLine">
+    <div class="kick"><b>② Math turns it into</b><span>the pass line</span></div>
+    <div class="big" id="kBig">≤ 17</div>
+    <div class="sub" id="kSub">losses out of 1,200</div>
+    <div class="chips" style="margin-top:10px">
+      <div class="chip gold"><span>plain counting ε × n</span><b id="plain">24</b></div>
+    </div>
+    <div class="sub" id="kWhy" style="margin-top:8px"></div>
+  </div>
+  <div class="arrow"><i>➜</i></div>
+  <div class="card" id="cTest">
+    <div class="kick"><b>③ The strict test finds</b><span>τ and λ</span></div>
+    <div class="pair"><div class="pv"><div class="sym">τ</div><div class="n" id="tauN">0.80</div><div class="sub">start rule</div></div><div class="pv"><div class="sym">λ</div><div class="n" id="lamN">0.85</div><div class="sub">trust rule</div></div></div>
+    <div class="sub" id="pairSub" style="margin-top:8px"></div>
+  </div>
+  <div class="arrow"><i>➜</i></div>
+  <div class="card res" id="cRes">
+    <div class="kick"><b>④ What you get</b><span>on real traffic</span></div>
+    <div class="stat"><span>Tokens saved</span><b class="good" id="saved">43%</b></div>
+    <div class="meter"><i id="savedM" style="width:43%"></i></div>
+    <div class="stat"><span>True extra error</span><b id="trueErr">1.6%</b></div>
+    <div class="stat"><span>Promise ε</span><b id="promE" style="color:var(--accent)">2%</b></div>
+    <div class="sub" id="resSub"></div>
+  </div>
+</section>
+
+<section class="main">
+  <div class="card lucky" id="cLuck">
+    <div class="kick"><b>Why the line is where it is</b><span>luck on one calibration test</span></div>
+    <canvas id="cv" aria-label="Chance of each loss count for a just-too-risky pair and for a good pair"></canvas>
+    <div class="legend"><span><i style="background:var(--bad)"></i>just-too-risky pair (true rate = ε)</span><span><i style="background:var(--ok)"></i>good pair (true rate = ε ÷ 2)</span><span><i style="background:var(--violet)"></i>pass line</span></div>
+    <div class="chips">
+      <div class="chip bad"><span>risky pair sneaks under the line</span><b id="sneak">8.5%</b></div>
+      <div class="chip" id="dChip" style="background:var(--violetbg);color:var(--violet)"><span>allowed by δ</span><b id="dAllow">≤ 10%</b></div>
+      <div class="chip ok"><span>good pair passes</span><b id="goodP">99%</b></div>
+    </div>
+  </div>
+  <div class="card" id="cStrip">
+    <div class="kick"><b>The 80 τ/λ pairs, tested in a fixed order</b><span id="stripTag">calibration losses</span></div>
+    <div class="strip"><div class="bars" id="bars"></div><div class="el" id="el"><span>ε × n</span></div><div class="kl" id="kl"><span id="klS">pass ≤ 17</span></div><div class="ax"><span>safest pair (most tokens)</span><span>cheapest pair</span></div></div>
+    <div class="ticker" id="ticker"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>passed</span><span><i style="background:var(--bad)"></i>first fail → stop</span><span><i style="background:var(--accent)"></i>shipped (cheapest that passed)</span><span><i style="background:var(--line);opacity:.4"></i>never looked at</span></div>
+  </div>
+</section>
+
+<section class="card live" id="cLive">
+  <div class="kick"><b>⑤ Online: one user request with the shipped τ and λ</b><span id="liveTag">new question every few seconds</span></div>
+  <div class="lgrid">
+    <div class="q"><div class="qt" id="qt">…</div><div class="sub">Probe guesses before thinking (green = reaches τ, ring = start):</div><div class="probe" id="probe"></div></div>
+    <div><div class="lanes" id="lanes"><div class="lane"></div><div class="lfill" id="lfill"></div></div></div>
+    <div class="lout"><div class="stamp" id="stamp"></div><div class="sub" id="ltok"></div><div class="sub" id="lnote" style="font-size:11.5px">ε and δ are not used here. They were used once, offline, to choose τ and λ.</div></div>
+  </div>
+</section>
+<p class="foot">Illustrative model: the 80 pairs and their loss rates are made up, the statistics (exact binomial pass line, fixed-sequence test, cheapest certified pair) are the real ThinkBound method.</p>
+
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>Math.round(n).toLocaleString('en-US'),pc=(x,d=0)=>(x*100).toFixed(d)+'%',f2=x=>x.toFixed(2);
+const NS=[10,100,300,600,1200,2000,4000,8000];
+
+/* ---------- theme ---------- */
+function setTheme(m){document.documentElement.dataset.theme=m;$('#theme').textContent=m==='dark'?'☀ Light':'☾ Dark';try{localStorage.setItem('tb-theme',m)}catch(e){}drawAll(true)}
+$('#theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- binomial ---------- */
+function pmfArr(n,p){const a=new Float64Array(n+1);let lp=n*Math.log1p(-p);a[0]=Math.exp(lp);
+  for(let k=0;k<n;k++){lp+=Math.log((n-k)/(k+1))+Math.log(p)-Math.log1p(-p);a[k+1]=Math.exp(lp)}return a}
+function cdfAt(a,k){let s=0;for(let i=0;i<=Math.min(k,a.length-1);i++)s+=a[i];return s}
+function kStar(n,e,d){const a=pmfArr(n,e);let c=0,k=-1;for(let i=0;i<=n;i++){c+=a[i];if(c<=d)k=i;else break}return k}
+
+/* ---------- 80 pairs (illustrative) ---------- */
+const TAUS=[0,.5,.6,.7,.8,.85,.9,.95],LAMS=[0,.3,.5,.6,.7,.8,.85,.9,.95,.99];
+const PAIRS=[];TAUS.forEach(t=>LAMS.forEach(l=>PAIRS.push({t,l})));
+PAIRS.sort((a,b)=>(b.t+b.l)-(a.t+a.l)||b.t-a.t);           // order fixed in advance (stands in for "lowest train risk first")
+// true extra-error rate grows from safest to cheapest; tokens fall
+PAIRS.forEach((p,i)=>{const x=i/79;p.rate=0.002+0.11*Math.pow(x,2.2);p.tok=8200-6900*(1-Math.exp(-i/24))/(1-Math.exp(-79/24))});
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+let seed=7;
+function lossesFor(n){const r=rng(seed*1000+n);return PAIRS.map(p=>{const m=n*p.rate,sd=Math.sqrt(n*p.rate*(1-p.rate));return Math.max(0,Math.round(m+gauss(r)*sd))})}
+
+/* ---------- state ---------- */
+const S={eps:.02,del:.10,nI:4};
+let C=null;
+function compute(){const n=NS[S.nI],k=kStar(n,S.eps,S.del),L=lossesFor(n);let f=L.findIndex(x=>x>k);if(f<0)f=80;
+  const passed=[...Array(f).keys()];const ship=passed.length?passed.reduce((a,b)=>PAIRS[b].tok<PAIRS[a].tok?b:a):-1;
+  const A=pmfArr(n,S.eps),G=pmfArr(n,S.eps/2);
+  return{n,k,L,f,ship,sneak:k>=0?cdfAt(A,k):0,good:k>=0?cdfAt(G,k):0,A,G,plain:S.eps*n}}
+
+/* ---------- tween helpers ---------- */
+function tweenNum(el,to,fmtF,dur=600){if(RM){el.textContent=fmtF(to);el._v=to;return}const from=el._v??to,t0=performance.now();el._v=to;cancelAnimationFrame(el._r);
+  (function s(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=fmtF(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(s)})(t0)}
+function flash(id){const c=$(id);c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),700)}
+
+/* ---------- luck chart (canvas, morphing) ---------- */
+const cv=$('#cv'),cx=cv.getContext('2d');const NPT=140;
+let cur=null,tgt=null,anim=0;
+function sampleCurve(){const n=C.n,meanA=n*S.eps,sd=Math.sqrt(n*S.eps*(1-S.eps));const xmax=Math.max(4,Math.ceil(meanA+4.2*sd));
+  const A=new Float64Array(NPT),G=new Float64Array(NPT);for(let i=0;i<NPT;i++){const x=Math.floor(i/(NPT-1)*xmax);A[i]=C.A[x]||0;G[i]=C.G[x]||0}
+  const ymax=Math.max(...A,...G)*1.12;return{A,G,xmax,ymax,k:C.k,plain:C.plain}}
+function lerpObj(a,b,e){const o={A:new Float64Array(NPT),G:new Float64Array(NPT)};for(let i=0;i<NPT;i++){o.A[i]=a.A[i]+(b.A[i]-a.A[i])*e;o.G[i]=a.G[i]+(b.G[i]-a.G[i])*e}
+  ['xmax','ymax','k','plain'].forEach(k=>o[k]=a[k]+(b[k]-a[k])*e);return o}
+function drawCurve(d){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+  const L=34,R=10,T=14,B=26,pw=W-L-R,ph=H-T-B,X=x=>L+x/d.xmax*pw,Y=y=>T+ph-y/d.ymax*ph;
+  cx.strokeStyle=css('--line');cx.lineWidth=1;cx.beginPath();cx.moveTo(L,T+ph);cx.lineTo(L+pw,T+ph);cx.stroke();
+  cx.fillStyle=css('--muted');cx.font='11px '+css('--mono');cx.textAlign='center';
+  const step=Math.max(1,Math.round(d.xmax/6/ (d.xmax>50?10:1))*(d.xmax>50?10:1));
+  for(let x=0;x<=d.xmax;x+=step)cx.fillText(Math.round(x),X(x),H-8);
+  cx.textAlign='left';cx.fillText('losses on '+fmt(C.n)+' questions →',L+4,T+2);
+  const path=(arr,close)=>{cx.beginPath();cx.moveTo(X(0),Y(0));for(let i=0;i<NPT;i++){cx.lineTo(X(i/(NPT-1)*d.xmax),Y(arr[i]))}if(close)cx.lineTo(X(d.xmax),Y(0));};
+  // risky, shaded part under the line
+  const kx=X(Math.max(-0.5,d.k)+0.5);
+  cx.save();cx.beginPath();cx.rect(L,T,Math.max(0,kx-L),ph);cx.clip();path(d.A,true);cx.fillStyle=hexA(css('--bad'),.55);cx.fill();cx.restore();
+  path(d.A,true);cx.fillStyle=hexA(css('--bad'),.14);cx.fill();path(d.A,false);cx.strokeStyle=css('--bad');cx.lineWidth=2;cx.stroke();
+  path(d.G,false);cx.strokeStyle=css('--ok');cx.lineWidth=2;cx.setLineDash([]);cx.stroke();
+  // plain line
+  const px=X(d.plain);cx.setLineDash([2,3]);cx.strokeStyle=css('--gold');cx.lineWidth=1.5;cx.beginPath();cx.moveTo(px,T+12);cx.lineTo(px,T+ph);cx.stroke();
+  cx.fillStyle=css('--gold');cx.textAlign='center';cx.fillText('ε×n',px,T+10);
+  // pass line
+  cx.setLineDash([6,4]);cx.strokeStyle=css('--violet');cx.lineWidth=2.5;cx.beginPath();cx.moveTo(kx,T);cx.lineTo(kx,T+ph);cx.stroke();cx.setLineDash([]);
+  cx.fillStyle=css('--violet');cx.font='600 12px '+css('--mono');cx.fillText(C.k>=0?'pass ≤ '+Math.round(d.k):'no line',Math.min(Math.max(kx,L+30),L+pw-30),T+ph+0-4-ph+24)}
+function hexA(h,a){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'}
+function animCurve(){const t=sampleCurve();if(!cur||RM){cur=t;drawCurve(cur);return}const from=cur,t0=performance.now();cancelAnimationFrame(anim);
+  (function s(ts){const k=Math.min(1,(ts-t0)/650),e=1-Math.pow(1-k,3);cur=lerpObj(from,t,e);cur.k=k<1?from.k+(t.k-from.k)*e:t.k;drawCurve(cur);if(k<1)anim=requestAnimationFrame(s);else cur=t})(t0)}
+
+/* ---------- strip ---------- */
+const barsEl=$('#bars');barsEl.innerHTML=PAIRS.map((p,i)=>'<div class="b" title="#'+(i+1)+' τ '+f2(p.t)+' λ '+f2(p.l)+'"><i></i></div>').join('');
+const bars=[...barsEl.children];let scanTok=0;
+function stripScale(){return Math.max(C.k*2.2,C.plain*1.6,8)}
+async function runStrip(){const t=++scanTok,top=stripScale(),k=C.k;
+  bars.forEach((b,i)=>{b.className='b';b.firstChild.style.height=Math.min(100,C.L[i]/top*100)+'%'});
+  $('#kl').style.bottom=(k>=0?Math.min(100,(k+.5)/top*100):0)+'%';$('#kl').style.opacity=k>=0?1:.3;$('#klS').textContent=k>=0?'pass ≤ '+k:'no pair can pass';
+  $('#el').style.bottom=Math.min(100,C.plain/top*100)+'%';
+  const tk=$('#ticker');tk.innerHTML='Testing from the safest pair…';
+  const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms));await sleep(250);
+  for(let i=0;i<80;i++){if(t!==scanTok)return;const b=bars[i],p=PAIRS[i];
+    if(i<C.f){b.classList.add('scan');await sleep(i<10?55:28);if(t!==scanTok)return;b.classList.remove('scan');b.classList.add('pass');tk.innerHTML='#'+(i+1)+' τ '+f2(p.t)+' · λ '+f2(p.l)+': <b>'+C.L[i]+'</b> ≤ '+k+' <span class="good">pass</span>'}
+    else if(i===C.f){b.classList.add('fail');tk.innerHTML='#'+(i+1)+' τ '+f2(p.t)+' · λ '+f2(p.l)+': <b>'+C.L[i]+'</b> '+(k>=0?'> '+k:'')+' <span class="badc">fail → stop</span>';await sleep(420)}
+    else b.classList.add('ign')}
+  if(t!==scanTok)return;
+  if(C.ship>=0){bars[C.ship].classList.add('ship');const p=PAIRS[C.ship];tk.innerHTML=C.f+' passed · shipped the cheapest: <b>#'+(C.ship+1)+' τ '+f2(p.t)+' · λ '+f2(p.l)+'</b> ('+C.L[C.ship]+' losses)';}
+  else tk.innerHTML='<span class="badc">No pair passed.</span> Raise ε or δ, or add questions.';
+  finishResult()}
+
+/* ---------- result cards ---------- */
+let shipped=null;
+function finishResult(){const has=C.ship>=0;shipped=has?PAIRS[C.ship]:null;
+  if(has){tweenNum($('#tauN'),shipped.t,f2);tweenNum($('#lamN'),shipped.l,f2);const sv=1-shipped.tok/8200;tweenNum($('#saved'),sv,x=>pc(x));$('#savedM').style.width=(sv*100)+'%';
+    tweenNum($('#trueErr'),shipped.rate,x=>pc(x,1));const ok=shipped.rate<=S.eps;$('#trueErr').className=ok?'good':'badc';
+    $('#pairSub').innerHTML='Pair #'+(C.ship+1)+' of 80 · '+C.L[C.ship]+' losses on '+fmt(C.n)+' (≤ '+C.k+')';
+    $('#resSub').textContent=ok?'Within the promise, as the test guaranteed (with probability ≥ '+pc(1-S.del)+').':'Bad luck: this happens in at most '+pc(S.del)+' of calibrations. That is exactly what δ allows.'}
+  else{$('#tauN').textContent='—';$('#lamN').textContent='—';$('#tauN')._v=null;$('#lamN')._v=null;$('#saved').textContent='0%';$('#savedM').style.width='0%';$('#trueErr').textContent='—';$('#trueErr').className='';
+    $('#pairSub').textContent='Nothing certified: the promise is too tight for '+fmt(C.n)+' questions.';$('#resSub').textContent='Fall back to full thinking, or log a decision to raise ε, δ or n.'}
+  flash('#cTest');flash('#cRes');startLive(true)}
+
+/* ---------- top cards ---------- */
+function renderTop(){const n=C.n;
+  $('#epsO').textContent=pc(S.eps,S.eps*100%1?1:0);$('#delO').textContent=pc(S.del);$('#nO').textContent=fmt(n);$('#promE').textContent=$('#epsO').textContent;
+  $('#sent').innerHTML='Promise: with <em>'+pc(1-S.del)+'</em> confidence, extra error ≤ <b>'+$('#epsO').textContent+'</b>.';
+  if(C.k>=0){tweenNum($('#kBig'),C.k,x=>'≤ '+Math.round(x));$('#kSub').textContent='losses out of '+fmt(n)}
+  else{$('#kBig').textContent='none';$('#kBig')._v=0;$('#kSub').textContent='even 0 losses is not proof enough'}
+  tweenNum($('#plain'),C.plain,x=>(x<10?x.toFixed(1):fmt(x)));
+  $('#kWhy').innerHTML=C.k>=0?'The highest line where a just-too-risky pair sneaks through ≤ δ of the time.':'With '+fmt(n)+' questions luck is too big. Add questions or loosen ε / δ.';
+  tweenNum($('#sneak'),C.sneak,x=>pc(x,1));$('#dAllow').textContent='≤ '+pc(S.del);tweenNum($('#goodP'),C.good,x=>pc(x));
+  $('#sneak').parentElement.className='chip '+(C.sneak<=S.del?'bad':'bad');
+  flash('#cLine')}
+
+/* ---------- live request ---------- */
+const CAPS=[1000,2000,4000,8000],CL=['1K','2K','4K','8K'];
+const QS=['How many divisors does 360 have?','15% of 80?','Probability two dice sum to 7?','Area of a 5-12-13 triangle?','Number of ways to seat 6 people at a round table?','Sum of the primes below 30?','Remainder of 2^100 divided by 7?','Integer solutions of x² + y² = 25?'];
+const lanes=$('#lanes');
+CAPS.forEach((c,i)=>{const t=document.createElement('div');t.className='ltick';t.style.left=((i+1)/4*100)+'%';t.innerHTML='<span>'+CL[i]+'</span>';lanes.appendChild(t)});
+const ros=CAPS.map((c,i)=>{const r=document.createElement('div');r.className='ro';r.style.left=((i+1)/4*100-6)+'%';lanes.appendChild(r);return r});
+let liveTok=0,qi=0;
+const sig=x=>1/(1+Math.exp(-x));
+async function startLive(reset){const t=++liveTok;const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+  while(t===liveTok){const r=rng(99+qi*31);const q=QS[qi%QS.length];qi++;
+    const tau=shipped?shipped.t:1,lam=shipped?shipped.l:1;
+    const need=Math.min(3,Math.floor(r()*4.2));       // index of the cap the question really needs
+    const g=CAPS.map((_,c)=>Math.min(.99,Math.max(.03,sig((c-need)*2.2+1.2+(r()-.5)*.8))));
+    $('#qt').textContent=q;
+    let start=g.findIndex(v=>v>=tau);if(start<0)start=3;if(!shipped)start=3;
+    $('#probe').innerHTML=g.map((v,c)=>'<div class="pb'+(v>=tau?' hit':'')+(c===start?' start':'')+'"><div class="c">'+CL[c]+'</div><div class="v">'+Math.round(v*100)+'%</div></div>').join('');
+    $('#lfill').style.transition='none';$('#lfill').style.width='0';ros.forEach(o=>{o.className='ro';o.textContent=''});$('#stamp').className='stamp';$('#ltok').textContent='';
+    $('#liveTag').textContent=shipped?'τ '+f2(tau)+' · λ '+f2(lam):'nothing shipped: full thinking';
+    await sleep(900);if(t!==liveTok)return;
+    let used=0,acc=null;
+    for(let c=start;c<4;c++){const right=c>=need?(r()>.06):(r()<.25);const conf=right?Math.min(.99,.78+r()*.2+(c-need)*.03):(.35+r()*.5);
+      $('#lfill').style.transition='width .9s cubic-bezier(.4,0,.2,1)';$('#lfill').style.width=((c+1)/4*100)+'%';await sleep(950);if(t!==liveTok)return;
+      used=CAPS[c];const o=ros[c];const ok=conf>=lam;o.textContent=(right?'✓':'✗')+' '+conf.toFixed(2)+(ok?' ≥ λ':' < λ');o.className='ro show '+(ok?(right?'acc':'wrong'):'more');
+      await sleep(650);if(t!==liveTok)return;
+      if(ok){acc={right,c};break}}
+    const st=$('#stamp');
+    if(acc){st.textContent=acc.right?'✓ Answer sent at '+CL[acc.c]:'Answer sent at '+CL[acc.c]+' (a rare miss, counted in ε)';st.className='stamp show '+(acc.right?'ok':'no')}
+    else{st.textContent='Not sure: answers “not confident”';st.className='stamp show no'}
+    const sv=1-used/8200;$('#ltok').innerHTML='Used about <b class="mono">'+fmt(used)+'</b> tokens · full thinking ≈ 8,200 · saved '+pc(Math.max(0,sv));
+    await sleep(2600)}}
+
+/* ---------- wiring ---------- */
+let deb=0;
+function update(){clearTimeout(deb);C=compute();renderTop();animCurve();deb=setTimeout(()=>{runStrip()},180)}
+function drawAll(){if(C){cur=null;animCurve()}}
+const eps=$('#eps'),del=$('#del'),nI=$('#n');
+eps.oninput=()=>{S.eps=+eps.value/100;update()};del.oninput=()=>{S.del=+del.value/100;update()};nI.oninput=()=>{S.nI=+nI.value;update()};
+$('#preset1').onclick=()=>{eps.value=2;del.value=10;nI.value=4;S.eps=.02;S.del=.1;S.nI=4;update()};
+$('#preset2').onclick=()=>{eps.value=30;del.value=10;nI.value=0;S.eps=.3;S.del=.1;S.nI=0;update()};
+addEventListener('resize',()=>{if(cur)drawCurve(cur)});
+let saved=null;try{saved=localStorage.getItem('tb-theme')}catch(e){}
+document.documentElement.dataset.theme=saved==='light'?'light':'dark';$('#theme').textContent=saved==='light'?'☾ Dark':'☀ Light';
+update();
+window.__lab={S,compute,update};
+})();
+</script>
+<script>
+/* Fit to the frame: scale the whole page so it fills the frame's width and height, with no scrolling.
+   flow = a normal page (the body is measured); app = a full-height app (#app is sized to the frame). */
+(()=>{'use strict';
+const MODE='flow';
+const R=document.documentElement,B=document.body,T=MODE==='app'?document.getElementById('app'):B;
+if(!T)return;
+R.style.overflow='hidden';B.style.overflow='hidden';if(MODE==='flow'){B.style.minHeight='0';B.style.margin='0'}
+T.style.transformOrigin='0 0';
+let SC=null;
+const scrollers=()=>{if(MODE==='app')return [...T.querySelectorAll('.scene.on,.side')];
+  if(!SC)SC=[...T.querySelectorAll('*')].filter(e=>{const c=getComputedStyle(e);return /auto|scroll/.test(c.overflowX+' '+c.overflowY)});
+  return SC.filter(e=>e.offsetParent!==null)};
+function fits(s,W,H){
+  T.style.width=(W/s)+'px';if(MODE==='app')T.style.height=(H/s)+'px';
+  if(MODE==='flow'?T.scrollHeight*s>H+.5:T.scrollHeight>T.clientHeight+1)return false;
+  for(const e of scrollers())if(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)return false;
+  return true}
+let busy=false,last=0,raf=0;
+function fit(){if(busy)return;busy=true;
+  const W=innerWidth,H=innerHeight;T.style.transform='none';
+  let lo=.3,hi=2.2,best=lo;
+  for(let i=0;i<14;i++){const s=(lo+hi)/2;if(fits(s,W,H)){best=s;lo=s}else hi=s}
+  fits(best,W,H);T.style.transform='scale('+best.toFixed(4)+')';
+  if(scrollX||scrollY)scrollTo(0,0);
+  const changed=Math.abs(best-last)>.001;last=best;
+  if(changed&&MODE==='flow')dispatchEvent(new Event('resize'));   /* lets canvas charts redraw at the new size */
+  busy=false}
+const req=()=>{if(busy)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(fit)};
+addEventListener('resize',req);
+addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});
+addEventListener('load',req);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(req);
+if(MODE==='flow'){new ResizeObserver(req).observe(T)}
+else{
+  const mo=new MutationObserver(req);
+  document.querySelectorAll('.scene').forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));
+  new MutationObserver(req).observe(T,{childList:true,subtree:true});
+  document.addEventListener('animationend',e=>{if(e.target.classList&&e.target.classList.contains('st'))req()});
+  document.addEventListener('transitionend',e=>{if(e.target.classList&&e.target.classList.contains('scene'))req()});
+}
+fit();
+})();
+</script>
+</body>
+</html>

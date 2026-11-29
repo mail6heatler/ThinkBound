@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThinkBound · Inside calibration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1319;--paper:#171c24;--fg:#e3e8f0;--muted:#98a2b3;--line:#384151;--soft:#222936;--accent:#6aa8f5;--hi:#1d3557;--wash:#152337;--ok:#5cc48a;--okbg:#173326;--bad:#f08a74;--badbg:#3a1d18;--gold:#e3b057;--goldbg:#3a2d14;--violet:#b597ef;--violetbg:#2a2140;--onacc:#0f1319;color-scheme:dark;
+  --serif:"Source Serif 4",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme="light"]{--bg:#f4f6f9;--paper:#ffffff;--fg:#18202e;--muted:#5a6476;--line:#c3cad6;--soft:#e7ebf1;--accent:#1d63c4;--hi:#dceafc;--wash:#e9f1fb;--ok:#23804b;--okbg:#e2f3e8;--bad:#c2412b;--badbg:#fbe8e4;--gold:#b7791f;--goldbg:#fbf1dd;--violet:#6d47b5;--violetbg:#efe8fb;--onacc:#ffffff;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);padding:12px 14px 20px;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono)}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--soft);display:grid;place-items:center;flex:none}
+h1{font-family:var(--serif);font-size:21px;font-weight:700}h1 span{color:var(--accent)}
+.sub{font-size:12.5px;color:var(--muted);line-height:1.45}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 12px;font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}.seg button{border:0;background:transparent;border-radius:8px;padding:4px 9px;font-size:12.5px;color:var(--muted)}.seg button.on{background:var(--paper);color:var(--accent)}
+.tk{animation:tk 3.6s cubic-bezier(.3,.7,.3,1) infinite;opacity:0}.t2{animation-delay:.3s}.t3{animation-delay:.6s}
+@keyframes tk{0%{transform:translateX(-6px);opacity:0}10%{opacity:1}35%,80%{transform:translateX(var(--x));opacity:1}95%,100%{transform:translateX(var(--x));opacity:0}}
+.brk{animation:brk 3.6s ease infinite}@keyframes brk{0%,40%{transform:translateX(5px)}52%{transform:translateX(-1px)}58%,82%{transform:translateX(0)}100%{transform:translateX(5px)}}
+
+.stages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stg{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 11px;display:flex;gap:10px;align-items:center;transition:all .3s;cursor:pointer;text-align:left}
+.stg .n{width:26px;height:26px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:13px;flex:none;color:var(--muted)}
+.stg b{font-size:13.5px;font-weight:600;display:block}.stg span{font-size:11.5px;color:var(--muted)}
+.stg.on{border-color:var(--accent);background:var(--wash)}.stg.on .n{background:var(--accent);color:var(--onacc)}
+.stg.done .n{background:var(--okbg);color:var(--ok)}
+.ctlbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.ctlbar input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+.stepn{font-size:12.5px;color:var(--muted);min-width:70px;text-align:right}
+#next{padding:8px 18px;font-size:14.5px}
+.btn:disabled{opacity:.4;cursor:default}
+.viewing{font-size:12px;color:var(--gold);margin-left:8px}
+.narr{background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.5;margin-bottom:10px;min-height:48px}
+.narr b{color:var(--accent)}.narr em{font-style:normal;color:var(--violet);font-weight:600}
+
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:10px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.kick{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tw{overflow-x:auto}
+table{border-collapse:separate;border-spacing:0 3px;width:100%;font-size:12.5px;min-width:720px}
+th{font-family:var(--mono);font-size:10.5px;color:var(--muted);font-weight:600;padding:2px 4px;text-align:center}
+th.grp{font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+td{background:var(--soft);padding:5px 4px;text-align:center;font-family:var(--mono);transition:background .25s,box-shadow .25s,color .25s}
+td:first-child{border-radius:8px 0 0 8px}td:last-child{border-radius:0 8px 8px 0}
+td.q{text-align:left;font-family:var(--sans);white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+td.q i{font-style:normal;font-family:var(--mono);color:var(--muted);margin-right:6px}
+td.sep{background:transparent;width:6px;padding:0}
+td.g{color:transparent}td.g.on{color:var(--fg)}
+td.g.hit{background:var(--okbg);color:var(--ok)}
+td.g.start{box-shadow:inset 0 0 0 2px var(--accent)}
+td.r{color:var(--muted)}td.r.y{color:var(--ok)}td.r.x{color:var(--bad)}
+td.r.look{box-shadow:inset 0 0 0 2px var(--gold);background:var(--goldbg)}
+td.r.acc{box-shadow:inset 0 0 0 2px var(--ok);background:var(--okbg)}
+td.r.accw{box-shadow:inset 0 0 0 2px var(--bad);background:var(--badbg)}
+td.out{min-width:84px;font-family:var(--sans);font-size:12px}
+tr.cur td{background:var(--hi)}
+tr.cur td.r.look{background:var(--goldbg)}
+.loss{color:var(--bad);font-weight:600}.nol{color:var(--muted)}
+.probe{position:relative;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent)}
+
+.rp .big{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pill{font-family:var(--mono);font-weight:600;border-radius:8px;padding:3px 9px;background:var(--hi);color:var(--accent)}
+.pill.v{background:var(--violetbg);color:var(--violet)}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.tl{background:var(--soft);border-radius:10px;padding:7px 9px}.tl span{font-size:11.5px;color:var(--muted)}.tl b{display:block;font-family:var(--mono);font-size:19px}
+.pg{display:grid;grid-template-columns:58px repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.pg .h{font-family:var(--mono);font-size:11.5px;color:var(--muted);display:grid;place-items:center}
+.pc{border-radius:10px;border:2px solid transparent;background:var(--soft);padding:6px 4px;text-align:center;transition:all .3s;cursor:pointer}
+.pc b{display:block;font-family:var(--mono);font-size:15px}.pc span{font-size:11px;color:var(--muted)}
+.pc.now{border-color:var(--accent)}
+.pc.l0{background:var(--okbg)}.pc.l1{background:var(--goldbg)}.pc.l2{background:var(--badbg)}
+.pc.pass{border-color:var(--ok)}.pc.fail{border-color:var(--bad)}.pc.ign{opacity:.4}.pc.ship{border-color:var(--accent);box-shadow:0 0 0 3px var(--hi)}
+.line{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:13px}
+.order{display:grid;gap:4px;margin-top:6px}
+.or{display:grid;grid-template-columns:26px minmax(0,1fr) 80px 74px;gap:6px;align-items:center;font-size:12.5px;background:var(--soft);border-radius:8px;padding:4px 8px;transition:all .3s}
+.or .i{font-family:var(--mono);color:var(--muted)}.or .p{font-family:var(--mono)}.or .s{font-weight:600;text-align:right}
+.or.pass{background:var(--okbg)}.or.pass .s{color:var(--ok)}.or.fail{background:var(--badbg)}.or.fail .s{color:var(--bad)}.or.ign{opacity:.35}.or.ship{box-shadow:inset 0 0 0 2px var(--accent)}
+.foot{font-size:11.5px;color:var(--muted);margin-top:8px}
+/* pass-line chart (shared by the calibration boards) */
+.plc{display:grid;gap:8px}
+.plc-cap{font-size:12.5px;line-height:1.45;color:var(--muted)}
+.plc-cap b{color:var(--fg)}
+.plc-wrap{position:relative;height:var(--plc-h,190px)}
+.plc-bars{position:absolute;left:0;right:0;top:34px;bottom:34px;display:flex;align-items:flex-end;gap:var(--plc-gap,4px)}
+.plc-b{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.plc-b i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--line);height:0;transition:height .55s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .3s}
+.plc-b.on i{background:var(--violet)}
+.plc-b.hl i{box-shadow:0 0 0 2px var(--gold)}
+.plc-b .v{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap;transition:bottom .55s cubic-bezier(.2,.8,.2,1),color .3s}
+.plc-b.on .v{color:var(--violet);font-weight:600}
+.plc-b.hl .v{color:var(--gold);font-weight:600}
+.plc-b .k{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.plc-g{position:absolute;bottom:0;left:15%;right:15%;border:1.5px dashed var(--bad);border-bottom:0;border-radius:4px 4px 0 0;height:0;opacity:0;transition:height .55s cubic-bezier(.2,.8,.2,1),opacity .3s;pointer-events:none}
+.plc.ghost .plc-g{opacity:.9}
+.plc-t{position:absolute;top:0;bottom:34px;border-left:2px dashed var(--violet);transition:left .45s cubic-bezier(.2,.8,.2,1),opacity .3s;pointer-events:none;z-index:2}
+.plc-t span{position:absolute;top:0;left:4px;background:var(--violetbg);color:var(--violet);font-family:var(--mono);font-size:11px;font-weight:600;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.plc-t.flip span{left:auto;right:4px}
+.plc-ax{position:absolute;right:0;bottom:0;font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+.plc-sum{display:grid;gap:5px}
+.plc-st{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;flex-wrap:wrap}
+.plc-st b{font-family:var(--mono);font-size:17px}
+.plc-st .ok{color:var(--ok)}.plc-st .no{color:var(--bad)}
+.plc-m{height:12px;border-radius:6px;background:var(--soft);position:relative;overflow:visible}
+.plc-m>i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--bad);width:0;transition:width .55s cubic-bezier(.2,.8,.2,1),background .3s}
+.plc-m.ok>i{background:var(--ok)}
+.plc-d{position:absolute;top:-4px;bottom:-4px;border-left:2px solid var(--fg);transition:left .45s}
+.plc-d span{position:absolute;top:15px;left:-14px;font-family:var(--mono);font-size:10.5px;color:var(--fg);white-space:nowrap}
+.plc-mx{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:12px}
+.plc-tb{width:100%;border-collapse:collapse;font-size:12px;min-width:0}
+.plc-tb th{font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:600;text-align:right;padding:3px 6px;border-bottom:1px solid var(--line);background:transparent}
+.plc-tb td{font-family:var(--mono);text-align:right;padding:3px 6px;background:transparent;border-radius:0}
+.plc-tb th:first-child,.plc-tb td:first-child{text-align:left}
+.plc-tb tr.hl td{color:var(--gold)}
+.plc-tb tr.tot td{border-top:1px solid var(--line);font-weight:600;color:var(--violet)}
+.plc-f{font-family:var(--mono);font-size:12px;background:var(--soft);border-radius:8px;padding:6px 9px;line-height:1.5;overflow-x:auto;white-space:nowrap}
+.plc-f em{font-style:normal;color:var(--accent)}
+.plc-ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.plc-ctl button{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:3px 10px;font-size:13px;font-weight:600}
+.plc-ctl button:hover{border-color:var(--accent)}
+.plc-ctl b{font-family:var(--mono);color:var(--violet);min-width:44px;text-align:center}
+@media (max-width:1000px){.main{grid-template-columns:1fr}.stages{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.tk{opacity:1}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="sub">Press Next (or →) to move one small step at a time. How the trained probe and the saved calibration file turn into losses, a pass line, and the final τ and λ.</div></div>
+  <span class="sp"></span>
+  <button class="btn" id="theme">☀ Light</button>
+</header>
+
+<div class="stages" id="stages">
+  <button class="stg" data-st="0"><span class="n">1</span><div><b>Probe reads the file</b><span>writes 4 guesses per question</span></div></button>
+  <button class="stg" data-st="1"><span class="n">2</span><div><b>Replay every pair</b><span>τ picks start · λ accepts · count losses</span></div></button>
+  <button class="stg" data-st="2"><span class="n">3</span><div><b>ε + δ + n → pass line</b><span>how many losses are allowed</span></div></button>
+  <button class="stg" data-st="3"><span class="n">4</span><div><b>Strict test</b><span>in order · stop at first fail · ship cheapest</span></div></button>
+</div>
+<div class="ctlbar">
+  <button class="btn" id="prev" aria-label="Previous step">◀ Back</button>
+  <button class="btn pri" id="next" aria-label="Next step">Next ▶</button>
+  <button class="btn" id="auto" aria-label="Auto play">▶ Auto</button>
+  <div class="seg" id="spd" aria-label="Auto speed"><button data-s="4000">Slow</button><button data-s="2500" class="on">Normal</button><button data-s="1200">Fast</button></div>
+  <input type="range" id="scrub" min="0" max="1" value="0" step="1" aria-label="Timeline">
+  <span class="mono stepn" id="stepn">1 / 1</span>
+  <button class="btn" id="restart" aria-label="Back to the start">↺</button>
+</div>
+<div class="narr" id="narr" aria-live="polite"></div>
+
+<div class="main">
+  <div class="card">
+    <div class="kick"><span>The calibration file (saved once from the big run) · 12 questions</span><span class="probe" id="probeTag"></span></div>
+    <div class="tw"><table id="tbl"></table></div>
+    <div class="foot">Probe columns: chance of a right answer if we stop at that budget. Saved read-out columns: the forced answer at that budget, ✓/✗ by the answer key, and its confidence. Full: the 16K run, ✓/✗ by the answer key.</div>
+  </div>
+  <div style="display:grid;gap:10px">
+    <div class="card rp">
+      <div class="kick"><span>Replaying this pair</span><span id="pairIdx"></span></div>
+      <div class="big"><span class="pill" id="pT">τ —</span><span class="pill" id="pL">λ —</span><span class="sub" id="pDesc"></span></div>
+      <div class="tally"><div class="tl"><span>losses</span><b id="tLoss" class="loss">0</b></div><div class="tl"><span>tokens used</span><b id="tTok">0</b></div><div class="tl"><span>rows done</span><b id="tRows">0/12</b></div></div>
+    </div>
+    <div class="card">
+      <div class="kick"><span>All pairs: losses on the 12 questions</span><span>tap one to replay it</span></div>
+      <div class="pg" id="pg"></div>
+      <div class="sub" style="margin-top:6px">Toy grid: 3 τ × 3 λ = 9 pairs. The real project uses 8 × 10 = 80.</div>
+    </div>
+    <div class="card" id="plcCard" hidden>
+      <div class="kick"><span>How the pass line is found: the bad-coin chart</span><span>ε 30% · δ 10% · n 12</span></div>
+      <div id="plcEl"></div>
+    </div>
+    <div class="card" id="testCard">
+      <div class="kick"><span>Pass line and strict test</span><span>ε 30% · δ 10% · n 12</span></div>
+      <div class="line"><span>plain counting ε × n = <b class="mono">3.6</b></span><span>→ pass line</span><span class="pill v" id="kPill">≤ ?</span></div>
+      <div class="sub" id="kWhy" style="margin-top:4px"></div>
+      <div class="order" id="order"></div>
+    </div>
+  </div>
+</div>
+<p class="foot">Toy file with made-up numbers (only 12 questions, so ε is a loose 30%). The steps are exactly the ThinkBound method: probe trained on the train pile only; every pair replayed on the saved calibration file with no new model runs; a loss = full run right and the pair not right; exact binomial pass line; pairs tested in an order fixed on the train pile; stop at the first fail; ship the cheapest pair that passed.</p>
+
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- pass-line chart: the "bad coin" binomial, shared by the calibration boards ---------- */
+const PLC=(()=>{
+  const lpmf=(n,e,kmax)=>{const a=new Float64Array(kmax+1);let lp=n*Math.log1p(-e);a[0]=lp;const r=Math.log(e)-Math.log1p(-e);
+    for(let k=0;k<kmax;k++){lp+=Math.log((n-k)/(k+1))+r;a[k+1]=lp}return a};
+  const cdf=(n,e,t)=>{if(t<0)return 0;const a=lpmf(n,e,Math.min(n,t));let s=0;for(let k=0;k<a.length;k++)s+=Math.exp(a[k]);return Math.min(1,s)};
+  const kStar=(n,e,d)=>{const a=lpmf(n,e,n);let s=0,k=-1;for(let i=0;i<=n;i++){s+=Math.exp(a[i]);if(s<=d)k=i;else break}return k};
+  const pct=x=>x<0.0005?'<0.1%':(x*100).toFixed(1)+'%';
+  const sup=s=>String(s).replace(/[-0-9]/g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+  const sci=(lg10,int)=>{if(lg10<6&&int)return Math.round(Math.pow(10,lg10)).toLocaleString('en-US');if(lg10>-3&&lg10<6)return Math.pow(10,lg10).toPrecision(3);
+    const ex=Math.floor(lg10),m=Math.pow(10,lg10-ex);return m.toFixed(1)+'×10'+sup(ex)};
+  const lchoose=(n,k)=>{let s=0;for(let i=0;i<k;i++)s+=Math.log((n-i)/(i+1));return s};
+  const f1=x=>{const s=String(+x.toFixed(4));return s};
+  function mount(el,opts){opts=opts||{};
+    el.classList.add('plc');
+    el.innerHTML='<div class="plc-cap"></div><div class="plc-wrap"><div class="plc-bars"></div><div class="plc-t"><span></span></div><div class="plc-ax">losses on the n questions →</div></div>'+
+      '<div class="plc-sum"><div class="plc-st"><span class="plc-sl"></span><b class="plc-sv"></b></div><div class="plc-m"><i></i><div class="plc-d"><span></span></div></div><div class="plc-mx"><span>0%</span><span class="plc-mmax"></span></div></div>'+
+      '<div class="plc-f"></div><div class="plc-tw"></div>'+(opts.ctl?'<div class="plc-ctl">Try a line yourself: <button type="button" data-d="-1" aria-label="Lower the line">−</button><b class="plc-tv"></b><button type="button" data-d="1" aria-label="Raise the line">+</button><button type="button" data-d="0">use the pass line</button></div>':'');
+    const q=s=>el.querySelector(s),bars=q('.plc-bars');let built=-1,builtN=-1,last=null;
+    if(opts.ctl)q('.plc-ctl').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||!last)return;const d=+b.dataset.d;
+      const k=kStar(last.n,last.eps,last.delta),t=d===0?k:Math.max(0,Math.min(last.n,(last.t==null?k:last.t)+d));opts.onT&&opts.onT(d===0?null:t)});
+    function set(st){last=st;const n=st.n,e=st.eps,d=st.delta,t=st.t,shade=st.shade==null?t:st.shade;
+      const mean=n*e,sd=Math.sqrt(n*e*(1-e));
+      let kmax=n<=20?n:Math.min(n,Math.max((t==null?0:t)+4,Math.ceil(mean+3.6*sd)));
+      if(st.ghost!=null&&n<=20)kmax=n;
+      const cnt=kmax+1,a=lpmf(n,e,kmax),g=st.ghost!=null?lpmf(n,st.ghost,kmax):null;
+      let mx=0;for(let k=0;k<cnt;k++){mx=Math.max(mx,Math.exp(a[k]));if(g)mx=Math.max(mx,Math.exp(g[k]))}
+      if(built!==cnt||builtN!==n){let h='';for(let k=0;k<cnt;k++)h+='<div class="plc-b"><div class="plc-g"></div><i></i><span class="v"></span><span class="k"></span></div>';bars.innerHTML=h;built=cnt;builtN=n;
+        el.style.setProperty('--plc-gap',cnt>40?'1px':cnt>20?'2px':'4px')}
+      const many=cnt>16,step=many?Math.ceil(cnt/12):1;
+      [...bars.children].forEach((b,k)=>{const p=Math.exp(a[k]),hp=p/mx*100,on=shade!=null&&k<=shade;
+        b.className='plc-b'+(on?' on':'')+(st.hl===k?' hl':'');b.querySelector('i').style.height=hp.toFixed(2)+'%';
+        const v=b.querySelector('.v');const showV=(!many&&p>=0.005)||st.hl===k||k===shade||(on&&!many);v.textContent=showV?pct(p):'';v.style.bottom='calc('+hp.toFixed(2)+'% + 2px)';
+        b.querySelector('.k').textContent=(k%step===0||k===t)?k:'';
+        const gg=b.querySelector('.plc-g');gg.style.height=g?(Math.exp(g[k])/mx*100).toFixed(2)+'%':'0'});
+      el.classList.toggle('ghost',!!g);
+      const tl=q('.plc-t');if(t==null){tl.style.opacity=0}else{tl.style.opacity=1;const G=cnt>40?1:cnt>20?2:4;
+        tl.style.left='calc((100% + '+G+'px) * '+(Math.min(t,kmax)+1)+' / '+cnt+' - '+(G/2+1)+'px)';tl.querySelector('span').textContent='line ≤ '+t;tl.classList.toggle('flip',(t+1)/cnt>.62)}
+      q('.plc-cap').innerHTML=st.cap!=null?st.cap:'A pair that is <b>just too risky</b>: it truly loses <b>'+f1(e*100)+'%</b> of the time (that is ε). Each bar is the chance that it shows exactly <b>k</b> losses on <b>n = '+n.toLocaleString('en-US')+'</b> questions'+(g?'. Red dashed outline: an even worse pair ('+f1(st.ghost*100)+'%).':'.');
+      const sum=shade==null?0:cdf(n,e,shade),full=t!=null&&shade===t,okk=sum<=d;
+      q('.plc-sl').innerHTML=shade==null?'Pick a line to see the sneak-in chance':full?'Line ≤ '+t+': chance this risky pair still passes (violet bars added up)':'Adding the violet bars, 0 to '+shade+' losses:';
+      const sv=q('.plc-sv');sv.className='plc-sv'+(full?(okk?' ok':' no'):'');sv.textContent=shade==null?'—':pct(sum)+(full?(okk?' ≤ δ '+f1(d*100)+'% ✓':' > δ '+f1(d*100)+'% ✗'):'');
+      const top=Math.max(d*2.5,sum)>0.5?1:Math.max(d*2.5,sum)>0.25?0.5:0.25;
+      const m=q('.plc-m');m.classList.toggle('ok',full&&okk);m.querySelector('i').style.width=(sum/top*100).toFixed(2)+'%';
+      const dd=q('.plc-d');dd.style.left=(d/top*100).toFixed(2)+'%';dd.querySelector('span').textContent='δ '+f1(d*100)+'%';q('.plc-mmax').textContent=(top*100)+'%';
+      const E=f1(e),E1=f1(1-e);
+      q('.plc-f').innerHTML=st.table===false?'':'chance of exactly k losses = <em>C('+n+', k)</em> × '+E+'<sup>k</sup> × '+E1+'<sup>'+n+'−k</sup>';
+      q('.plc-f').hidden=st.table===false;
+      let tb='';if(st.table!==false&&shade!=null){if(shade<=7){tb='<table class="plc-tb"><tr><th>k losses</th><th>ways C('+n+',k)</th><th>'+E+'<sup>k</sup> × '+E1+'<sup>'+n+'−k</sup></th><th>chance</th></tr>';
+          for(let k=0;k<=shade;k++){const lc=lchoose(n,k),lr=k*Math.log(e)+(n-k)*Math.log1p(-e);tb+='<tr'+(st.hl===k?' class="hl"':'')+'><td>'+k+'</td><td>'+sci(lc/Math.LN10,true)+'</td><td>'+sci(lr/Math.LN10)+'</td><td>'+pct(Math.exp(lc+lr))+'</td></tr>'}
+          tb+='<tr class="tot"><td colspan="3">0 to '+shade+' losses, added up</td><td>'+pct(sum)+'</td></tr></table>'}
+        else tb='<div class="plc-f">add up k = 0 … '+shade+': '+(shade+1)+' bars → <b>'+pct(sum)+'</b></div>'}
+      q('.plc-tw').innerHTML=tb;
+      if(opts.ctl)q('.plc-tv').textContent=t==null?'—':'≤ '+t}
+    return{set}}
+  return{mount,kStar,cdf,pct}})();
+
+const fmt=n=>Math.round(n).toLocaleString('en-US'),f2=x=>x.toFixed(2);
+/* theme */
+let th='dark';try{th=localStorage.getItem('tb-theme')==='light'?'light':'dark'}catch(e){}
+function setTheme(m){th=m;document.documentElement.dataset.theme=m;$('#theme').textContent=m==='dark'?'☀ Light':'☾ Dark';try{localStorage.setItem('tb-theme',m)}catch(e){}}
+setTheme(th);$('#theme').onclick=()=>setTheme(th==='dark'?'light':'dark');
+
+/* ---------- the calibration file (toy) ---------- */
+const CAPS=[1000,2000,4000,8000],CL=['1K','2K','4K','8K'];
+const Q=[
+ {q:'15% of 80?',L:900,fin:[1,.97],ro:[],g:[.95,.97,.98,.99]},
+ {q:'Solve 2x + 3 = 11',L:1400,fin:[1,.96],ro:[[1,.82]],g:[.85,.95,.97,.98]},
+ {q:'Train-speed puzzle',L:1800,fin:[1,.93],ro:[[0,.66]],g:[.70,.90,.94,.96]},
+ {q:'Triangle area',L:2600,fin:[1,.96],ro:[[0,.85],[0,.70]],g:[.60,.80,.90,.93]},
+ {q:'Sum of primes < 30',L:3000,fin:[1,.95],ro:[[0,.50],[1,.78]],g:[.40,.72,.90,.95]},
+ {q:'Circle chord length',L:4500,fin:[1,.94],ro:[[0,.35],[1,.62],[1,.88]],g:[.30,.50,.75,.90]},
+ {q:'Divisors of 360?',L:5200,fin:[1,.97],ro:[[0,.40],[0,.55],[1,.91]],g:[.30,.55,.82,.93]},
+ {q:'Two-dice probability',L:7000,fin:[1,.93],ro:[[0,.30],[0,.45],[0,.82]],g:[.20,.35,.60,.85]},
+ {q:'Olympiad counting',L:7600,fin:[1,.92],ro:[[0,.20],[0,.30],[0,.50]],g:[.10,.20,.35,.55]},
+ {q:'Hard proof',L:16000,fin:[0,.60],ro:[[0,.20],[0,.30],[0,.40],[0,.60]],g:[.05,.10,.20,.30]},
+ {q:'2^100 mod 7',L:2200,fin:[1,.95],ro:[[0,.72],[1,.81]],g:[.55,.78,.90,.94]},
+ {q:'Seat 6 at a round table',L:1200,fin:[1,.94],ro:[[0,.58]],g:[.65,.90,.95,.97]}];
+const readAt=(x,i)=>CAPS[i]>=x.L?x.fin:x.ro[i];
+const startOf=(x,tau)=>{const s=x.g.findIndex(v=>v>=tau);return s<0?3:s};
+function run(x,tau,lam){const s=startOf(x,tau);let reads=0;const steps=[];
+  for(let i=s;i<4;i++){const [ok,c]=readAt(x,i);reads++;const done=CAPS[i]>=x.L;
+    if(c>=lam){steps.push({i,ok,c,acc:true});return{s,steps,out:ok?'r':'w',tok:Math.min(CAPS[i],x.L)+30*reads}}
+    steps.push({i,ok,c,acc:false});if(done)return{s,steps,out:'n',tok:x.L+30*reads}}
+  return{s,steps,out:'n',tok:Math.min(8000,x.L)+30*reads}}
+const TAUS=[.5,.7,.9],LAMS=[.6,.8,.9];
+const PAIRS=[];TAUS.forEach(t=>LAMS.forEach(l=>{const rs=Q.map(x=>{const r=run(x,t,l);r.loss=x.fin[0]===1&&r.out!=='r';return r});PAIRS.push({t,l,rs,loss:rs.filter(r=>r.loss).length,tok:rs.reduce((a,r)=>a+r.tok,0)})}));
+const FULL=Q.reduce((a,x)=>a+x.L,0);
+const ORDER=PAIRS.slice().sort((a,b)=>b.tok-a.tok||b.l-a.l);   // fixed beforehand (stands in for the train-pile order)
+const N=Q.length,EPS=.30,DEL=.10;
+function kStar(n,e,d){let pmf=Math.pow(1-e,n),c=pmf,k=-1;if(c<=d)k=0;for(let i=0;i<n;i++){pmf=pmf*(n-i)/(i+1)*e/(1-e);c+=pmf;if(c<=d)k=i+1;else break}return k}
+function cdf(n,e,k){let pmf=Math.pow(1-e,n),c=pmf;for(let i=0;i<k;i++){pmf=pmf*(n-i)/(i+1)*e/(1-e);c+=pmf}return c}
+const K=kStar(N,EPS,DEL);
+
+/* ---------- table ---------- */
+function buildTable(){let h='<tr><th></th><th></th><th class="grp" colspan="4" style="color:var(--accent)">probe guesses</th><th></th><th class="grp" colspan="4" style="color:var(--gold)">saved read-outs</th><th></th><th class="grp">full 16K</th><th class="grp">this pair</th></tr>';
+  h+='<tr><th>#</th><th style="text-align:left">question</th>'+CL.map(c=>'<th>'+c+'</th>').join('')+'<th></th>'+CL.map(c=>'<th>'+c+'</th>').join('')+'<th></th><th></th><th></th></tr>';
+  Q.forEach((x,r)=>{h+='<tr id="r'+r+'"><td class="mono" style="color:var(--muted)">'+(r+1)+'</td><td class="q" title="'+x.q+'">'+x.q+'</td>';
+    x.g.forEach((v,c)=>h+='<td class="g" id="g'+r+'_'+c+'">'+Math.round(v*100)+'%</td>');h+='<td class="sep"></td>';
+    CAPS.forEach((_,c)=>{const v=readAt(x,c);h+='<td class="r '+(v[0]?'y':'x')+'" id="o'+r+'_'+c+'">'+(v[0]?'✓':'✗')+' '+v[1].toFixed(2).slice(1)+'</td>'});
+    h+='<td class="sep"></td><td style="color:'+(x.fin[0]?'var(--ok)':'var(--bad)')+'">'+(x.fin[0]?'✓':'✗')+'</td><td class="out" id="u'+r+'"></td></tr>'});
+  $('#tbl').innerHTML=h}
+buildTable();
+const pgEl=$('#pg');
+function buildGrid(){let h='<div></div>'+LAMS.map(l=>'<div class="h">λ '+f2(l)+'</div>').join('');
+  TAUS.forEach(t=>{h+='<div class="h">τ '+f2(t)+'</div>';LAMS.forEach(l=>{const i=PAIRS.findIndex(p=>p.t===t&&p.l===l);h+='<button class="pc" id="pc'+i+'" data-i="'+i+'"><b>—</b><span>not run</span></button>'})});pgEl.innerHTML=h}
+buildGrid();
+function buildOrder(){$('#order').innerHTML=ORDER.map((p,k)=>'<div class="or" id="or'+k+'"><span class="i">#'+(k+1)+'</span><span class="p">τ '+f2(p.t)+' · λ '+f2(p.l)+'</span><span class="mono" style="text-align:right;white-space:nowrap">'+p.loss+' loss'+(p.loss===1?'':'es')+'</span><span class="s"></span></div>').join('')}
+
+/* ---------- step engine: every small action is one step; state is rebuilt from the steps ---------- */
+const FIRST=PAIRS.findIndex(p=>p.t===.7&&p.l===.6);
+const pctx=x=>(x*100).toFixed(1)+'%';
+const STEPS=[];
+const add=(stage,narr,fn)=>STEPS.push({stage,narr,fn:fn||(()=>{})});
+const blankRows=()=>Q.map(()=>({start:false,looks:0,done:false}));
+function init(){return{probe:0,curRow:-1,pair:null,rows:blankRows(),look:null,tally:{loss:0,tok:0,rows:0},grid:new Set(),kTry:null,kFinal:null,test:-1,ship:false,showOrder:false,plc:null}}
+
+/* stage 1: probe */
+add(0,'This is the <b>calibration file</b>: 12 questions that ran <b>once</b>. For each we saved a forced answer at 1K, 2K, 4K and 8K (✓/✗ by the answer key, plus its confidence) and the full 16K result. The blue probe columns are still empty.');
+add(0,'The probe was trained earlier on the <em>train</em> pile. Now it reads each calibration question. It sees <b>only the question</b>: no answers, no thinking.');
+Q.forEach((x,r)=>add(0,'Row '+(r+1)+', <b>'+x.q+'</b>: the probe writes its four guesses, the chance of a right answer if we stop at 1K, 2K, 4K, 8K: <b>'+x.g.map(v=>Math.round(v*100)+'%').join(', ')+'</b>.',S=>{S.probe=r+1;S.curRow=r}));
+add(0,'The probe is <b>done</b>. It does <b>not</b> choose τ or λ. It only filled the blue columns. Everything from here is just reading this table.',S=>{S.curRow=-1});
+
+/* stage 2: replay the first pair slowly */
+{const p=PAIRS[FIRST];
+ add(1,'Now pick one candidate pair and <b>replay</b> it on every row, using only the saved table. No model runs again. First pair: <b>τ = '+f2(p.t)+'</b> (start rule) and <b>λ = '+f2(p.l)+'</b> (trust rule).',S=>{S.pair=FIRST});
+ let loss=0,tok=0;
+ Q.forEach((x,r)=>{const res=p.rs[r];
+   const pct=Math.round(x.g[res.s]*100),hit=x.g[res.s]>=p.t;
+   add(1,'Row '+(r+1)+', <b>'+x.q+'</b>. τ = '+f2(p.t)+': '+(hit?'the cheapest probe guess ≥ '+f2(p.t)+' is <b>'+pct+'% at '+CL[res.s]+'</b> (blue ring). The replay starts at '+CL[res.s]+'.':'<b>no</b> probe guess reaches '+f2(p.t)+' (best is <b>'+Math.round(Math.max(...x.g)*100)+'%</b>), so the replay falls back to the <b>last cap, '+CL[res.s]+'</b> (blue ring).'),S=>{S.pair=FIRST;S.curRow=r;S.rows[r].start=true;S.look=null});
+   res.steps.forEach((st,j)=>{const fin=CAPS[st.i]>=x.L;
+     add(1,'At <b>'+CL[st.i]+'</b> the saved answer is '+(st.ok?'<span style="color:var(--ok)">right</span>':'<span style="color:var(--bad)">wrong</span>')+' with confidence <b>'+st.c.toFixed(2)+'</b>. '+(st.acc?'That is ≥ λ '+f2(p.l)+', so it is <b>accepted</b>.':'That is below λ '+f2(p.l)+(fin?': and the model already finished thinking, so the pair says <b>“not sure”</b>.':', so it is <b>not trusted</b>: keep thinking to '+CL[Math.min(3,st.i+1)]+'.')),
+       S=>{S.pair=FIRST;S.curRow=r;S.rows[r].start=true;S.rows[r].looks=j+1;S.look={r,c:st.i,acc:st.acc,ok:st.ok}})});
+   const L=res.loss;if(L)loss++;tok+=res.tok;const lc=loss,tc=tok;
+   add(1,(res.out==='r'?'Result: <span style="color:var(--ok)">right</span>.':res.out==='w'?'Result: <span style="color:var(--bad)">wrong answer accepted</span>.':'Result: <span style="color:var(--gold)">not sure</span>.')+' Full thinking was '+(x.fin[0]?'right':'wrong')+'. '+(L?'Full was right and the pair was not → <b>LOSS</b>.':x.fin[0]?'Both right → <b>no loss</b>.':'Full was wrong too → can’t be a loss.')+' Losses so far: <b>'+lc+'</b>. Tokens so far: <b>'+fmt(tc)+'</b>.',
+     S=>{S.pair=FIRST;S.curRow=r;S.rows[r].start=true;S.rows[r].looks=res.steps.length;S.rows[r].done=true;S.look=null;S.tally={loss:lc,tok:tc,rows:r+1}})});
+ add(1,'Pair τ '+f2(p.t)+' · λ '+f2(p.l)+' is done: <b>'+p.loss+' losses</b> and '+fmt(p.tok)+' tokens (full thinking: '+fmt(FULL)+'). It goes into the pair grid.',S=>{S.curRow=-1;S.grid.add(FIRST)});
+}
+/* stage 2b: the other pairs, one step each */
+PAIRS.forEach((p,i)=>{if(i===FIRST)return;
+  add(1,'Same replay for <b>τ '+f2(p.t)+' · λ '+f2(p.l)+'</b>: every row at once. '+(p.loss?'<b>'+p.loss+' loss'+(p.loss>1?'es':'')+'</b> (red “LOSS” rows).':'<b>No losses</b>.')+' Tokens: '+fmt(p.tok)+' (saves '+Math.round((1-p.tok/FULL)*100)+'%). Tap any grid cell later to look at a pair again.',
+    S=>{S.pair=i;S.curRow=-1;S.rows=Q.map((x,r)=>({start:true,looks:p.rs[r].steps.length,done:true}));S.look=null;S.tally={loss:p.loss,tok:p.tok,rows:12};S.grid.add(i)})});
+add(1,'Every pair now has a <b>loss count</b> and a <b>token cost</b>. Low τ or λ is cheap but loses more; high τ and λ are safe but expensive. Which ones are good enough? That is where ε and δ come in.',S=>{S.pair=null;S.rows=blankRows();S.tally={loss:0,tok:0,rows:0}});
+
+/* stage 3: pass line, shown on the bad-coin chart */
+const P_=x=>PLC.pct(x);
+add(2,'We chose <b>ε = 30%</b> (toy value, only 12 questions) and <b>δ = 10%</b>. Plain counting would allow ε × n = 30% × 12 = <b>3.6 losses</b>. But with only 12 questions, luck can fool us. Let’s see how much.',S=>{S.plc={t:null,shade:null}});
+add(2,'Picture a pair that is <b>just too risky</b>: it truly loses on <b>30%</b> of questions. That is like a coin that lands “loss” 30% of the time, flipped <b>12 times</b> (one flip per question). Each bar shows how often it lands on exactly 0, 1, 2 … losses. Usually 3 or 4, but sometimes far fewer, <b>just by luck</b>.',S=>{S.plc={t:null,shade:null}});
+add(2,'Every bar comes from one formula: <b>ways × 0.3<sup>k</sup> × 0.7<sup>12−k</sup></b>. For 3 losses (gold bar): there are <b>220</b> ways to pick which 3 of the 12 questions lose, × 0.3³ (those 3 lose) × 0.7⁹ (the other 9 don’t) = <b>'+P_(cdf(N,EPS,3)-cdf(N,EPS,2))+'</b>.',S=>{S.plc={t:null,shade:null,hl:3}});
+add(2,'Try the line <b>≤ 3</b> (close to 3.6). The risky pair passes if it shows 0, 1, 2 or 3 losses. So its chance of sneaking through = those four bars <b>added up</b>. Let’s add them one at a time.',S=>{S.plc={t:3,shade:null}});
+[0,1,2,3].forEach(k=>{const c=cdf(N,EPS,k),one=c-(k?cdf(N,EPS,k-1):0);
+  add(2,'Add the bar for <b>'+k+' loss'+(k===1?'':'es')+'</b>: '+P_(one)+'. Running total: <b>'+P_(c)+'</b>.'+(k===3?' That is <b>more than δ 10%</b> ✗. A too-risky pair would pass about <b>half the time</b>. The line ≤ 3 is too loose: go stricter.':''),S=>{S.plc={t:3,shade:k};if(k===3)S.kTry=3})});
+[2,1].forEach(k=>{const c=cdf(N,EPS,k);
+  add(2,'Try the line <b>≤ '+k+'</b>: drop the bar'+(k===2?' for 3 losses':' for 2 losses')+'. The risky pair now sneaks through <b>'+P_(c)+'</b> of the time. '+(c<=DEL?'That is ≤ δ 10% ✓. This line is strict enough.':'Still more than δ 10% ✗: go stricter.'),S=>{S.plc={t:k,shade:k};S.kTry=k;if(c<=DEL)S.kFinal=k})});
+add(2,'Why test a pair <b>right at 30%</b>? An even worse pair (50%, red dashed outline) sits further right. With the line ≤ 1 it passes only <b>'+P_(cdf(N,.5,1))+'</b> of the time. Block the pair at ε, and every worse pair is blocked too.',S=>{S.plc={t:1,shade:1,ghost:.5}});
+add(2,'Pass line: at most <b>'+K+' loss</b> out of 12. It is the <b>highest</b> line that still stops a too-risky pair 90% of the time (1 − δ). Use − and + under the chart to try other lines yourself.',S=>{S.kFinal=K;S.kTry=K;S.plc={t:K,shade:K}});
+
+/* stage 4: strict test */
+add(3,'The pairs are tested in an order fixed <b>in advance</b> on the train pile, safest first. Each needs ≤ '+K+' losses. At the first fail, we stop.',S=>{S.showOrder=true});
+let FAIL=ORDER.findIndex(p=>p.loss>K);if(FAIL<0)FAIL=ORDER.length;
+ORDER.forEach((p,k)=>{if(k>FAIL)return;
+  add(3,'#'+(k+1)+' τ '+f2(p.t)+' · λ '+f2(p.l)+': <b>'+p.loss+'</b> loss'+(p.loss===1?'':'es')+(k<FAIL?' ≤ '+K+' → <span style="color:var(--ok)">pass</span>.':' > '+K+' → <span style="color:var(--bad)">fail. Stop here.</span> The pairs after it are never looked at.'),S=>{S.showOrder=true;S.test=k})});
+const PASSED=ORDER.slice(0,FAIL),SHIP=PASSED.reduce((a,b)=>b.tok<a.tok?b:a,PASSED[0]);
+add(3,'Of the '+PASSED.length+' pairs that passed, ship the <b>cheapest</b>: <b>τ = '+f2(SHIP.t)+', λ = '+f2(SHIP.l)+'</b> ('+SHIP.loss+' losses, saves '+Math.round((1-SHIP.tok/FULL)*100)+'% tokens). These two numbers are frozen and go to serving with the probe.',S=>{S.showOrder=true;S.test=FAIL;S.ship=true});
+
+/* ---------- render a state ---------- */
+let idx=0,view=null,tUser=null;
+const plc=PLC.mount($('#plcEl'),{ctl:true,onT:t=>{tUser=t;render()}});
+function stateAt(i){const S=init();for(let k=0;k<=i;k++)STEPS[k].fn(S);return S}
+function render(){const S=stateAt(idx),st=STEPS[idx].stage;
+  [...$('#stages').children].forEach((b,i)=>{b.classList.toggle('on',i===st);b.classList.toggle('done',i<st)});
+  $('#narr').innerHTML=STEPS[idx].narr;$('#stepn').textContent=(idx+1)+' / '+STEPS.length;$('#scrub').value=idx;
+  $('#prev').disabled=idx===0;$('#next').disabled=idx===STEPS.length-1;
+  $('#probeTag').textContent=S.probe===0?'probe: not run yet':S.probe<N?'🔎 probe reading…':'🔎 probe done';
+  const pi=view!=null?view:S.pair,p=pi!=null?PAIRS[pi]:null;
+  const rows=view!=null?Q.map((x,r)=>({start:true,looks:p.rs[r].steps.length,done:true})):S.rows;
+  Q.forEach((x,r)=>{const row=$('#r'+r);row.classList.toggle('cur',view==null&&S.curRow===r);
+    x.g.forEach((v,c)=>{const e=$('#g'+r+'_'+c);e.className='g'+(r<S.probe?' on':'')+(p&&rows[r].start&&v>=p.t?' hit':'')+(p&&rows[r].start&&c===p.rs[r].s?' start':'')});
+    CAPS.forEach((_,c)=>{const e=$('#o'+r+'_'+c);e.classList.remove('look','acc','accw')});
+    let out='';
+    if(p&&rows[r].start){const res=p.rs[r];res.steps.slice(0,rows[r].looks).forEach((s,j)=>{const e=$('#o'+r+'_'+s.i);
+        const live=view==null&&S.look&&S.look.r===r&&S.look.c===s.i;
+        if(s.acc)e.classList.add(s.ok?'acc':'accw');else if(live)e.classList.add('look');else e.classList.add('look')});
+      if(rows[r].done){out=(res.out==='r'?'<span style="color:var(--ok)">✓ right</span>':res.out==='w'?'<span style="color:var(--bad)">✗ wrong</span>':'<span style="color:var(--gold)">not sure</span>')+' · '+(res.loss?'<span class="loss">LOSS</span>':(x.fin[0]?'<span class="nol">ok</span>':'<span class="nol">full ✗ too</span>'))}}
+    $('#u'+r).innerHTML=out});
+  if(p){$('#pT').textContent='τ '+f2(p.t);$('#pL').textContent='λ '+f2(p.l);$('#pDesc').innerHTML='start where the probe guess ≥ '+f2(p.t)+'; accept when confidence ≥ '+f2(p.l)+(view!=null?'<span class="viewing">viewing a pair · press Next or Back to return</span>':'');$('#pairIdx').textContent='pair '+(PAIRS.indexOf(p)+1)+' of 9'}
+  else{$('#pT').textContent='τ —';$('#pL').textContent='λ —';$('#pDesc').textContent='';$('#pairIdx').textContent=''}
+  const T=view!=null?{loss:p.loss,tok:p.tok,rows:12}:S.tally;$('#tLoss').textContent=T.loss;$('#tTok').textContent=fmt(T.tok);$('#tRows').textContent=T.rows+'/12';
+  PAIRS.forEach((q,i)=>{const e=$('#pc'+i);const done=S.grid.has(i);const k=ORDER.indexOf(q);
+    let cls='pc'+(done?' l'+Math.min(q.loss,2):'')+(i===pi?' now':'');
+    if(S.showOrder&&S.test>=0){if(k<=S.test){cls+=k<FAIL?' pass':' fail'}else if(S.test>=FAIL)cls+=' ign'}
+    if(S.ship&&q===SHIP)cls+=' ship';
+    e.className=cls;e.innerHTML=done?'<b>'+q.loss+' loss'+(q.loss===1?'':'es')+'</b><span>'+fmt(q.tok)+' tok · saves '+Math.round((1-q.tok/FULL)*100)+'%</span>':'<b>—</b><span>not run</span>'});
+  $('#kPill').textContent=S.kFinal!=null?'≤ '+S.kFinal:S.kTry!=null?'try ≤ '+S.kTry:'≤ ?';
+  $('#kWhy').innerHTML=S.kTry!=null?'With the line at ≤ '+S.kTry+', a just-too-risky pair sneaks through <b>'+pctx(cdf(N,EPS,S.kTry))+'</b> of the time (δ allows 10%).':'';
+  /* one screen: each stage shows only the side cards it uses (1–2 replay + pairs · 3 chart + pass line · 4 pairs + strict test) */
+  $('#plcCard').hidden=!S.plc||st!==2;
+  $('.card.rp').hidden=st>=2&&view==null;
+  $('#pg').parentElement.hidden=st===2&&view==null;
+  $('#testCard').hidden=st<2;
+  if(S.plc){const b=tUser!=null?{t:tUser,shade:tUser}:S.plc;plc.set({n:N,eps:EPS,delta:DEL,t:b.t,shade:b.shade,hl:tUser!=null?null:b.hl,ghost:tUser!=null?null:b.ghost})}
+  $('#order').hidden=!S.showOrder;
+  ORDER.forEach((q,k)=>{const e=$('#or'+k);e.className='or';const sEl=e.querySelector('.s');sEl.textContent='';
+    if(S.test>=0&&k<=S.test){if(k<FAIL){e.classList.add('pass');sEl.textContent='✓ pass'}else{e.classList.add('fail');sEl.textContent='✗ stop'}}
+    else if(S.test>=FAIL&&k>FAIL){e.classList.add('ign');sEl.textContent='skipped'}
+    if(S.ship&&q===SHIP)e.classList.add('ship')});
+  prevStage=st}
+let prevStage=0;
+function go(i){view=null;tUser=null;idx=Math.max(0,Math.min(STEPS.length-1,i));render()}
+
+/* ---------- controls ---------- */
+let autoT=0,auto=false,spd=2500;
+function setAuto(v){auto=v;$('#auto').textContent=v?'❚❚ Pause':'▶ Auto';clearTimeout(autoT);if(v)tick()}
+function tick(){clearTimeout(autoT);autoT=setTimeout(()=>{if(!auto)return;if(idx>=STEPS.length-1){setAuto(false);return}go(idx+1);tick()},spd)}
+$('#next').onclick=()=>{go(idx+1);if(auto)tick()};
+$('#prev').onclick=()=>{go(idx-1);if(auto)tick()};
+$('#auto').onclick=()=>setAuto(!auto);
+$('#spd').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;spd=+b.dataset.s;[...$('#spd').children].forEach(x=>x.classList.toggle('on',x===b));if(auto)tick()};
+$('#scrub').max=STEPS.length-1;$('#scrub').oninput=e=>{go(+e.target.value)};
+$('#restart').onclick=()=>{setAuto(false);go(0)};
+const stageStart=[0,1,2,3].map(s=>STEPS.findIndex(x=>x.stage===s));
+$('#stages').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;go(stageStart[+b.dataset.st])});
+pgEl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(!stateAt(idx).grid.has(i))return;view=i;render()});
+addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('input'))return;if(e.key==='ArrowRight'){e.preventDefault();$('#next').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('#prev').click()}else if(e.key===' '){e.preventDefault();setAuto(!auto)}});
+buildOrder();go(0);
+
+window.__in={PAIRS,ORDER,K};
+})();
+</script>
+<script>
+/* Fit to the frame: scale the whole page so it fills the frame's width and height, with no scrolling.
+   flow = a normal page (the body is measured); app = a full-height app (#app is sized to the frame). */
+(()=>{'use strict';
+const MODE='flow';
+const R=document.documentElement,B=document.body,T=MODE==='app'?document.getElementById('app'):B;
+if(!T)return;
+R.style.overflow='hidden';B.style.overflow='hidden';if(MODE==='flow'){B.style.minHeight='0';B.style.margin='0'}
+T.style.transformOrigin='0 0';
+let SC=null;
+const scrollers=()=>{if(MODE==='app')return [...T.querySelectorAll('.scene.on,.side')];
+  if(!SC)SC=[...T.querySelectorAll('*')].filter(e=>{const c=getComputedStyle(e);return /auto|scroll/.test(c.overflowX+' '+c.overflowY)});
+  return SC.filter(e=>e.offsetParent!==null)};
+function fits(s,W,H){
+  T.style.width=(W/s)+'px';if(MODE==='app')T.style.height=(H/s)+'px';
+  if(MODE==='flow'?T.scrollHeight*s>H+.5:T.scrollHeight>T.clientHeight+1)return false;
+  for(const e of scrollers())if(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)return false;
+  return true}
+let busy=false,last=0,raf=0;
+function fit(){if(busy)return;busy=true;
+  const W=innerWidth,H=innerHeight;T.style.transform='none';
+  let lo=.3,hi=2.2,best=lo;
+  for(let i=0;i<14;i++){const s=(lo+hi)/2;if(fits(s,W,H)){best=s;lo=s}else hi=s}
+  fits(best,W,H);T.style.transform='scale('+best.toFixed(4)+')';
+  if(scrollX||scrollY)scrollTo(0,0);
+  const changed=Math.abs(best-last)>.001;last=best;
+  if(changed&&MODE==='flow')dispatchEvent(new Event('resize'));   /* lets canvas charts redraw at the new size */
+  busy=false}
+const req=()=>{if(busy)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(fit)};
+addEventListener('resize',req);
+addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});
+addEventListener('load',req);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(req);
+if(MODE==='flow'){new ResizeObserver(req).observe(T)}
+else{
+  const mo=new MutationObserver(req);
+  document.querySelectorAll('.scene').forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));
+  new MutationObserver(req).observe(T,{childList:true,subtree:true});
+  document.addEventListener('animationend',e=>{if(e.target.classList&&e.target.classList.contains('st'))req()});
+  document.addEventListener('transitionend',e=>{if(e.target.classList&&e.target.classList.contains('scene'))req()});
+}
+fit();
+})();
+</script>
+</body>
+</html>

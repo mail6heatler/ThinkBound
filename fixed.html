@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThinkBound · How ε, δ, τ and λ get fixed (offline)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f9;--card:#fff;--ink:#18202e;--mut:#5a6476;--line:#d5dbe5;--soft:#eef1f5;
+  --blue:#1d63c4;--blue2:#dceafc;--vio:#6d47b5;--vio2:#efe8fb;
+  --ok:#23804b;--ok2:#e2f3e8;--bad:#c2412b;--bad2:#fbe8e4;--gold:#b7791f;--gold2:#fbf1dd;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --sh:0 1px 2px rgba(24,32,46,.05),0 10px 26px -14px rgba(29,99,196,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 500px at 8% -10%,#e9f1fb 0,transparent 60%),radial-gradient(800px 500px at 100% 112%,#efe8fb 0,transparent 60%)}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#app{position:relative;z-index:1;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:12px 16px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;flex:none}.lg-tk{opacity:0;animation:lgtk 3.6s cubic-bezier(.3,.7,.3,1) infinite}.lg-t2{animation-delay:.3s}.lg-t3{animation-delay:.6s}@keyframes lgtk{0%{transform:translateX(-6px);opacity:0}10%{opacity:1}35%,80%{transform:translateX(var(--x));opacity:1}95%,100%{transform:translateX(var(--x));opacity:0}}.lg-brk{animation:lgbrk 3.6s ease infinite}@keyframes lgbrk{0%,40%{transform:translateX(5px)}52%{transform:translateX(-1px)}58%,82%{transform:translateX(0)}100%{transform:translateX(5px)}}@media (prefers-reduced-motion:reduce){.lg-tk,.lg-brk{animation:none}.lg-tk{opacity:1;transform:translateX(var(--x))}}
+
+.brand b{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:20px}
+.brand b i{font-style:normal;color:var(--blue)}
+.tag{font-size:12.5px;color:var(--mut)}
+.tracker{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:flex;align-items:baseline;gap:6px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;box-shadow:var(--sh)}
+.chip .k{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-weight:700;font-size:15px}
+.chip .v{font-family:var(--mono);font-weight:700}
+.chip.p .k{color:var(--blue)} .chip.d .k{color:var(--vio)}
+.chip.lock{background:var(--ok2);border-color:#a7e3bd}
+.chip.pop{animation:pop .6s var(--ease)}
+@keyframes pop{35%{transform:scale(1.2)}}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+.stage{position:relative;overflow:hidden;min-height:0}
+.scene{position:absolute;inset:0;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility 0s .3s}
+.scene.on{opacity:1;visibility:visible;transform:none;transition:opacity .3s var(--ease),transform .3s var(--ease),visibility 0s}
+.st{opacity:0}
+.scene.on .st{animation:stIn .5s var(--ease) var(--d,0s) both}
+@keyframes stIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.side{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.stepno{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--blue);font-weight:800}
+.side h2{font-size:19px;line-height:1.22}
+.blk{font-size:13.5px;line-height:1.5}
+.blk b{display:block;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+.rule{background:linear-gradient(90deg,var(--blue2),var(--vio2));border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.rule b{color:var(--blue)}
+.note{font-size:11.5px;color:var(--mut);margin-top:auto}
+
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:650;font-size:14px;box-shadow:var(--sh);transition:transform .15s,background .2s,opacity .2s}
+.btn:hover{transform:translateY(-1px)} .btn:active{transform:scale(.97)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.dots{display:flex;gap:7px;flex:1;min-width:150px;justify-content:center}
+.dot{width:12px;height:12px;border-radius:50%;background:#cfd8ea;border:0;transition:all .3s var(--ease)}
+.dot.done{background:#9cc0ef} .dot.on{background:var(--blue);transform:scale(1.4);box-shadow:0 0 0 4px rgba(37,99,235,.18)}
+.stepn{font-family:var(--mono);font-size:12.5px;color:var(--mut)}
+button:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}
+
+/* pickers */
+.pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.pick .lab{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-weight:700;font-size:18px;min-width:16px}
+.pick .lab.p{color:var(--blue)} .pick .lab.d{color:var(--vio)}
+.seg{display:inline-flex;background:#eef2fa;border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:9px;font-family:var(--mono);font-weight:700;font-size:13px;color:var(--mut);transition:all .2s}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(24,32,46,.12)}
+.seg.p button.on{color:var(--blue)} .seg.d button.on{color:var(--vio)}
+.hintx{font-size:12.5px;color:var(--mut)}
+
+/* question table */
+.qt{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:13.5px}
+.qt th{font-size:11px;color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;text-align:center;white-space:nowrap}
+.qt th.l,.qt td.l{text-align:left}
+.qt td{background:var(--soft);padding:6px 6px;text-align:center;white-space:nowrap}
+.qt td:first-child{border-radius:10px 0 0 10px;color:var(--mut);font-family:var(--mono);font-size:12px;padding-left:10px}
+.qt td:last-child{border-radius:0 10px 10px 0}
+.qt td.qn{font-weight:650;white-space:normal;min-width:120px}
+.qt tr.row{animation:rowIn .45s var(--ease) both;animation-delay:var(--rd,0s)}
+@keyframes rowIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+.mono{font-family:var(--mono)}
+.res{display:inline-block;font-weight:800;font-size:12px;padding:3px 9px;border-radius:999px}
+.res.r{background:var(--ok2);color:var(--ok)} .res.w{background:var(--bad2);color:var(--bad)} .res.n{background:#eceff5;color:var(--mut)}
+.g{font-family:var(--mono);font-weight:700;font-size:12.5px;border-radius:8px!important;position:relative;transition:background .3s,box-shadow .3s,color .3s}
+.g.hit{background:var(--ok2)!important;color:#1b6a3d}
+.g.miss{color:#9aa3b5}
+.g.start{box-shadow:inset 0 0 0 2.5px var(--blue);background:var(--blue2)!important;color:var(--blue)}
+.startc{font-weight:800;color:var(--blue);font-family:var(--mono)}
+.path{display:flex;gap:4px;align-items:center;flex-wrap:nowrap}
+.rc{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:8px;background:#eceff5;color:var(--mut);opacity:0;transform:scale(.6);animation:rcIn .35s var(--ease) forwards;animation-delay:var(--cd,0s)}
+@keyframes rcIn{to{opacity:1;transform:none}}
+.rc.more{background:var(--gold2);color:var(--gold)}
+.rc.accR{background:var(--ok);color:#fff}
+.rc.accW{background:var(--bad);color:#fff}
+.rc.stop{background:#64748b;color:#fff}
+.ar{color:#b8c2d6;font-size:11px}
+.loss{font-weight:800;color:#fff;background:var(--bad);border-radius:999px;padding:3px 9px;font-size:11.5px}
+.noloss{color:#9aa3b5;font-size:12px}
+
+.sumbar{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.sb{flex:1;min-width:150px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.sb .t{font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.sb .n{font-family:var(--mono);font-size:24px;font-weight:800;margin-top:2px}
+.sb .n.bad{color:var(--bad)} .sb .n.ok{color:var(--ok)}
+.tokbar{position:relative;height:12px;border-radius:7px;background:#e3e9f5;margin-top:6px;overflow:hidden}
+.tokbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#9cc0ef,var(--blue));border-radius:7px;transition:width .8s var(--ease)}
+
+/* pair grid */
+.pg{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+.pg .h{font-family:var(--mono);font-weight:800;font-size:13px;color:var(--mut);display:flex;align-items:center;justify-content:center}
+.pg .h.t{color:var(--blue)}
+.cell{border-radius:14px;padding:12px 8px;text-align:center;border:2px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;display:flex;flex-direction:column;gap:3px;justify-content:center}
+.cell:hover{transform:translateY(-3px)}
+.cell.sel{border-color:var(--ink);box-shadow:0 10px 24px -12px rgba(24,32,46,.45)}
+.cell .ls{font-weight:800;font-size:17px}
+.cell .tk{font-family:var(--mono);font-size:12.5px;font-weight:700}
+.l0{background:#d9f5e3}.l1{background:#fdf0d3}.l2{background:#fde1c8}.l3{background:#fbd0d0}
+
+/* eps squares */
+.sqs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;max-width:640px}
+.sqq{aspect-ratio:1;border-radius:10px;background:var(--ok2);border:1.5px solid #bfe9cd;display:grid;place-items:center;font-family:var(--mono);font-weight:800;font-size:12px;color:#1b6a3d;transition:all .4s var(--ease)}
+.sqq.x{background:var(--bad);border-color:var(--bad);color:#fff;transform:scale(1.06) rotate(-4deg)}
+.big{font-size:17px;line-height:1.45}
+.big b{color:var(--blue)}
+.callout{background:var(--gold2);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+
+/* histogram */
+.hist{position:relative;flex:1;min-height:170px;background:var(--soft);border:1px solid var(--line);border-radius:14px}
+.hp{position:absolute;left:44px;right:14px;top:30px;bottom:34px;display:flex;gap:8px;align-items:flex-end}
+.hb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.hb i{display:block;width:100%;border-radius:7px 7px 2px 2px;background:#c9d3e8;height:0;transition:height .6s var(--ease) var(--hd,0s),background .3s}
+.hb.in i{background:var(--vio)}
+.hb em{font-style:normal;font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--mut);position:absolute;bottom:calc(var(--h,0)*100% + 4px);transition:bottom .6s var(--ease)}
+.hb.in em{color:var(--vio)}
+.hb span{position:absolute;bottom:-22px;font-family:var(--mono);font-weight:800;font-size:12px}
+.hax{position:absolute;left:44px;right:14px;bottom:4px;text-align:center;font-size:11.5px;color:var(--mut);font-weight:700}
+.hk{position:absolute;top:8px;left:52px;font-size:12px;font-weight:800;color:var(--vio)}
+.lines{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ln{border-radius:14px;padding:10px 12px;border:1.5px solid var(--line);background:#fff}
+.ln .t{font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.ln .n{font-family:var(--mono);font-weight:800;font-size:22px}
+.ln.real{border-color:#cdbcff;background:var(--vio2)} .ln.real .n{color:var(--vio)}
+.ln .s{font-size:12.5px;color:var(--mut)}
+
+/* test list */
+.tl{display:flex;flex-direction:column;gap:5px}
+.tr{display:grid;grid-template-columns:34px 150px 1fr 110px 130px;gap:8px;align-items:center;background:var(--soft);border-radius:11px;padding:6px 10px;font-size:13.5px;transition:background .3s,opacity .3s,transform .3s;border:2px solid transparent}
+.tr .i{font-family:var(--mono);color:var(--mut);font-size:12px}
+.tr .pr{font-family:var(--mono);font-weight:700}
+.tr .lsb{height:12px;border-radius:6px;background:#e3e9f5;position:relative}
+.tr .lsb i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#94a3b8;width:0;transition:width .35s var(--ease)}
+.tr .lsb b{position:absolute;top:-3px;bottom:-3px;border-left:2.5px dashed var(--vio)}
+.tr .st2{font-weight:800;font-size:12.5px;text-align:right}
+.tr.cur{border-color:var(--blue);background:#fff;transform:scale(1.01)}
+.tr.pass{background:#effaf3}.tr.pass .lsb i{background:var(--ok)}.tr.pass .st2{color:var(--ok)}
+.tr.fail{background:var(--bad2)}.tr.fail .lsb i{background:var(--bad)}.tr.fail .st2{color:var(--bad)}
+.tr.ign{opacity:.4}
+.tr.ship{border-color:var(--ok);background:#fff;box-shadow:0 10px 24px -14px rgba(22,163,74,.6)}
+.shipbox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:linear-gradient(90deg,var(--ok2),#fff);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.4;min-height:48px}
+.shipbox.no{background:var(--bad2)}
+.pillv{font-family:var(--mono);font-weight:800;background:var(--ink);color:#fff;border-radius:999px;padding:3px 11px}
+
+/* online */
+.on2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.box h4{font-size:14px}
+.walk{display:flex;flex-direction:column;gap:6px}
+.wk{display:flex;align-items:center;gap:8px;font-size:13.5px;opacity:0;transform:translateX(-12px)}
+.wk.in{opacity:1;transform:none;transition:all .45s var(--ease)}
+.wk .rc{opacity:1;transform:none;animation:none}
+.real{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
+.rv .k{font-size:11.5px;color:var(--mut);font-weight:700}
+.rv .v{font-family:var(--mono);font-weight:800;font-size:18px}
+
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .side{max-height:30vh;padding:10px 12px;gap:6px}
+  .side .why,.side .note{display:none}
+  .side h2{font-size:16px}
+  .tag{display:none}
+  .scene{padding:10px}
+  .qt{font-size:12px}.qt td{padding:5px 4px}.qt td.qn{min-width:90px}
+  .tr{grid-template-columns:24px 110px 1fr 70px;font-size:12px}
+  .tr .tk2{display:none}
+  .on2,.lines{grid-template-columns:1fr}
+  .sqs{gap:4px}
+}
+@media (max-width:520px){
+  #app{padding:8px;gap:8px}
+  .chip{padding:3px 8px;font-size:12px}
+  .btn{padding:8px 10px;font-size:13px}
+  .dots{order:5;flex-basis:100%}
+  .stepn{display:none}
+  .pg{grid-template-columns:44px repeat(3,minmax(0,1fr));gap:5px}
+  .cell{padding:8px 4px}.cell .ls{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}.st,.rc,.wk{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="app">
+  <header class="top">
+    <div class="tracker">
+      <div class="chip p" id="c-tau"><span class="k">τ</span><span class="v"></span></div>
+      <div class="chip p" id="c-lam"><span class="k">λ</span><span class="v"></span></div>
+      <div class="chip d" id="c-eps"><span class="k">ε</span><span class="v"></span></div>
+      <div class="chip d" id="c-del"><span class="k">δ</span><span class="v"></span></div>
+      <div class="chip" id="c-k"><span class="k">pass line</span><span class="v"></span></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage card">
+      <!-- 1 full run -->
+      <div class="scene" id="s0">
+        <div class="hintx st">Each practice question was run <b>once</b> with the full budget (up to 16K thinking tokens) and checked against its answer key.</div>
+        <div class="st" id="t0"></div>
+        <div class="sumbar st">
+          <div class="sb"><div class="t">Right with full thinking</div><div class="n ok">9 of 10</div></div>
+          <div class="sb"><div class="t">Tokens used, full thinking</div><div class="n">50,000</div></div>
+          <div class="sb"><div class="t">Goal</div><div style="font-size:13.5px;margin-top:4px">Spend fewer tokens, but keep (almost) all of those 9 right answers.</div></div>
+        </div>
+      </div>
+
+      <!-- 2 probe -->
+      <div class="scene" id="s1">
+        <div class="hintx st">Before any thinking starts, the probe reads the question once and guesses: “how likely is a right answer if we stop at this budget?”</div>
+        <div class="st" id="t1"></div>
+        <div class="callout st">Easy questions get high guesses even at 1K. Hard ones only get high guesses at 4K or 8K.</div>
+      </div>
+
+      <!-- 3 tau -->
+      <div class="scene" id="s2">
+        <div class="pick st"><span class="lab p">τ</span><div class="seg p" data-k="tau"></div><span class="hintx">start at the cheapest budget whose guess ≥ τ</span></div>
+        <div class="st" id="t2"></div>
+        <div class="sumbar st" id="sum2"></div>
+      </div>
+
+      <!-- 4 lambda -->
+      <div class="scene" id="s3">
+        <div class="pick st"><span class="lab p">τ</span><div class="seg p" data-k="tau"></div><span class="lab p" style="margin-left:8px">λ</span><div class="seg p" data-k="lam"></div><button class="btn" id="replay4" style="padding:6px 10px;font-size:12.5px">↻ Replay</button></div>
+        <div class="st" id="t3"></div>
+        <div class="sumbar st" id="sum3"></div>
+      </div>
+
+      <!-- 5 all pairs -->
+      <div class="scene" id="s4">
+        <div class="hintx st">3 choices of τ × 3 choices of λ = <b>9 pairs</b>. Each box: losses on the 10 questions, and tokens saved vs 50,000. Click a box to select it.</div>
+        <div class="pg st" id="pg"></div>
+        <div class="callout st">Notice the trade-off: the pairs that save the most tokens are the ones that lose answers. We need a fair rule to pick one: that is the job of ε and δ.</div>
+      </div>
+
+      <!-- 6 epsilon -->
+      <div class="scene" id="s5">
+        <div class="pick st"><span class="lab d">ε</span><div class="seg d" data-k="eps"></div><span class="hintx">allowed extra-mistake rate (toy size)</span></div>
+        <div class="big st" id="epsTxt"></div>
+        <div class="sqs st" id="sqs"></div>
+        <div class="callout st">⚠ But 10 questions are a small sample. A risky pair could look fine here just by luck. Plain counting does not protect against that. δ does (next step).</div>
+        <div class="hintx st">Why so big? With only 10 questions the toy needs a loose ε. The real project uses ε = 2% with 2,000 questions (last step).</div>
+      </div>
+
+      <!-- 7 delta -->
+      <div class="scene" id="s6">
+        <div class="pick st"><span class="lab d">ε</span><div class="seg d" data-k="eps"></div><span class="lab d" style="margin-left:8px">δ</span><div class="seg d" data-k="del"></div></div>
+        <div class="hist st"><div class="hk" id="hk"></div><div class="hp" id="hp"></div><div class="hax">losses this borderline pair would show on 10 random questions</div></div>
+        <div class="lines st">
+          <div class="ln"><div class="t">Plain counting (ε × 10)</div><div class="n" id="naive"></div><div class="s" id="naiveS"></div></div>
+          <div class="ln real"><div class="t">Real pass line (uses δ)</div><div class="n" id="kline"></div><div class="s" id="kS"></div></div>
+        </div>
+      </div>
+
+      <!-- 8 test -->
+      <div class="scene" id="s7">
+        <div class="pick st"><span class="lab d">ε</span><div class="seg d" data-k="eps"></div><span class="lab d" style="margin-left:8px">δ</span><div class="seg d" data-k="del"></div><button class="btn" id="replay8" style="padding:6px 10px;font-size:12.5px">↻ Replay</button></div>
+        <div class="tl st" id="tl"></div>
+        <div class="shipbox st" id="shipbox"></div>
+      </div>
+
+      <!-- 9 online -->
+      <div class="scene" id="s8">
+        <div class="on2">
+          <div class="box st"><h4>A new user question arrives</h4>
+            <div class="hintx">“How many ways can 5 books be arranged so that two of them are never side by side?”</div>
+            <table class="qt" id="t8"></table>
+            <div class="walk" id="walk"></div>
+          </div>
+          <div class="box st"><h4>Same recipe, real size</h4>
+            <div class="real">
+              <div class="rv"><div class="k">practice questions n</div><div class="v">2,000</div></div>
+              <div class="rv"><div class="k">ε</div><div class="v">2%</div></div>
+              <div class="rv"><div class="k">δ</div><div class="v">10%</div></div>
+              <div class="rv"><div class="k">plain counting</div><div class="v">40</div></div>
+              <div class="rv"><div class="k">real pass line</div><div class="v" style="color:var(--vio)">31</div></div>
+              <div class="rv"><div class="k">pairs tested</div><div class="v">80</div></div>
+            </div>
+            <div class="hintx" style="line-height:1.45">More questions → a smaller luck cushion (31 vs 40, instead of 0 vs 3 in the toy). After shipping, the frozen τ and λ are checked on the hidden test pile, repeated over 20 random splits: in at least 18 of 20 (= 1 − δ) the extra-mistake rate must stay ≤ ε.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side card">
+      <div class="stepno" id="stepno"></div>
+      <h2 id="ttl"></h2>
+      <div class="blk"><b>What you see</b><span id="what"></span></div>
+      <div class="blk why"><b>Why it matters</b><span id="why"></span></div>
+      <div class="rule" id="rule"></div>
+      <div class="note">Toy numbers made up for teaching. Real values come from real runs.</div>
+    </aside>
+  </main>
+
+  <footer class="ctl">
+    <button class="btn" id="prev">◀ Prev</button>
+    <button class="btn pri" id="play">▶ Play</button>
+    <button class="btn" id="next">Next ▶</button>
+    <button class="btn" id="reset" title="Restart">↺</button>
+    <div class="dots" id="dots"></div>
+    <div class="stepn" id="stepn"></div>
+  </footer>
+</div>
+
+<script>
+(()=>{'use strict';
+const $=s=>document.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const fmt=n=>Math.round(n).toLocaleString('en-US'),f2=x=>x.toFixed(2),pc=x=>Math.round(x*100)+'%';
+
+/* ---------- toy data ---------- */
+const CAPS=[1000,2000,4000,8000],CL=['1K','2K','4K','8K'];
+// L = tokens the model needs to finish thinking; fin = [right?, confidence] of its finished answer;
+// ro = quick read-outs at caps it reaches before finishing; g = probe guesses at 1K/2K/4K/8K
+const Q=[
+ {q:'15% of 80?',L:900,fin:[1,.97],ro:[],g:[.95,.97,.98,.99]},
+ {q:'Solve 2x + 3 = 11',L:1400,fin:[1,.96],ro:[[1,.82]],g:[.85,.95,.97,.98]},
+ {q:'Train-speed puzzle',L:1800,fin:[1,.93],ro:[[0,.66]],g:[.70,.90,.94,.96]},
+ {q:'Triangle area',L:2600,fin:[1,.96],ro:[[0,.85],[0,.70]],g:[.60,.80,.90,.93]},
+ {q:'Sum of primes < 30',L:3000,fin:[1,.95],ro:[[0,.50],[1,.78]],g:[.40,.72,.90,.95]},
+ {q:'Circle chord length',L:4500,fin:[1,.94],ro:[[0,.35],[1,.62],[1,.88]],g:[.30,.50,.75,.90]},
+ {q:'Divisors of 360?',L:5200,fin:[1,.97],ro:[[0,.40],[0,.55],[1,.91]],g:[.30,.55,.82,.93]},
+ {q:'Two-dice probability',L:7000,fin:[1,.93],ro:[[0,.30],[0,.45],[0,.82]],g:[.20,.35,.60,.85]},
+ {q:'Olympiad counting',L:7600,fin:[1,.92],ro:[[0,.20],[0,.30],[0,.50]],g:[.10,.20,.35,.55]},
+ {q:'Hard proof',L:16000,fin:[0,.60],ro:[[0,.20],[0,.30],[0,.40],[0,.60]],g:[.05,.10,.20,.30]}
+];
+const NEWQ={L:6000,fin:[1,.95],ro:[[0,.40],[0,.58],[1,.86]],g:[.35,.62,.84,.95]};
+const FULL=Q.reduce((a,x)=>a+x.L,0);
+const TAUS=[.5,.7,.9],LAMS=[.6,.8,.9],EPSS=[.1,.2,.3,.4],DELS=[.05,.1,.2];
+const READ=30;
+function readAt(x,i){return CAPS[i]>=x.L?x.fin:x.ro[i]}
+function startOf(x,tau){const s=x.g.findIndex(v=>v>=tau);return s<0?3:s}
+function run(x,tau,lam){const s=startOf(x,tau);let reads=0;const steps=[];
+  for(let i=s;i<4;i++){const [ok,c]=readAt(x,i);reads++;const done=CAPS[i]>=x.L;
+    if(c>=lam){steps.push({i,ok,c,k:ok?'accR':'accW'});return{s,steps,out:ok?'r':'w',tok:Math.min(CAPS[i],x.L)+READ*reads}}
+    steps.push({i,ok,c,k:'more'});
+    if(done)return{s,steps,out:'n',why:'finished',tok:x.L+READ*reads}}
+  return{s,steps,out:'n',why:'8K',tok:Math.min(8000,x.L)+READ*reads}}
+function evalPair(t,l){let loss=0,tok=0;const rs=Q.map(x=>{const r=run(x,t,l);tok+=r.tok;r.loss=x.fin[0]===1&&r.out!=='r';if(r.loss)loss++;return r});return{t,l,loss,tok,rs,save:1-tok/FULL}}
+const PAIRS=[];TAUS.forEach(t=>LAMS.forEach(l=>PAIRS.push(evalPair(t,l))));
+const ORDER=PAIRS.slice().sort((a,b)=>b.tok-a.tok||b.l-a.l); // safest (most tokens) first, fixed in advance
+function kStar(n,e,d){let pmf=Math.pow(1-e,n),cdf=pmf,k=0;if(cdf>d)return -1;
+  while(k<n){const nx=pmf*(n-k)/(k+1)*e/(1-e),c2=cdf+nx;if(c2>d)return k;pmf=nx;cdf=c2;k++}return n}
+function binom(n,e){const out=[];let p=Math.pow(1-e,n);for(let k=0;k<=n;k++){out.push(p);p=p*(n-k)/(k+1)*e/(1-e)}return out}
+
+const S={step:0,tau:.7,lam:.8,eps:.3,del:.1,playing:false};
+const K=()=>kStar(10,S.eps,S.del);
+function shipped(){const k=K();let f=ORDER.findIndex(p=>p.loss>k);if(f<0)f=ORDER.length;return{f,ship:f-1,p:f>0?ORDER[f-1]:null}}
+
+/* ---------- confetti ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let W=0,H=0,parts=[];
+function rs(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+function burstAt(el,n=80){if(RM||!el)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=3+Math.random()*7;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5,life:1,c:['#1d63c4','#6d47b5','#23804b','#b7791f'][i%4],w:5+Math.random()*5,h:3+Math.random()*4,r:Math.random()*6})}}
+(function fr(){cx.clearRect(0,0,W,H);parts=parts.filter(p=>p.life>0);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.22;p.vx*=.99;p.life-=.013;p.r+=.2;cx.save();cx.globalAlpha=Math.max(p.life,0);cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()}
+  requestAnimationFrame(fr)})();
+function countTo(el,to,dur,f){if(RM){el.textContent=f(to);return}const t0=performance.now();(function s(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=f(to*e);if(k<1)requestAnimationFrame(s)})(t0)}
+
+/* ---------- pickers ---------- */
+const OPTS={tau:[TAUS,f2],lam:[LAMS,f2],eps:[EPSS,pc],del:[DELS,pc]};
+$$('.seg').forEach(sg=>{const key=sg.dataset.k,[vals,f]=OPTS[key];
+  sg.innerHTML=vals.map(v=>'<button data-v="'+v+'">'+f(v)+'</button>').join('');
+  sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=+b.dataset.v;changed(key)})});
+function syncPickers(){$$('.seg').forEach(sg=>{const key=sg.dataset.k;$$('button',sg).forEach(b=>b.classList.toggle('on',+b.dataset.v===S[key]))})}
+
+/* ---------- tracker ---------- */
+let lastT='';
+function tracker(){const k=K(),locked=S.step>=7,sp=shipped();
+  const tv=locked?(sp.p?f2(sp.p.t):'none'):f2(S.tau),lv=locked?(sp.p?f2(sp.p.l):'none'):f2(S.lam);
+  const set=(id,v)=>{const el=$(id+' .v');if(el.textContent!==v){el.textContent=v;const c=$(id);c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}};
+  set('#c-tau',tv);set('#c-lam',lv);set('#c-eps',pc(S.eps));set('#c-del',pc(S.del));set('#c-k',k<0?'none':'≤ '+k);
+  $('#c-tau').classList.toggle('lock',locked&&!!sp.p);$('#c-lam').classList.toggle('lock',locked&&!!sp.p)}
+
+/* ---------- tables ---------- */
+function resB(ok){return ok?'<span class="res r">✓ right</span>':'<span class="res w">✗ wrong</span>'}
+function rowAttr(i){return ' class="row" style="--rd:'+(RM?0:i*0.05)+'s"'}
+function t0(){let h='<table class="qt"><tr><th>#</th><th class="l">Question</th><th>Tokens to finish</th><th>Full-run result</th></tr>';
+  Q.forEach((x,i)=>{h+='<tr'+rowAttr(i)+'><td>'+(i+1)+'</td><td class="l qn">'+x.q+'</td><td class="mono">'+fmt(x.L)+(x.L>=16000?' (hit 16K)':'')+'</td><td>'+resB(x.fin[0])+'</td></tr>'});
+  $('#t0').innerHTML=h+'</table>'}
+function guessCells(x,tau){const s=tau==null?-1:startOf(x,tau);return x.g.map((v,i)=>{let c='g';if(tau!=null){c+=v>=tau?' hit':' miss';if(i===s)c+=' start'}return '<td class="'+c+'">'+pc(v)+'</td>'}).join('')}
+function t1(){let h='<table class="qt"><tr><th>#</th><th class="l">Question</th><th>1K</th><th>2K</th><th>4K</th><th>8K</th><th>Full result</th></tr>';
+  Q.forEach((x,i)=>{h+='<tr'+rowAttr(i)+'><td>'+(i+1)+'</td><td class="l qn">'+x.q+'</td>'+guessCells(x,null)+'<td>'+resB(x.fin[0])+'</td></tr>'});
+  $('#t1').innerHTML=h+'</table>'}
+function t2(anim){let h='<table class="qt"><tr><th>#</th><th class="l">Question</th><th>1K</th><th>2K</th><th>4K</th><th>8K</th><th>Start at</th></tr>';
+  const cnt=[0,0,0,0];
+  Q.forEach((x,i)=>{const s=startOf(x,S.tau);cnt[s]++;h+='<tr'+(anim?rowAttr(i):'')+'><td>'+(i+1)+'</td><td class="l qn">'+x.q+'</td>'+guessCells(x,S.tau)+'<td class="startc">'+CL[s]+'</td></tr>'});
+  $('#t2').innerHTML=h+'</table>';
+  $('#sum2').innerHTML=CL.map((c,i)=>'<div class="sb"><div class="t">start at '+c+'</div><div class="n">'+cnt[i]+'</div></div>').join('')}
+let t3tok=0;
+function t3(){const tk=++t3tok,P=evalPair(S.tau,S.lam);
+  let h='<table class="qt"><tr><th>#</th><th class="l">Question</th><th>Start</th><th class="l">Quick answers: budget · ✓/✗ · confidence</th><th>Result</th><th>Tokens</th><th>Full</th><th>Loss?</th></tr>';
+  let d=0;
+  Q.forEach((x,i)=>{const r=P.rs[i];let path='';
+    r.steps.forEach((s,j)=>{const cls=s.k;path+=(j?'<span class="ar">→</span>':'')+'<span class="rc '+cls+'" style="--cd:'+(RM?0:d)+'s">'+CL[s.i]+' '+(s.ok?'✓':'✗')+' '+f2(s.c)+'</span>';d+=0.09});
+    if(r.out==='n'){path+='<span class="ar">→</span><span class="rc stop" style="--cd:'+(RM?0:d)+'s">'+(r.why==='8K'?'8K reached':'done thinking')+': not sure</span>';d+=0.09}
+    const res=r.out==='r'?'<span class="res r">✓ right</span>':r.out==='w'?'<span class="res w">✗ wrong</span>':'<span class="res n">— not sure</span>';
+    const loss=r.loss?'<span class="loss">LOSS</span>':(x.fin[0]?'<span class="noloss">no</span>':'<span class="noloss">no (full was wrong too)</span>');
+    h+='<tr><td>'+(i+1)+'</td><td class="l qn">'+x.q+'</td><td class="startc">'+CL[r.s]+'</td><td class="l"><div class="path">'+path+'</div></td><td>'+res+'</td><td class="mono">'+fmt(r.tok)+'</td><td class="mono" style="color:var(--mut)">'+fmt(x.L)+'</td><td>'+loss+'</td></tr>'});
+  $('#t3').innerHTML=h+'</table>';
+  $('#sum3').innerHTML='<div class="sb"><div class="t">Losses</div><div class="n '+(P.loss?'bad':'ok')+'" id="ls3">'+P.loss+' of 10</div></div>'+
+    '<div class="sb"><div class="t">Tokens: this pair vs full</div><div class="n" style="font-size:18px">'+fmt(P.tok)+' / '+fmt(FULL)+'</div><div class="tokbar"><i id="tb3" style="width:100%"></i></div></div>'+
+    '<div class="sb"><div class="t">Tokens saved</div><div class="n ok">'+pc(P.save)+'</div></div>';
+  setTimeout(()=>{if(tk===t3tok){const b=$('#tb3');if(b)b.style.width=(P.tok/FULL*100)+'%'}},RM?0:Math.min(d*1000,1400))}
+$('#replay4').addEventListener('click',t3);
+
+/* ---------- pair grid ---------- */
+function pg(){let h='<div></div>'+LAMS.map(l=>'<div class="h">λ '+f2(l)+'</div>').join('');
+  TAUS.forEach(t=>{h+='<div class="h t">τ '+f2(t)+'</div>';LAMS.forEach(l=>{const p=PAIRS.find(q=>q.t===t&&q.l===l);
+    h+='<div class="cell l'+Math.min(p.loss,3)+(p.t===S.tau&&p.l===S.lam?' sel':'')+'" data-t="'+t+'" data-l="'+l+'"><div class="ls">'+p.loss+' loss'+(p.loss===1?'':'es')+'</div><div class="tk">saves '+pc(p.save)+'</div></div>'})});
+  $('#pg').innerHTML=h}
+$('#pg').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;S.tau=+c.dataset.t;S.lam=+c.dataset.l;changed('tau')});
+
+/* ---------- epsilon ---------- */
+function eps(anim){const n=Math.round(S.eps*10);
+  $('#epsTxt').innerHTML='Promise: on future questions, our plan makes at most <b>'+pc(S.eps)+'</b> more mistakes than full thinking. Plain counting on 10 questions would allow <b>'+n+' loss'+(n===1?'':'es')+'</b>.';
+  if(!$('#sqs').children.length)$('#sqs').innerHTML=Array.from({length:10},(_,i)=>'<div class="sqq">Q'+(i+1)+'</div>').join('');
+  $$('#sqs .sqq').forEach((el,i)=>{el.classList.remove('x');if(i<n)setTimeout(()=>el.classList.add('x'),anim&&!RM?300+i*160:0)})}
+
+/* ---------- delta ---------- */
+function del(){const k=K(),b=binom(10,S.eps),mx=Math.max(...b);let cum=0;
+  if(!$('#hp').children.length)$('#hp').innerHTML=b.map((_,i)=>'<div class="hb"><em></em><i></i><span>'+i+'</span></div>').join('');
+  $$('#hp .hb').forEach((el,i)=>{const h=b[i]/mx*0.88;el.style.setProperty('--h',h);el.querySelector('i').style.setProperty('--hd',(RM?0:i*0.04)+'s');el.querySelector('i').style.height=(h*100)+'%';
+    el.querySelector('em').textContent=b[i]>=.005?Math.round(b[i]*100)+'%':'';el.classList.toggle('in',i<=k)});
+  for(let i=0;i<=k;i++)cum+=b[i];
+  $('#hk').textContent='Imagine a pair that is just too risky: true extra-mistake rate exactly ε = '+pc(S.eps);
+  const n=Math.round(S.eps*10);let cn=0;for(let i=0;i<=n;i++)cn+=b[i];
+  $('#naive').textContent='≤ '+n+' losses';$('#naiveS').textContent='That borderline pair would sneak through '+Math.round(cn*100)+'% of the time.';
+  if(k<0){$('#kline').textContent='none';$('#kS').textContent='Even 0 losses happens '+Math.round(b[0]*100)+'% of the time (more than δ = '+pc(S.del)+'). 10 questions are too few: nothing can pass.'}
+  else{$('#kline').textContent='≤ '+k+' loss'+(k===1?'':'es');$('#kS').textContent='Largest count where the sneak-through chance stays ≤ δ = '+pc(S.del)+' (here '+(cum*100).toFixed(1)+'%).'}}
+
+/* ---------- test ---------- */
+let runTok=0;
+async function test(){const t=++runTok,k=K(),sp=shipped(),tl=$('#tl');
+  tl.innerHTML=ORDER.map((p,i)=>'<div class="tr" id="tr'+i+'"><span class="i">#'+(i+1)+'</span><span class="pr">τ '+f2(p.t)+' · λ '+f2(p.l)+'</span><span class="lsb"><i></i>'+(k>=0?'<b style="left:'+((k+.5)/5*100)+'%"></b>':'')+'</span><span class="st2"></span><span class="tk2 mono" style="font-size:12px;color:var(--mut);text-align:right">saves '+pc(p.save)+'</span></div>').join('');
+  const sb=$('#shipbox');sb.className='shipbox';sb.innerHTML='Testing from the safest pair down. Dashed line = pass line ('+(k<0?'none':'≤ '+k)+').';
+  await sleep(500);
+  for(let i=0;i<ORDER.length;i++){if(t!==runTok)return;const p=ORDER[i],row=$('#tr'+i);
+    if(i>sp.f){row.classList.add('ign');row.querySelector('.st2').textContent='skipped';continue}
+    row.classList.add('cur');row.querySelector('.lsb i').style.width=Math.min(100,(p.loss+.15)/5*100)+'%';await sleep(450);if(t!==runTok)return;
+    row.classList.remove('cur');
+    if(i<sp.f){row.classList.add('pass');row.querySelector('.st2').textContent=p.loss+' ≤ '+k+' ✓ pass'}
+    else{row.classList.add('fail');row.querySelector('.st2').textContent=p.loss+' loss'+(p.loss===1?'':'es')+(k<0?' ✗':' > '+k+' ✗')+' STOP';await sleep(500)}}
+  if(t!==runTok)return;
+  if(sp.p){$('#tr'+sp.ship).classList.add('ship');sb.innerHTML='Ship the last pair that passed: <span class="pillv">τ = '+f2(sp.p.t)+'</span><span class="pillv">λ = '+f2(sp.p.l)+'</span><span>'+sp.p.loss+' losses · saves '+pc(sp.p.save)+' tokens. Now frozen.</span>';burstAt($('#tr'+sp.ship),90)}
+  else{sb.className='shipbox no';sb.innerHTML='No pair passed: the promise is too strict for 10 questions. In real life we would log a decision to raise ε or collect more questions, then rerun.'}
+  tracker()}
+$('#replay8').addEventListener('click',test);
+
+/* ---------- online ---------- */
+let wTok=0;
+async function online(){const t=++wTok,sp=shipped(),w=$('#walk');
+  const tau=sp.p?sp.p.t:S.tau,lam=sp.p?sp.p.l:S.lam;
+  $('#t8').innerHTML='<tr><th>probe</th>'+CL.map(c=>'<th>'+c+'</th>').join('')+'</tr><tr><td>guess</td>'+guessCells(NEWQ,tau)+'</tr>';
+  w.innerHTML='';const r=run(NEWQ,tau,lam);
+  const lines=['τ = '+f2(tau)+': cheapest budget with guess ≥ '+f2(tau)+' → <b>start at '+CL[r.s]+'</b>'];
+  r.steps.forEach(s=>{lines.push('<span class="rc '+s.k+'">'+CL[s.i]+' '+(s.ok?'✓':'✗')+' '+f2(s.c)+'</span> '+(s.c>=lam?'≥ λ '+f2(lam)+' → <b>answer sent</b>':'< λ '+f2(lam)+' → keep thinking'))});
+  if(r.out==='n')lines.push('→ “not sure”');
+  lines.push('Tokens: <b>'+fmt(r.tok)+'</b> vs about '+fmt(NEWQ.L)+' with full thinking.');
+  if(!sp.p)lines.unshift('<span style="color:var(--bad)">No pair was shipped, so this uses your current τ and λ only as a demo.</span>');
+  for(const l of lines){if(t!==wTok)return;const d=document.createElement('div');d.className='wk';d.innerHTML=l;w.appendChild(d);await sleep(60);d.classList.add('in');await sleep(650)}}
+
+/* ---------- steps ---------- */
+const STEPS=[
+ {t:'Meet 10 practice questions',
+  w:()=>'Each question ran once with the full budget. 9 came out right and 1 wrong, using 50,000 tokens in total.',
+  y:()=>'This full run is the yardstick. Later, a “loss” means: full thinking got it right, but our cheaper plan did not.',
+  r:()=>'<b>Loss</b> = full run right AND our plan not right (wrong, or “not sure”).'},
+ {t:'The probe guesses before thinking',
+  w:()=>'For every question, the probe gives a success guess for each budget: 1K, 2K, 4K, 8K.',
+  y:()=>'These guesses are all τ looks at. They cost almost nothing because they reuse the model’s reading of the question.',
+  r:()=>'Guess = chance the answer is right if we stop at that budget.'},
+ {t:'τ picks the starting budget',
+  w:()=>'Green cells reach τ. The blue box is where each question starts. Try τ = 0.5, 0.7 and 0.9.',
+  y:()=>'Low τ starts small and saves tokens, but more hard questions start with too little room. High τ is safer but starts big.',
+  r:()=>'<b>Start</b> = cheapest budget whose guess ≥ τ = '+f2(S.tau)+'.'},
+ {t:'λ decides when to trust an answer',
+  w:()=>'At each budget the model gives a quick answer with a confidence. Green = accepted and right. Red = accepted but wrong. Amber = not trusted, so it thinks more.',
+  y:()=>'Low λ trusts early, confident-but-wrong answers (red). High λ is careful but says “not sure” more often, and “not sure” on a question full thinking got right is also a loss.',
+  r:()=>'<b>Accept</b> if confidence ≥ λ = '+f2(S.lam)+'. Otherwise go to the next budget. If finished or at 8K and still unsure → “not sure”.'},
+ {t:'All 9 pairs side by side',
+  w:()=>'Every τ and λ combination run on the same 10 questions, with no new model runs: the saved table is reused.',
+  y:()=>'Cheap pairs save more but lose more. Picking “the one that looks best” would be cheating. We need a rule set in advance.',
+  r:()=>'Selected: τ '+f2(S.tau)+' · λ '+f2(S.lam)+' → '+evalPair(S.tau,S.lam).loss+' losses, saves '+pc(evalPair(S.tau,S.lam).save)+'.'},
+ {t:'ε: how many extra mistakes we allow',
+  w:()=>'ε is our promise. Red squares are how many losses plain counting would allow on 10 questions.',
+  y:()=>'We choose ε ourselves, before looking at any results. But plain counting trusts a small sample too much.',
+  r:()=>'<b>ε</b> = '+pc(S.eps)+' → plain counting: ≤ '+Math.round(S.eps*10)+' losses out of 10.'},
+ {t:'δ: a cushion against luck',
+  w:()=>'The bars show how many losses a borderline pair (true rate exactly ε) shows on 10 random questions. Purple bars are the counts we still let pass.',
+  y:()=>'δ caps how often a pair that is really too risky can sneak through by luck. Smaller δ, or fewer questions, means a stricter line.',
+  r:()=>{const k=K();return '<b>Pass line</b> = largest k with chance(borderline pair shows ≤ k losses) ≤ δ = '+pc(S.del)+' → '+(k<0?'none':'k = '+k)+'.'}},
+ {t:'Test in order, stop at the first fail',
+  w:()=>'Pairs go from safest to cheapest, in an order fixed beforehand on the study pile. Each must stay within the pass line. At the first fail we stop.',
+  y:()=>'Stopping at the first fail means we never shop around for a lucky pair. That is what keeps the δ promise true.',
+  r:()=>{const sp=shipped();return sp.p?'<b>Shipped</b>: τ = '+f2(sp.p.t)+', λ = '+f2(sp.p.l)+'. These are now fixed.':'<b>Nothing shipped</b>: raise ε or δ to see a pair pass.'}},
+ {t:'Using the frozen τ and λ',
+  w:()=>'A new user question follows the same two rules with the shipped τ and λ. No tuning happens online.',
+  y:()=>'The real project runs the exact same recipe, just bigger: 2,000 practice questions and 80 pairs.',
+  r:()=>'Online: probe → start with τ → quick answer → accept with λ. ε and δ are not used online; they were used once, to pick τ and λ.'}
+];
+const dots=$('#dots');
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.className='dot';b.setAttribute('aria-label','Step '+(i+1)+': '+s.t);b.addEventListener('click',()=>go(i));dots.appendChild(b)});
+$$('.scene').forEach(sc=>$$('.st',sc).forEach((el,i)=>el.style.setProperty('--d',(0.05+i*0.08)+'s')));
+t0();t1();
+
+function side(){const st=STEPS[S.step];$('#stepno').textContent='Step '+(S.step+1)+' of '+STEPS.length;$('#ttl').textContent=st.t;$('#what').textContent=st.w();$('#why').textContent=st.y();$('#rule').innerHTML=st.r()}
+function render(enter){const i=S.step;syncPickers();tracker();side();
+  if(i===2)t2(enter);else if(i===3)t3();else if(i===4)pg();else if(i===5)eps(true);else if(i===6)del();
+  else if(i===7)setTimeout(test,enter&&!RM?350:0);else if(i===8)online()}
+function changed(key){syncPickers();tracker();side();const i=S.step;
+  if(i===2)t2(false);else if(i===3)t3();else if(i===4)pg();else if(i===5)eps(true);else if(i===6)del();else if(i===7)test();else if(i===8)online()}
+function go(i){i=Math.max(0,Math.min(STEPS.length-1,i));S.step=i;runTok++;wTok++;t3tok++;
+  $$('.scene').forEach((s,k)=>s.classList.toggle('on',k===i));
+  $$('.dot').forEach((d,k)=>{d.classList.toggle('on',k===i);d.classList.toggle('done',k<i)});
+  $('#stepn').textContent=(i+1)+' / '+STEPS.length;$('#prev').disabled=i===0;$('#next').disabled=i===STEPS.length-1;
+  render(true);schedule()}
+let pt=0;
+function schedule(){clearTimeout(pt);if(!S.playing)return;const wait=[7000,7000,9000,12000,8000,8000,10000,9000,9000][S.step];
+  pt=setTimeout(()=>{if(S.step<STEPS.length-1)go(S.step+1);else setPlay(false)},RM?3000:wait)}
+function setPlay(v){S.playing=v;$('#play').textContent=v?'❚❚ Pause':'▶ Play';if(v){if(S.step===STEPS.length-1)go(0);else schedule()}else clearTimeout(pt)}
+$('#prev').addEventListener('click',()=>go(S.step-1));
+$('#next').addEventListener('click',()=>go(S.step+1));
+$('#play').addEventListener('click',()=>setPlay(!S.playing));
+$('#reset').addEventListener('click',()=>{Object.assign(S,{tau:.7,lam:.8,eps:.3,del:.1});setPlay(false);go(0)});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(S.step+1);else if(e.key==='ArrowLeft')go(S.step-1)});
+go(0);
+window.__tb={S,go,PAIRS,ORDER,shipped,K};
+})();
+</script>
+<script>
+/* Fit to the frame: scale the whole page so it fills the frame's width and height, with no scrolling.
+   flow = a normal page (the body is measured); app = a full-height app (#app is sized to the frame). */
+(()=>{'use strict';
+const MODE='app';
+const R=document.documentElement,B=document.body,T=MODE==='app'?document.getElementById('app'):B;
+if(!T)return;
+R.style.overflow='hidden';B.style.overflow='hidden';if(MODE==='flow'){B.style.minHeight='0';B.style.margin='0'}
+T.style.transformOrigin='0 0';
+let SC=null;
+const scrollers=()=>{if(MODE==='app')return [...T.querySelectorAll('.scene.on,.side')];
+  if(!SC)SC=[...T.querySelectorAll('*')].filter(e=>{const c=getComputedStyle(e);return /auto|scroll/.test(c.overflowX+' '+c.overflowY)});
+  return SC.filter(e=>e.offsetParent!==null)};
+function fits(s,W,H){
+  T.style.width=(W/s)+'px';if(MODE==='app')T.style.height=(H/s)+'px';
+  if(MODE==='flow'?T.scrollHeight*s>H+.5:T.scrollHeight>T.clientHeight+1)return false;
+  for(const e of scrollers())if(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1)return false;
+  return true}
+let busy=false,last=0,raf=0;
+function fit(){if(busy)return;busy=true;
+  const W=innerWidth,H=innerHeight;T.style.transform='none';
+  let lo=.3,hi=2.2,best=lo;
+  for(let i=0;i<14;i++){const s=(lo+hi)/2;if(fits(s,W,H)){best=s;lo=s}else hi=s}
+  fits(best,W,H);T.style.transform='scale('+best.toFixed(4)+')';
+  if(scrollX||scrollY)scrollTo(0,0);
+  const changed=Math.abs(best-last)>.001;last=best;
+  if(changed&&MODE==='flow')dispatchEvent(new Event('resize'));   /* lets canvas charts redraw at the new size */
+  busy=false}
+const req=()=>{if(busy)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(fit)};
+addEventListener('resize',req);
+addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});
+addEventListener('load',req);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(req);
+if(MODE==='flow'){new ResizeObserver(req).observe(T)}
+else{
+  const mo=new MutationObserver(req);
+  document.querySelectorAll('.scene').forEach(s=>mo.observe(s,{attributes:true,attributeFilter:['class']}));
+  new MutationObserver(req).observe(T,{childList:true,subtree:true});
+  document.addEventListener('animationend',e=>{if(e.target.classList&&e.target.classList.contains('st'))req()});
+  document.addEventListener('transitionend',e=>{if(e.target.classList&&e.target.classList.contains('scene'))req()});
+}
+fit();
+})();
+</script>
+</body>
+</html>

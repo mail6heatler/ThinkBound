@@ -382,6 +382,9 @@ main a:hover{text-decoration-thickness:2px}
 .vidhead p{margin:0;font-size:13.5px;max-width:110ch;color:var(--fg)}
 .vidwrap{min-height:0;border-radius:14px;overflow:hidden;background:#0b1020;border:1px solid var(--line,#e1e7f2)}
 #vid-frame{display:block;width:100%;height:100%;min-height:320px;border:0}
+#v-fixed,#v-inside,#v-live{grid-template-rows:minmax(0,1fr)}
+.fixwrap{min-height:0;height:100%;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.pageframe{display:block;width:100%;height:100%;border:0}
 
 /* ---- small screens: stack and allow scrolling ---- */
 @media (max-width:900px),(max-height:540px){
@@ -391,6 +394,7 @@ main a:hover{text-decoration-thickness:2px}
   #story-fig,#off-fig{height:62vw;max-height:520px}
   #hw-fig{height:52vw}
   .vidwrap{height:min(82vh,calc(56.25vw + 120px))}
+  .fixwrap{height:min(88vh,820px)}
   .chartbox svg{height:280px}
   .pgtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -584,6 +588,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <button role="tab" id="tab-race" data-tab="race" aria-selected="false">🏁 Restart vs continue</button>
     <button role="tab" id="tab-offline" data-tab="offline" aria-selected="false">🏗️ Offline prep</button>
     <button role="tab" id="tab-video" data-tab="video" aria-selected="false">🎥 Calibration video</button>
+    <button role="tab" id="tab-fixed" data-tab="fixed" aria-selected="false">🧮 How τ, λ, ε, δ get fixed</button>
+    <button role="tab" id="tab-inside" data-tab="inside" aria-selected="false">🔬 Inside calibration</button>
+    <button role="tab" id="tab-live" data-tab="live" aria-selected="false">🎛️ ε, δ, τ, λ live</button>
     <button role="tab" id="tab-figure" data-tab="figure" aria-selected="false">🗺️ Paper figure</button>
   </nav>
   <div class="tools">
@@ -918,8 +925,14 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
       <div class="kcard rise" style="--i:6"><h3><span class="ki">📌</span>Project pages</h3><ul class="kitems">
         <li><b><a href="https://claude.ai/artifact/9XUoPmAXTzh7wBFYR5oGZo">Lab journal</a></b><span>Dated log of progress, findings, decisions</span></li>
         <li><b><a href="https://claude.ai/artifact/775tnmLvaWBw6WtRfU6P1H">Publication checklist</a></b><span>Every item needed to publish</span></li>
-        <li><b><a href="https://claude.ai/artifact/5vNuuZ7bDFp722WPYKKvou">Start options</a></b><span>Machine audit and free ways to run the GPU work</span></li></ul></div>
-      <div class="kcard rise" style="--i:7"><h3><span class="ki">🎓</span>Skills to build</h3><ul class="kitems">
+        <li><b><a href="https://claude.ai/artifact/5vNuuZ7bDFp722WPYKKvou">Start options</a></b><span>Machine audit and free ways to run the GPU work</span></li>
+        <li><b><a href="https://claude.ai/artifact/KjQhWA6aJNwejC7HkfVDRS">Task board</a></b><span>Phases, tasks and steps, A to Z; pick and copy to Claude</span></li></ul></div>
+      <div class="kcard rise" style="--i:7"><h3><span class="ki">🧮</span>Calibration pages</h3><ul class="kitems">
+        <li><b><a href="#inside">🔬 Inside calibration</a></b><span>Tab in this page: probe → replay → pass line → strict test</span></li>
+        <li><b><a href="#live">🎛️ ε, δ, τ, λ live</a></b><span>Tab in this page: move ε, δ, n and watch τ, λ change</span></li>
+        <li><b><a href="#fixed">🧮 How τ, λ, ε, δ get fixed</a></b><span>Tab in this page: the 9-step worked example</span></li>
+        <li><b><a href="#video">🎥 Calibration video</a></b><span>Tab in this page: the offline part, animated</span></li></ul></div>
+      <div class="kcard rise" style="--i:8"><h3><span class="ki">🎓</span>Skills to build</h3><ul class="kitems">
         <li><b>Risk control</b><span>Learn-then-Test, exact binomial tests, fixed-sequence testing</span></li>
         <li><b>LLM serving</b><span>vLLM, KV cache, prefix caching, Poisson load tests, p99 and goodput</span></li>
         <li><b>Probing</b><span>Reading hidden states, small classifiers, AUROC</span></li>
@@ -1337,6 +1350,21 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
   <div class="vidwrap"><iframe id="vid-frame" title="ThinkBound: the offline part, animated" allow="fullscreen; autoplay" allowfullscreen loading="lazy"></iframe></div>
 </section>
 
+<!-- ================= HOW τ, λ, ε, δ GET FIXED ================= -->
+<section id="v-fixed" class="view" role="tabpanel" aria-labelledby="tab-fixed" hidden>
+  <div class="fixwrap"><iframe id="fix-frame" class="pageframe" title="ThinkBound: how τ, λ, ε and δ get fixed" loading="lazy"></iframe></div>
+</section>
+
+<!-- ================= INSIDE CALIBRATION ================= -->
+<section id="v-inside" class="view" role="tabpanel" aria-labelledby="tab-inside" hidden>
+  <div class="fixwrap"><iframe id="inside-frame" class="pageframe" title="ThinkBound: inside calibration" loading="lazy"></iframe></div>
+</section>
+
+<!-- ================= ε, δ, τ, λ LIVE ================= -->
+<section id="v-live" class="view" role="tabpanel" aria-labelledby="tab-live" hidden>
+  <div class="fixwrap"><iframe id="live-frame" class="pageframe" title="ThinkBound: ε, δ, τ and λ live" loading="lazy"></iframe></div>
+</section>
+
 <!-- ================= PAPER FIGURE ================= -->
 <section id="v-figure" class="view" role="tabpanel" aria-labelledby="tab-figure" hidden>
   <p class="note">Clean, emoji-free version for the paper. Purple outline = new in this work · dashed purple arrows = set once offline, used on every question · dashed grey box = one inference server. Hardware sizes are examples.</p>
@@ -1712,7 +1740,7 @@ const botPkt=mountBot($('pkt-bot'));
 const runA=mountBot($('runner-a').querySelector('svg')),runB=mountBot($('runner-b').querySelector('svg'));
 
 /* ================= TABS ================= */
-const TABS=['paper','problem','why','timeline','toolkit','story','playground','race','offline','video','figure'];
+const TABS=['paper','problem','why','timeline','toolkit','story','playground','race','offline','video','fixed','inside','live','figure'];
 let curTab='paper';
 function showTab(t,push){
   if(!TABS.includes(t))t='paper';
@@ -1723,6 +1751,8 @@ function showTab(t,push){
   if(t==='offline')oRender(oIdx,false);
   const vf=$('vid-frame');if(t==='video'&&!vf.getAttribute('src'))vf.setAttribute('src','video.html');
   if(t!=='video'&&vf.getAttribute('src')){try{vf.contentWindow.postMessage('tb-pause','*')}catch(e){}}
+  const PF={fixed:['fix-frame','fixed.html'],inside:['inside-frame','inside.html'],live:['live-frame','live.html']};
+  if(PF[t]){const fr=$(PF[t][0]);if(!fr.getAttribute('src'))fr.setAttribute('src',PF[t][1])}
   moveInk(false);tabIntoView();tabEdges();armReveal(v);jUpdate();
 }
 

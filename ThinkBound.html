@@ -385,7 +385,9 @@ main a:hover{text-decoration-thickness:2px}
 #v-fixed,#v-inside,#v-live{grid-template-rows:minmax(0,1fr)}
 .fixwrap{min-height:0;height:100%;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
 .pageframe{display:block;width:100%;height:100%;border:0}
-.fixwrap:fullscreen{width:100%;height:100%;border:0;border-radius:0}
+.fixwrap:fullscreen{width:100%;height:100%;border:0;border-radius:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.presbar{display:none}
+.fixwrap:fullscreen .presbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 12px;background:var(--paper);border-bottom:1px solid var(--line);font-size:13.5px;font-weight:600}
 
 /* ---- small screens: stack and allow scrolling ---- */
 @media (max-width:900px),(max-height:540px){
@@ -626,6 +628,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
         <span class="lbl">Reading the guarantee</span>
         <ul class="plist">
           <li><b>ε</b> is the allowed excess error against the full-budget run. <b>δ</b> is the chance that the guarantee fails because of an unlucky calibration draw.</li>
+          <li><b>Why not just allow ε × n losses?</b> Picture a pair that is just too risky: it truly loses on ε = 30% of questions. On 12 calibration questions that is a coin landing “loss” 30% of the time, flipped 12 times. The binomial distribution says it still shows ≤ 3 losses (≈ ε × n) <b>49%</b> of the time, far more than δ = 10%. So the pass line drops to ≤ 1 loss, where such a pair sneaks through only <b>8.5%</b> of the time ✓.</li>
           <li><b>Sample size:</b> with δ = 0.1, n = 500 calibration questions tolerate about one loss at ε = 1%, so we use n ≥ 2,000 or ε of 2–5%.</li>
           <li><b>Assumption:</b> calibration and test questions are exchangeable. The bound is an average over questions, not a promise about each answer.</li>
           <li><b>How it is checked:</b> realised risk is reported over 20+ random calibration/test splits, never one.</li>
@@ -1167,7 +1170,7 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
       <div class="slider">
         <label for="pg-n">📏 n: calibration questions <span id="pg-n-v">2,000</span></label>
         <input id="pg-n" type="range" min="250" max="4000" step="250" value="2000">
-        <small>Certified = an exact binomial test at δ = 0.1 says the true loss is ≤ ε. Small n certifies little.</small>
+        <small>Certified = a pair that truly lost more than ε would show this few losses ≤ 10% of the time (exact binomial, δ = 0.1). Plain counting is too loose: at n = 2,000 and ε = 2%, a too-risky pair shows ≤ 40 losses 54% of the time, so the line is ≤ 31 (8%). Small n certifies little.</small>
       </div>
     </div>
     <div class="panel scroll" aria-live="polite">
@@ -1353,17 +1356,17 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
 
 <!-- ================= HOW τ, λ, ε, δ GET FIXED ================= -->
 <section id="v-fixed" class="view" role="tabpanel" aria-labelledby="tab-fixed" hidden>
-  <div class="fixwrap"><iframe id="fix-frame" class="pageframe" title="ThinkBound: how τ, λ, ε and δ get fixed" loading="lazy"></iframe></div>
+  <div class="fixwrap"><div class="presbar"><span>🧮 How τ, λ, ε, δ get fixed</span><button type="button" class="pexit">⛶ Exit present</button></div><iframe id="fix-frame" class="pageframe" title="ThinkBound: how τ, λ, ε and δ get fixed" loading="lazy"></iframe></div>
 </section>
 
 <!-- ================= INSIDE CALIBRATION ================= -->
 <section id="v-inside" class="view" role="tabpanel" aria-labelledby="tab-inside" hidden>
-  <div class="fixwrap"><iframe id="inside-frame" class="pageframe" title="ThinkBound: inside calibration" loading="lazy"></iframe></div>
+  <div class="fixwrap"><div class="presbar"><span>🔬 Inside calibration</span><button type="button" class="pexit">⛶ Exit present</button></div><iframe id="inside-frame" class="pageframe" title="ThinkBound: inside calibration" loading="lazy"></iframe></div>
 </section>
 
 <!-- ================= ε, δ, τ, λ LIVE ================= -->
 <section id="v-live" class="view" role="tabpanel" aria-labelledby="tab-live" hidden>
-  <div class="fixwrap"><iframe id="live-frame" class="pageframe" title="ThinkBound: ε, δ, τ and λ live" loading="lazy"></iframe></div>
+  <div class="fixwrap"><div class="presbar"><span>🎛️ ε, δ, τ, λ live</span><button type="button" class="pexit">⛶ Exit present</button></div><iframe id="live-frame" class="pageframe" title="ThinkBound: ε, δ, τ and λ live" loading="lazy"></iframe></div>
 </section>
 
 <!-- ================= PAPER FIGURE ================= -->
@@ -2060,6 +2063,7 @@ function selectPh(i){
 buildGantt();selectPh(0);
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{sfx('click');showTab(b.dataset.tab,true)}));
 window.addEventListener('hashchange',()=>showTab(location.hash.slice(1),false));
+document.querySelectorAll('.pexit').forEach(b=>b.addEventListener('click',()=>{try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}));
 $('fs').addEventListener('click',()=>{
   try{
     if(document.fullscreenElement){document.exitFullscreen()}
@@ -2444,7 +2448,7 @@ const OFF=[
  {emo:'🗂️',say:'First, I sort about 10,000 practice questions into piles.',t:'Collect and split the data',what:'Pool about 10K math questions with known answers (MATH train + DeepScaleR) and remove duplicates. Keep MATH-500, AIME and GPQA aside as held-out tests. Split 40% for training; split the rest into calibration and test 20 different random ways.',why:'Each pile has one job. Repeating the split 20 times shows the guarantee holds on average, not by luck.',hw:'CPU + storage'},
  {emo:'🖥️',say:'GPU, go! One long run per question, with a peek at every cap.',t:'One long run per question',what:'The model reasons once, up to 16K tokens. At 1K, 2K, 4K and 8K a short side branch forces out an answer and records ✓ or ✗ plus a confidence score. The branch is thrown away and the main run continues.',why:'This is exactly what the server does online when it continues from the KV cache, so the calibration data matches deployment. Separate runs per budget would not.',hw:'Free Kaggle T4 GPU with vLLM and prefix caching'},
  {emo:'🧩',say:'Now I learn to guess: how much thinking will this need?',t:'Train the success estimator',what:'On the train pile, a tiny probe learns to predict the chance of success at each cap from the hidden state after reading the question.',why:'Online, one cheap guess decides where to start. If the probe turns out weak, starting at 1K and relying on the check still works, and that is a finding too.',hw:'1 GPU, a few minutes'},
- {emo:'🎛️',say:'Time to set my two knobs, τ and λ, with a guarantee.',t:'Calibrate τ and λ',what:'Order all (τ, λ) pairs from safest to cheapest using the train pile. Test them in that order on the calibration pile with an exact binomial test, stop at the first failure, and keep the cheapest pair that passed.',why:'Fixed-order testing keeps the guarantee valid after trying many pairs: with probability ≥ 90%, the loss on new questions stays ≤ ε. With 2,000 calibration questions and ε = 2%, up to 31 misses still certify.',hw:'CPU, seconds'},
+ {emo:'🎛️',say:'Time to set my two knobs, τ and λ, with a guarantee.',t:'Calibrate τ and λ',what:'Order all (τ, λ) pairs from safest to cheapest using the train pile. Test them in that order on the calibration pile with an exact binomial test, stop at the first failure, and keep the cheapest pair that passed.',why:'Fixed-order testing keeps the guarantee valid after trying many pairs: with probability ≥ 90%, the loss on new questions stays ≤ ε. With 2,000 calibration questions and ε = 2%, up to 31 misses still certify, not 40 (= ε × n): a pair that truly misses 2% would show ≤ 40 misses 54% of the time just by luck (binomial), but ≤ 31 only 8%, inside δ = 10%.',hw:'CPU, seconds'},
  {emo:'📊',say:'Final exam on questions I’ve never seen, then a stress test!',t:'Evaluate: test piles and load test',what:'Run the chosen policy and every baseline (fixed budgets, budget forcing, Learning to Stop, Conformal Thinking) on the test piles over 20 splits. Then replay traffic against a vLLM server.',why:'The headline is not only tokens saved but throughput, p99 latency and goodput under load.',hw:'Free Kaggle T4 + a vLLM server'},
  {emo:'📦',say:'Packed and shipped! I’m ready for real requests. 🎉',t:'Ship the deployment bundle',what:'The probe weights, τ, λ and the cap ladder are packed and sent to the online server.',why:'Online, the full-budget run is never needed. Savings come from stopping early and from continuing instead of restarting.',hw:'Storage → inference server'}
 ];

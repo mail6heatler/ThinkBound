@@ -172,7 +172,8 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10p
     <canvas id="cv" aria-label="Chance of each loss count for a just-too-risky pair and for a good pair"></canvas>
     <div class="legend"><span><i style="background:var(--bad)"></i>just-too-risky pair (true rate = ε)</span><span><i style="background:var(--ok)"></i>good pair (true rate = ε ÷ 2)</span><span><i style="background:var(--violet)"></i>pass line</span></div>
     <div class="chips">
-      <div class="chip bad"><span>risky pair sneaks under the line</span><b id="sneak">8.5%</b></div>
+      <div class="chip gold"><span>line at ε × n (plain counting): risky pair passes</span><b id="sneakPlain">—</b></div>
+      <div class="chip bad"><span>line at the pass line: risky pair passes</span><b id="sneak">8.5%</b></div>
       <div class="chip" id="dChip" style="background:var(--violetbg);color:var(--violet)"><span>allowed by δ</span><b id="dAllow">≤ 10%</b></div>
       <div class="chip ok"><span>good pair passes</span><b id="goodP">99%</b></div>
     </div>
@@ -230,7 +231,7 @@ let C=null;
 function compute(){const n=NS[S.nI],k=kStar(n,S.eps,S.del),L=lossesFor(n);let f=L.findIndex(x=>x>k);if(f<0)f=80;
   const passed=[...Array(f).keys()];const ship=passed.length?passed.reduce((a,b)=>PAIRS[b].tok<PAIRS[a].tok?b:a):-1;
   const A=pmfArr(n,S.eps),G=pmfArr(n,S.eps/2);
-  return{n,k,L,f,ship,sneak:k>=0?cdfAt(A,k):0,good:k>=0?cdfAt(G,k):0,A,G,plain:S.eps*n}}
+  return{n,k,L,f,ship,sneak:k>=0?cdfAt(A,k):0,good:k>=0?cdfAt(G,k):0,A,G,plain:S.eps*n,plainSneak:cdfAt(A,Math.floor(S.eps*n+1e-9))}}
 
 /* ---------- tween helpers ---------- */
 function tweenNum(el,to,fmtF,dur=600){if(RM){el.textContent=fmtF(to);el._v=to;return}const from=el._v??to,t0=performance.now();el._v=to;cancelAnimationFrame(el._r);
@@ -306,7 +307,10 @@ function renderTop(){const n=C.n;
   if(C.k>=0){tweenNum($('#kBig'),C.k,x=>'≤ '+Math.round(x));$('#kSub').textContent='losses out of '+fmt(n)}
   else{$('#kBig').textContent='none';$('#kBig')._v=0;$('#kSub').textContent='even 0 losses is not proof enough'}
   tweenNum($('#plain'),C.plain,x=>(x<10?x.toFixed(1):fmt(x)));
-  $('#kWhy').innerHTML=C.k>=0?'The highest line where a just-too-risky pair sneaks through ≤ δ of the time.':'With '+fmt(n)+' questions luck is too big. Add questions or loosen ε / δ.';
+  const pl=Math.floor(S.eps*n+1e-9),dP=pc(S.del);
+  $('#kWhy').innerHTML='A pair that truly loses <b>'+$('#epsO').textContent+'</b> is a coin landing “loss” that often, flipped '+fmt(n)+' times. By the binomial it still shows ≤ '+fmt(pl)+' losses (ε × n) <b>'+pc(C.plainSneak)+'</b> of the time'+(C.plainSneak>S.del?', more than δ = '+dP+' ✗. ':'. ')+
+    (C.k>=0?'So the line drops to <b>≤ '+fmt(C.k)+'</b>, where it sneaks through only <b>'+pc(C.sneak,1)+'</b> ✓ ≤ δ.':'Even 0 losses happens more than δ = '+dP+' of the time: add questions or loosen ε / δ.');
+  tweenNum($('#sneakPlain'),C.plainSneak,x=>pc(x)+(C.plainSneak>S.del?' ✗':' ✓'));
   tweenNum($('#sneak'),C.sneak,x=>pc(x,1));$('#dAllow').textContent='≤ '+pc(S.del);tweenNum($('#goodP'),C.good,x=>pc(x));
   $('#sneak').parentElement.className='chip '+(C.sneak<=S.del?'bad':'bad');
   flash('#cLine')}

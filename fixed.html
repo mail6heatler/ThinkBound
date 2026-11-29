@@ -207,6 +207,51 @@ button:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}
   .cell{padding:8px 4px}.cell .ls{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}.st,.rc,.wk{opacity:1!important;transform:none!important}}
+:root{--muted:var(--mut);--fg:var(--ink);--violet:var(--vio);--violetbg:var(--vio2);--accent:var(--blue);--paper:var(--card)}
+/* pass-line chart (shared by the calibration boards) */
+.plc{display:grid;gap:8px}
+.plc-cap{font-size:12.5px;line-height:1.45;color:var(--muted)}
+.plc-cap b{color:var(--fg)}
+.plc-wrap{position:relative;height:var(--plc-h,190px)}
+.plc-bars{position:absolute;left:0;right:0;top:34px;bottom:34px;display:flex;align-items:flex-end;gap:var(--plc-gap,4px)}
+.plc-b{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.plc-b i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--line);height:0;transition:height .55s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .3s}
+.plc-b.on i{background:var(--violet)}
+.plc-b.hl i{box-shadow:0 0 0 2px var(--gold)}
+.plc-b .v{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap;transition:bottom .55s cubic-bezier(.2,.8,.2,1),color .3s}
+.plc-b.on .v{color:var(--violet);font-weight:600}
+.plc-b.hl .v{color:var(--gold);font-weight:600}
+.plc-b .k{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.plc-g{position:absolute;bottom:0;left:15%;right:15%;border:1.5px dashed var(--bad);border-bottom:0;border-radius:4px 4px 0 0;height:0;opacity:0;transition:height .55s cubic-bezier(.2,.8,.2,1),opacity .3s;pointer-events:none}
+.plc.ghost .plc-g{opacity:.9}
+.plc-t{position:absolute;top:0;bottom:34px;border-left:2px dashed var(--violet);transition:left .45s cubic-bezier(.2,.8,.2,1),opacity .3s;pointer-events:none;z-index:2}
+.plc-t span{position:absolute;top:0;left:4px;background:var(--violetbg);color:var(--violet);font-family:var(--mono);font-size:11px;font-weight:600;padding:1px 6px;border-radius:6px;white-space:nowrap}
+.plc-t.flip span{left:auto;right:4px}
+.plc-ax{position:absolute;right:0;bottom:0;font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+.plc-sum{display:grid;gap:5px}
+.plc-st{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;flex-wrap:wrap}
+.plc-st b{font-family:var(--mono);font-size:17px}
+.plc-st .ok{color:var(--ok)}.plc-st .no{color:var(--bad)}
+.plc-m{height:12px;border-radius:6px;background:var(--soft);position:relative;overflow:visible}
+.plc-m>i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--bad);width:0;transition:width .55s cubic-bezier(.2,.8,.2,1),background .3s}
+.plc-m.ok>i{background:var(--ok)}
+.plc-d{position:absolute;top:-4px;bottom:-4px;border-left:2px solid var(--fg);transition:left .45s}
+.plc-d span{position:absolute;top:15px;left:-14px;font-family:var(--mono);font-size:10.5px;color:var(--fg);white-space:nowrap}
+.plc-mx{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:12px}
+.plc-tb{width:100%;border-collapse:collapse;font-size:12px;min-width:0}
+.plc-tb th{font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:600;text-align:right;padding:3px 6px;border-bottom:1px solid var(--line);background:transparent}
+.plc-tb td{font-family:var(--mono);text-align:right;padding:3px 6px;background:transparent;border-radius:0}
+.plc-tb th:first-child,.plc-tb td:first-child{text-align:left}
+.plc-tb tr.hl td{color:var(--gold)}
+.plc-tb tr.tot td{border-top:1px solid var(--line);font-weight:600;color:var(--violet)}
+.plc-f{font-family:var(--mono);font-size:12px;background:var(--soft);border-radius:8px;padding:6px 9px;line-height:1.5;overflow-x:auto;white-space:nowrap}
+.plc-f em{font-style:normal;color:var(--accent)}
+.plc-ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.plc-ctl button{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:3px 10px;font-size:13px;font-weight:600}
+.plc-ctl button:hover{border-color:var(--accent)}
+.plc-ctl b{font-family:var(--mono);color:var(--violet);min-width:44px;text-align:center}
+.plc{--plc-h:170px}
+.ln{cursor:pointer;transition:box-shadow .2s}.ln:hover{box-shadow:0 0 0 2px var(--line)}.ln.sel{box-shadow:0 0 0 2.5px var(--vio)}.ln.real{display:block}
 </style>
 </head>
 <body>
@@ -268,17 +313,17 @@ button:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}
         <div class="pick st"><span class="lab d">ε</span><div class="seg d" data-k="eps"></div><span class="hintx">allowed extra-mistake rate (toy size)</span></div>
         <div class="big st" id="epsTxt"></div>
         <div class="sqs st" id="sqs"></div>
-        <div class="callout st">⚠ But 10 questions are a small sample. A risky pair could look fine here just by luck. Plain counting does not protect against that. δ does (next step).</div>
+        <div class="callout st" id="epsWarn"></div>
         <div class="hintx st">Why so big? With only 10 questions the toy needs a loose ε. The real project uses ε = 2% with 2,000 questions (last step).</div>
       </div>
 
       <!-- 7 delta -->
       <div class="scene" id="s6">
         <div class="pick st"><span class="lab d">ε</span><div class="seg d" data-k="eps"></div><span class="lab d" style="margin-left:8px">δ</span><div class="seg d" data-k="del"></div></div>
-        <div class="hist st"><div class="hk" id="hk"></div><div class="hp" id="hp"></div><div class="hax">losses this borderline pair would show on 10 random questions</div></div>
+        <div class="st" id="plcEl"></div>
         <div class="lines st">
-          <div class="ln"><div class="t">Plain counting (ε × 10)</div><div class="n" id="naive"></div><div class="s" id="naiveS"></div></div>
-          <div class="ln real"><div class="t">Real pass line (uses δ)</div><div class="n" id="kline"></div><div class="s" id="kS"></div></div>
+          <div class="ln" id="lnNaive" role="button" tabindex="0"><div class="t">Plain counting (ε × 10)</div><div class="n" id="naive"></div><div class="s" id="naiveS"></div></div>
+          <div class="ln real" id="lnReal" role="button" tabindex="0"><div class="t">Real pass line (uses δ)</div><div class="n" id="kline"></div><div class="s" id="kS"></div></div>
         </div>
       </div>
 
@@ -306,7 +351,7 @@ button:focus-visible{outline:3px solid rgba(37,99,235,.45);outline-offset:2px}
               <div class="rv"><div class="k">real pass line</div><div class="v" style="color:var(--vio)">31</div></div>
               <div class="rv"><div class="k">pairs tested</div><div class="v">80</div></div>
             </div>
-            <div class="hintx" style="line-height:1.45">More questions → a smaller luck cushion (31 vs 40, instead of 0 vs 3 in the toy). After shipping, the frozen τ and λ are checked on the hidden test pile, repeated over 20 random splits: in at least 18 of 20 (= 1 − δ) the extra-mistake rate must stay ≤ ε.</div>
+            <div class="hintx" style="line-height:1.45">More questions → a smaller luck cushion (31 vs 40, instead of 0 vs 3 in the toy). Why not 40? A pair that truly loses 2% shows ≤ 40 losses on 2,000 questions 54% of the time (binomial); ≤ 31 only 8%, inside δ = 10%. After shipping, the frozen τ and λ are checked on the hidden test pile, repeated over 20 random splits: in at least 18 of 20 (= 1 − δ) the extra-mistake rate must stay ≤ ε.</div>
           </div>
         </div>
       </div>
@@ -447,19 +492,80 @@ $('#pg').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)re
 function eps(anim){const n=Math.round(S.eps*10);
   $('#epsTxt').innerHTML='Promise: on future questions, our plan makes at most <b>'+pc(S.eps)+'</b> more mistakes than full thinking. Plain counting on 10 questions would allow <b>'+n+' loss'+(n===1?'':'es')+'</b>.';
   if(!$('#sqs').children.length)$('#sqs').innerHTML=Array.from({length:10},(_,i)=>'<div class="sqq">Q'+(i+1)+'</div>').join('');
-  $$('#sqs .sqq').forEach((el,i)=>{el.classList.remove('x');if(i<n)setTimeout(()=>el.classList.add('x'),anim&&!RM?300+i*160:0)})}
+  $$('#sqs .sqq').forEach((el,i)=>{el.classList.remove('x');if(i<n)setTimeout(()=>el.classList.add('x'),anim&&!RM?300+i*160:0)});
+  const cn=PLC.cdf(10,S.eps,n);
+  $('#epsWarn').innerHTML='⚠ Plain counting trusts luck. A pair that truly loses <b>'+pc(S.eps)+'</b> of the time is a coin landing “loss” that often, flipped 10 times. By the binomial it still shows ≤ '+n+' loss'+(n===1?'':'es')+' <b>'+PLC.pct(cn)+'</b> of the time, so it would pass far too often. δ fixes that (next step).'}
 
-/* ---------- delta ---------- */
-function del(){const k=K(),b=binom(10,S.eps),mx=Math.max(...b);let cum=0;
-  if(!$('#hp').children.length)$('#hp').innerHTML=b.map((_,i)=>'<div class="hb"><em></em><i></i><span>'+i+'</span></div>').join('');
-  $$('#hp .hb').forEach((el,i)=>{const h=b[i]/mx*0.88;el.style.setProperty('--h',h);el.querySelector('i').style.setProperty('--hd',(RM?0:i*0.04)+'s');el.querySelector('i').style.height=(h*100)+'%';
-    el.querySelector('em').textContent=b[i]>=.005?Math.round(b[i]*100)+'%':'';el.classList.toggle('in',i<=k)});
-  for(let i=0;i<=k;i++)cum+=b[i];
-  $('#hk').textContent='Imagine a pair that is just too risky: true extra-mistake rate exactly ε = '+pc(S.eps);
-  const n=Math.round(S.eps*10);let cn=0;for(let i=0;i<=n;i++)cn+=b[i];
-  $('#naive').textContent='≤ '+n+' losses';$('#naiveS').textContent='That borderline pair would sneak through '+Math.round(cn*100)+'% of the time.';
-  if(k<0){$('#kline').textContent='none';$('#kS').textContent='Even 0 losses happens '+Math.round(b[0]*100)+'% of the time (more than δ = '+pc(S.del)+'). 10 questions are too few: nothing can pass.'}
-  else{$('#kline').textContent='≤ '+k+' loss'+(k===1?'':'es');$('#kS').textContent='Largest count where the sneak-through chance stays ≤ δ = '+pc(S.del)+' (here '+(cum*100).toFixed(1)+'%).'}}
+/* ---------- pass-line chart: the "bad coin" binomial, shared by the calibration boards ---------- */
+const PLC=(()=>{
+  const lpmf=(n,e,kmax)=>{const a=new Float64Array(kmax+1);let lp=n*Math.log1p(-e);a[0]=lp;const r=Math.log(e)-Math.log1p(-e);
+    for(let k=0;k<kmax;k++){lp+=Math.log((n-k)/(k+1))+r;a[k+1]=lp}return a};
+  const cdf=(n,e,t)=>{if(t<0)return 0;const a=lpmf(n,e,Math.min(n,t));let s=0;for(let k=0;k<a.length;k++)s+=Math.exp(a[k]);return Math.min(1,s)};
+  const kStar=(n,e,d)=>{const a=lpmf(n,e,n);let s=0,k=-1;for(let i=0;i<=n;i++){s+=Math.exp(a[i]);if(s<=d)k=i;else break}return k};
+  const pct=x=>x<0.0005?'<0.1%':(x*100).toFixed(1)+'%';
+  const sup=s=>String(s).replace(/[-0-9]/g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+  const sci=(lg10,int)=>{if(lg10<6&&int)return Math.round(Math.pow(10,lg10)).toLocaleString('en-US');if(lg10>-3&&lg10<6)return Math.pow(10,lg10).toPrecision(3);
+    const ex=Math.floor(lg10),m=Math.pow(10,lg10-ex);return m.toFixed(1)+'×10'+sup(ex)};
+  const lchoose=(n,k)=>{let s=0;for(let i=0;i<k;i++)s+=Math.log((n-i)/(i+1));return s};
+  const f1=x=>{const s=String(+x.toFixed(4));return s};
+  function mount(el,opts){opts=opts||{};
+    el.classList.add('plc');
+    el.innerHTML='<div class="plc-cap"></div><div class="plc-wrap"><div class="plc-bars"></div><div class="plc-t"><span></span></div><div class="plc-ax">losses on the n questions →</div></div>'+
+      '<div class="plc-sum"><div class="plc-st"><span class="plc-sl"></span><b class="plc-sv"></b></div><div class="plc-m"><i></i><div class="plc-d"><span></span></div></div><div class="plc-mx"><span>0%</span><span class="plc-mmax"></span></div></div>'+
+      '<div class="plc-f"></div><div class="plc-tw"></div>'+(opts.ctl?'<div class="plc-ctl">Try a line yourself: <button type="button" data-d="-1" aria-label="Lower the line">−</button><b class="plc-tv"></b><button type="button" data-d="1" aria-label="Raise the line">+</button><button type="button" data-d="0">use the pass line</button></div>':'');
+    const q=s=>el.querySelector(s),bars=q('.plc-bars');let built=-1,builtN=-1,last=null;
+    if(opts.ctl)q('.plc-ctl').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||!last)return;const d=+b.dataset.d;
+      const k=kStar(last.n,last.eps,last.delta),t=d===0?k:Math.max(0,Math.min(last.n,(last.t==null?k:last.t)+d));opts.onT&&opts.onT(d===0?null:t)});
+    function set(st){last=st;const n=st.n,e=st.eps,d=st.delta,t=st.t,shade=st.shade==null?t:st.shade;
+      const mean=n*e,sd=Math.sqrt(n*e*(1-e));
+      let kmax=n<=20?n:Math.min(n,Math.max((t==null?0:t)+4,Math.ceil(mean+3.6*sd)));
+      if(st.ghost!=null&&n<=20)kmax=n;
+      const cnt=kmax+1,a=lpmf(n,e,kmax),g=st.ghost!=null?lpmf(n,st.ghost,kmax):null;
+      let mx=0;for(let k=0;k<cnt;k++){mx=Math.max(mx,Math.exp(a[k]));if(g)mx=Math.max(mx,Math.exp(g[k]))}
+      if(built!==cnt||builtN!==n){let h='';for(let k=0;k<cnt;k++)h+='<div class="plc-b"><div class="plc-g"></div><i></i><span class="v"></span><span class="k"></span></div>';bars.innerHTML=h;built=cnt;builtN=n;
+        el.style.setProperty('--plc-gap',cnt>40?'1px':cnt>20?'2px':'4px')}
+      const many=cnt>16,step=many?Math.ceil(cnt/12):1;
+      [...bars.children].forEach((b,k)=>{const p=Math.exp(a[k]),hp=p/mx*100,on=shade!=null&&k<=shade;
+        b.className='plc-b'+(on?' on':'')+(st.hl===k?' hl':'');b.querySelector('i').style.height=hp.toFixed(2)+'%';
+        const v=b.querySelector('.v');const showV=(!many&&p>=0.005)||st.hl===k||k===shade||(on&&!many);v.textContent=showV?pct(p):'';v.style.bottom='calc('+hp.toFixed(2)+'% + 2px)';
+        b.querySelector('.k').textContent=(k%step===0||k===t)?k:'';
+        const gg=b.querySelector('.plc-g');gg.style.height=g?(Math.exp(g[k])/mx*100).toFixed(2)+'%':'0'});
+      el.classList.toggle('ghost',!!g);
+      const tl=q('.plc-t');if(t==null){tl.style.opacity=0}else{tl.style.opacity=1;const G=cnt>40?1:cnt>20?2:4;
+        tl.style.left='calc((100% + '+G+'px) * '+(Math.min(t,kmax)+1)+' / '+cnt+' - '+(G/2+1)+'px)';tl.querySelector('span').textContent='line ≤ '+t;tl.classList.toggle('flip',(t+1)/cnt>.62)}
+      q('.plc-cap').innerHTML=st.cap!=null?st.cap:'A pair that is <b>just too risky</b>: it truly loses <b>'+f1(e*100)+'%</b> of the time (that is ε). Each bar is the chance that it shows exactly <b>k</b> losses on <b>n = '+n.toLocaleString('en-US')+'</b> questions'+(g?'. Red dashed outline: an even worse pair ('+f1(st.ghost*100)+'%).':'.');
+      const sum=shade==null?0:cdf(n,e,shade),full=t!=null&&shade===t,okk=sum<=d;
+      q('.plc-sl').innerHTML=shade==null?'Pick a line to see the sneak-in chance':full?'Line ≤ '+t+': chance this risky pair still passes (violet bars added up)':'Adding the violet bars, 0 to '+shade+' losses:';
+      const sv=q('.plc-sv');sv.className='plc-sv'+(full?(okk?' ok':' no'):'');sv.textContent=shade==null?'—':pct(sum)+(full?(okk?' ≤ δ '+f1(d*100)+'% ✓':' > δ '+f1(d*100)+'% ✗'):'');
+      const top=Math.max(d*2.5,sum)>0.5?1:Math.max(d*2.5,sum)>0.25?0.5:0.25;
+      const m=q('.plc-m');m.classList.toggle('ok',full&&okk);m.querySelector('i').style.width=(sum/top*100).toFixed(2)+'%';
+      const dd=q('.plc-d');dd.style.left=(d/top*100).toFixed(2)+'%';dd.querySelector('span').textContent='δ '+f1(d*100)+'%';q('.plc-mmax').textContent=(top*100)+'%';
+      const E=f1(e),E1=f1(1-e);
+      q('.plc-f').innerHTML=st.table===false?'':'chance of exactly k losses = <em>C('+n+', k)</em> × '+E+'<sup>k</sup> × '+E1+'<sup>'+n+'−k</sup>';
+      q('.plc-f').hidden=st.table===false;
+      let tb='';if(st.table!==false&&shade!=null){if(shade<=7){tb='<table class="plc-tb"><tr><th>k losses</th><th>ways C('+n+',k)</th><th>'+E+'<sup>k</sup> × '+E1+'<sup>'+n+'−k</sup></th><th>chance</th></tr>';
+          for(let k=0;k<=shade;k++){const lc=lchoose(n,k),lr=k*Math.log(e)+(n-k)*Math.log1p(-e);tb+='<tr'+(st.hl===k?' class="hl"':'')+'><td>'+k+'</td><td>'+sci(lc/Math.LN10,true)+'</td><td>'+sci(lr/Math.LN10)+'</td><td>'+pct(Math.exp(lc+lr))+'</td></tr>'}
+          tb+='<tr class="tot"><td colspan="3">0 to '+shade+' losses, added up</td><td>'+pct(sum)+'</td></tr></table>'}
+        else tb='<div class="plc-f">add up k = 0 … '+shade+': '+(shade+1)+' bars → <b>'+pct(sum)+'</b></div>'}
+      q('.plc-tw').innerHTML=tb;
+      if(opts.ctl)q('.plc-tv').textContent=t==null?'—':'≤ '+t}
+    return{set}}
+  return{mount,kStar,cdf,pct}})();
+
+/* ---------- delta: the "bad coin" (binomial) view ---------- */
+let plc=null,plcT=null;
+function del(){const k=K(),n=10,nv=Math.round(S.eps*10);
+  if(!plc){plc=PLC.mount($('#plcEl'),{ctl:true,onT:t=>{plcT=t;del()}});
+    const pick=(id,fn)=>{const el=$(id);el.addEventListener('click',fn);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})};
+    pick('#lnNaive',()=>{plcT=Math.round(S.eps*10);del()});pick('#lnReal',()=>{plcT=null;del()})}
+  const t=plcT!=null?plcT:(k>=0?k:null);
+  plc.set({n,eps:S.eps,delta:S.del,t,shade:t});
+  const cn=PLC.cdf(n,S.eps,nv),ck=k>=0?PLC.cdf(n,S.eps,k):0;
+  $('#naive').textContent='≤ '+nv+' loss'+(nv===1?'':'es');
+  $('#naiveS').innerHTML='A too-risky pair still passes <b>'+PLC.pct(cn)+'</b> of the time '+(cn>S.del?'✗ (δ allows '+pc(S.del)+')':'✓')+'. Click to show it.';
+  if(k<0){$('#kline').textContent='none';$('#kS').innerHTML='Even 0 losses happens <b>'+PLC.pct(PLC.cdf(n,S.eps,0))+'</b> of the time, more than δ = '+pc(S.del)+'. 10 questions are too few: nothing can pass.'}
+  else{$('#kline').textContent='≤ '+k+' loss'+(k===1?'':'es');$('#kS').innerHTML='A too-risky pair passes only <b>'+PLC.pct(ck)+'</b> ✓ ≤ δ = '+pc(S.del)+'. Click to show it.'}
+  $('#lnNaive').classList.toggle('sel',t===nv&&plcT!=null);$('#lnReal').classList.toggle('sel',plcT==null&&k>=0)}
 
 /* ---------- test ---------- */
 let runTok=0;
@@ -519,8 +625,8 @@ const STEPS=[
   y:()=>'We choose ε ourselves, before looking at any results. But plain counting trusts a small sample too much.',
   r:()=>'<b>ε</b> = '+pc(S.eps)+' → plain counting: ≤ '+Math.round(S.eps*10)+' losses out of 10.'},
  {t:'δ: a cushion against luck',
-  w:()=>'The bars show how many losses a borderline pair (true rate exactly ε) shows on 10 random questions. Purple bars are the counts we still let pass.',
-  y:()=>'δ caps how often a pair that is really too risky can sneak through by luck. Smaller δ, or fewer questions, means a stricter line.',
+  w:()=>'Picture a pair that is just too risky: it truly loses '+pc(S.eps)+' of the time, like a coin landing “loss” that often, flipped once per question. Each bar is the chance it shows exactly k losses on 10 questions. Violet bars are the counts that would still pass.',
+  y:()=>{const nv=Math.round(S.eps*10);return 'With the plain line ≤ '+nv+', that too-risky pair passes '+PLC.pct(PLC.cdf(10,S.eps,nv))+' of the time. δ = '+pc(S.del)+' says: at most '+pc(S.del)+'. So the line moves down until the violet bars add up to ≤ δ. Smaller δ, or fewer questions, means a stricter line.'},
   r:()=>{const k=K();return '<b>Pass line</b> = largest k with chance(borderline pair shows ≤ k losses) ≤ δ = '+pc(S.del)+' → '+(k<0?'none':'k = '+k)+'.'}},
  {t:'Test in order, stop at the first fail',
   w:()=>'Pairs go from safest to cheapest, in an order fixed beforehand on the study pile. Each must stay within the pass line. At the first fail we stop.',
@@ -540,9 +646,9 @@ function side(){const st=STEPS[S.step];$('#stepno').textContent='Step '+(S.step+
 function render(enter){const i=S.step;syncPickers();tracker();side();
   if(i===2)t2(enter);else if(i===3)t3();else if(i===4)pg();else if(i===5)eps(true);else if(i===6)del();
   else if(i===7)setTimeout(test,enter&&!RM?350:0);else if(i===8)online()}
-function changed(key){syncPickers();tracker();side();const i=S.step;
+function changed(key){if(key==='eps'||key==='del')plcT=null;syncPickers();tracker();side();const i=S.step;
   if(i===2)t2(false);else if(i===3)t3();else if(i===4)pg();else if(i===5)eps(true);else if(i===6)del();else if(i===7)test();else if(i===8)online()}
-function go(i){i=Math.max(0,Math.min(STEPS.length-1,i));S.step=i;runTok++;wTok++;t3tok++;
+function go(i){i=Math.max(0,Math.min(STEPS.length-1,i));S.step=i;runTok++;wTok++;t3tok++;plcT=null;
   $$('.scene').forEach((s,k)=>s.classList.toggle('on',k===i));
   $$('.dot').forEach((d,k)=>{d.classList.toggle('on',k===i);d.classList.toggle('done',k<i)});
   $('#stepn').textContent=(i+1)+' / '+STEPS.length;$('#prev').disabled=i===0;$('#next').disabled=i===STEPS.length-1;

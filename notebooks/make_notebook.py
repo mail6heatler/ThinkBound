@@ -267,6 +267,15 @@ class Grab(logging.Handler):
         if r.levelno >= logging.WARNING or any(k in m.lower() for k in self.KEYS):
             self.lines.append(f'{r.levelname}: {m[:220]}')
 
+import importlib, sys, types
+try:      # vLLM 0.34.0 bug #49920: its warm-up imports MiniMax-M3 code that needs `cutlass`, even for other models
+    importlib.import_module('vllm.model_executor.warmup.minimax_m3_msa_warmup')
+except Exception:
+    _stub = types.ModuleType('vllm.model_executor.warmup.minimax_m3_msa_warmup')
+    _stub.minimax_m3_msa_warmup = lambda *a, **k: None
+    sys.modules[_stub.__name__] = _stub
+    print('vLLM warm-up workaround (bug #49920) applied')
+
 from vllm import LLM, SamplingParams
 from thinkbound.data import is_correct, last_boxed, read_forced_answer
 
@@ -278,15 +287,22 @@ vlog.addHandler(grab); vlog.setLevel(logging.INFO)
 cfg = yaml.safe_load(open('configs/default.yaml', encoding='utf-8'))
 s = cfg['sampling']
 t0 = time.time()
-llm = LLM(model=cfg['model'], dtype='float16', max_model_len=cfg['max_model_len'],
-          enable_prefix_caching=True, seed=s['seed'], tensor_parallel_size=1)
+if 'llm' not in globals():                            # rerunning the cell reuses the loaded model (a second copy would not fit)
+    llm = LLM(model=cfg['model'], dtype='float16', max_model_len=cfg['max_model_len'],
+              enable_prefix_caching=True, seed=s['seed'], tensor_parallel_size=1)
 load_s = time.time() - t0
 tok = llm.get_tokenizer()
 
+def chat_ids(text):
+    # token ids of one user turn + the assistant prefix; transformers 5 returns a dict here, older versions a list
+    out = tok.apply_chat_template([{'role': 'user', 'content': text}], add_generation_prompt=True, tokenize=True)
+    if hasattr(out, 'keys'):
+        out = out['input_ids']
+    return [int(i) for i in out]
+
 # 1. one question, full reasoning
 Q, GOLD = 'What is 15% of 80?', '12'
-prompt_ids = tok.apply_chat_template([{'role': 'user', 'content': Q + cfg['prompt_suffix']}],
-                                     add_generation_prompt=True, tokenize=True)
+prompt_ids = chat_ids(Q + cfg['prompt_suffix'])
 t = time.time()
 full = llm.generate([{'prompt_token_ids': prompt_ids}],
                     SamplingParams(max_tokens=2048, temperature=s['temperature'], top_p=s['top_p']), use_tqdm=False)[0].outputs[0]
@@ -324,6 +340,7 @@ print(f'batch of 32 x 512: {batch_tok} tokens in {batch_s:.1f} s = {batch_tok / 
 print('-- vLLM log lines (backend, dtype, KV cache, warnings) --')
 for line in grab.lines[:20]:
     print(' ', line)
+print(f'prompt: {len(prompt_ids)} tokens, ends with {tok.decode(prompt_ids[-4:])!r}')
 print('-- reasoning start / end --')
 print(full_text[:300].replace(chr(10), ' '))
 print('...', full_text[-200:].replace(chr(10), ' '))

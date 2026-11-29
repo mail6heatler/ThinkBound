@@ -385,6 +385,7 @@ main a:hover{text-decoration-thickness:2px}
 #v-fixed,#v-inside,#v-live{grid-template-rows:minmax(0,1fr)}
 .fixwrap{min-height:0;height:100%;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
 .pageframe{display:block;width:100%;height:100%;border:0}
+.fixwrap:fullscreen{width:100%;height:100%;border:0;border-radius:0}
 
 /* ---- small screens: stack and allow scrolling ---- */
 @media (max-width:900px),(max-height:540px){
@@ -2062,7 +2063,13 @@ window.addEventListener('hashchange',()=>showTab(location.hash.slice(1),false));
 $('fs').addEventListener('click',()=>{
   try{
     if(document.fullscreenElement){document.exitFullscreen()}
-    else{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}
+    else{
+      /* on the calibration-page tabs, present only that page, full screen; elsewhere the whole explainer */
+      const box=['fixed','inside','live'].includes(curTab)?$('v-'+curTab).querySelector('.fixwrap'):null;
+      const el=box||document.documentElement;
+      const p=el.requestFullscreen&&el.requestFullscreen();if(p&&p.catch)p.catch(()=>{});
+      if(box){const fr=box.querySelector('iframe');setTimeout(()=>{try{fr.focus();fr.contentWindow.focus()}catch(e){}},300)}
+    }
   }catch(e){}
 });
 

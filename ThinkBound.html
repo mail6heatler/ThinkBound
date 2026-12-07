@@ -428,6 +428,20 @@ main a:hover{text-decoration-thickness:2px}
 .kitems li{font-size:12.5px;display:grid;gap:1px}
 .kitems li b{font-size:13px}
 .kitems li span{color:var(--muted)}
+
+/* ---- all pages: every project artifact with its link ---- */
+#v-links{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;overflow:auto}
+#v-links .panel{display:grid;gap:10px;align-content:start}
+.plinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
+.plink{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;align-content:start;text-decoration:none;color:var(--fg);transition:transform .2s,border-color .2s}
+a.plink:hover{transform:translateY(-3px);border-color:var(--accent)}
+.plink .pi{grid-row:span 3;font-size:24px;line-height:1.2}
+.plink b{font-size:14px;line-height:1.3}
+.plink span.d{font-size:12.5px;color:var(--muted);line-height:1.45}
+.plink .pm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.plink .go{color:var(--accent);font-weight:600}
+.plink.here{border-color:var(--accent);background:var(--hi)}
+.plink.gone{opacity:.7;border-style:dashed}
 .free{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--ok);background:var(--okbg);border-radius:4px;padding:0 5px;margin-left:5px}
 .budget{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) 70px;gap:6px 10px;align-items:center;font-size:12.5px}
 .btrack{position:relative;height:14px;background:var(--soft);border-radius:7px}
@@ -567,7 +581,7 @@ body.focus-lock{overflow:hidden}
 .jprog{position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:1px;background:var(--soft);overflow:hidden}
 .jprog b{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left center;transform:scaleX(0)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-@media (max-width:900px),(max-height:540px){#v-paper,#v-problem,#v-why,#v-reading,#v-toolkit{overflow:visible}}
+@media (max-width:900px),(max-height:540px){#v-paper,#v-problem,#v-why,#v-reading,#v-toolkit,#v-links{overflow:visible}}
 
 /* ---- phones: tabs become one row you swipe; edges fade where more tabs are hidden ---- */
 @media (max-width:700px){
@@ -646,6 +660,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <button role="tab" id="tab-reading" data-tab="reading" aria-selected="false">📚 Reading</button>
     <button role="tab" id="tab-timeline" data-tab="timeline" aria-selected="false">🗓️ Timeline</button>
     <button role="tab" id="tab-toolkit" data-tab="toolkit" aria-selected="false">🧰 Toolkit</button>
+    <button role="tab" id="tab-links" data-tab="links" aria-selected="false">🔗 All pages</button>
     <button role="tab" id="tab-story" data-tab="story" aria-selected="false">🎬 Story</button>
     <button role="tab" id="tab-playground" data-tab="playground" aria-selected="false">🧪 Playground</button>
     <button role="tab" id="tab-race" data-tab="race" aria-selected="false">🏁 Restart vs continue</button>
@@ -1244,6 +1259,56 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
       <span>Shift test + 2nd seed</span><div class="btrack"><i class="brange" style="--i:5;left:6.7%;width:6.7%"></i></div><span class="num">3–6 h</span>
     </div>
     <p class="note">Bars show a low–high range on a 0–45 h scale. Total roughly 40–87 GPU-hours, about 2–3 weeks of Kaggle's free weekly quota. Check the quota on your own account.</p>
+  </div>
+</section>
+
+<!-- ================= ALL PAGES ================= -->
+<section id="v-links" class="view" role="tabpanel" aria-labelledby="tab-links" hidden>
+  <div class="panel">
+    <span class="lbl">Main pages · use these every day</span>
+    <div class="plinks">
+      <div class="plink here"><span class="pi">📘</span><b>ThinkBound explainer (this page)</b><span class="d">The one main file: Paper, Problem, Why now, Reading, Timeline, Toolkit and the method tabs.</span><span class="pm"><span class="badge run">you are here</span><a class="go" href="https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n">link ↗</a></span></div>
+      <a class="plink" href="https://claude.ai/artifact/KjQhWA6aJNwejC7HkfVDRS"><span class="pi">✅</span><b>Task board</b><span class="d">Phases P0–P8 and R, every task and step. Tick steps, copy task ids for Claude.</span><span class="pm"><span class="badge ok">live</span><span class="go">Open ↗</span></span></a>
+      <a class="plink" href="https://github.com/mail6heatler/ThinkBound"><span class="pi">💻</span><b>Code on GitHub</b><span class="d">The repo: pipeline, tests, Kaggle notebook, paper draft. Private for now.</span><span class="pm"><span class="badge">private repo</span><span class="go">Open ↗</span></span></a>
+    </div>
+  </div>
+  <div class="panel">
+    <span class="lbl">Reading and learning · phase R and the terms</span>
+    <div class="plinks">
+      <a class="plink" href="https://claude.ai/artifact/LwPBD9rteV6ZmPxdXQUeeF"><span class="pi">📚</span><b>Phase R reading guide</b><span class="d">All of phase R on one page: gap grid, R.1–R.5 with every step. Same content as the 📚 Reading tab.</span><span class="pm"><span class="badge ok">7 Dec</span><span class="go">Open ↗</span></span></a>
+      <a class="plink" href="https://claude.ai/artifact/82zacQGjrDZuAa7y9B5ccr"><span class="pi">🛑</span><b>Learning to Stop, explained</b><span class="d">The closest paper in plain English: what they certify, timelines, what stays ours.</span><span class="pm"><span class="badge ok">7 Dec</span><span class="go">Open ↗</span></span></a>
+      <a class="plink" href="https://claude.ai/artifact/8jSHMerMWA9DK8VQLVjAKj"><span class="pi">🧒</span><b>ThinkBound in one story</b><span class="d">Three students, one exam night: the five key terms (start cap, KV cache, abstain, guarantee, serving check) as a story.</span><span class="pm"><span class="badge warn">temporary</span><span class="go">Open ↗</span></span></a>
+      <a class="plink" href="https://claude.ai/artifact/KCNnhq1VF7g7sJk6Qpzffb"><span class="pi">📄</span><b>ThinkBound A to Z</b><span class="d">A document on how the whole mechanism works, from start to end.</span><span class="pm"><span class="badge">doc, 22 Nov</span><span class="go">Open ↗</span></span></a>
+    </div>
+  </div>
+  <div class="panel">
+    <span class="lbl">Calibration pages · standalone versions</span>
+    <p class="note">These four are also tabs inside this explainer (🎥, 🧮, 🔬, 🎛️). The standalone pages are the older copies.</p>
+    <div class="plinks">
+      <a class="plink" href="https://claude.ai/artifact/9HtPhCEhAt9FKVyR3X2Zeu"><span class="pi">🧮</span><b>How ε, δ, τ and λ get fixed (offline)</b><span class="d">The 9-step worked example.</span><span class="pm"><span class="badge">28 Nov</span><span class="go">Open ↗</span></span></a>
+      <a class="plink" href="https://claude.ai/artifact/AXhdtCZMwTvrx58xMivztf"><span class="pi">🎥</span><b>The offline part, animated</b><span class="d">The calibration video page.</span><span class="pm"><span class="badge">28 Nov</span><span class="go">Open ↗</span></span></a>
+      <a class="plink" href="https://claude.ai/artifact/P42bamczkkawNJtmo1APLa"><span class="pi">🔬</span><b>Inside calibration</b><span class="d">Probe → replay → pass line → strict test.</span><span class="pm"><span class="badge">23 Nov</span><span class="go">Open ↗</span></span></a>
+      <a class="plink" href="https://claude.ai/artifact/4jCjNrm7u9RHbbcqrs3PAE"><span class="pi">🎛️</span><b>ε, δ, τ and λ live</b><span class="d">Move ε, δ and n and watch τ and λ change.</span><span class="pm"><span class="badge">23 Nov</span><span class="go">Open ↗</span></span></a>
+    </div>
+  </div>
+  <div class="panel">
+    <span class="lbl">Website and design · how the project looks</span>
+    <div class="plinks">
+      <a class="plink" href="https://claude.ai/artifact/73hH1heRRN2JVDHJ9ykmfD"><span class="pi">🌐</span><b>Project website</b><span class="d">The dark, scrolling landing page for ThinkBound.</span><span class="pm"><span class="badge">28 Nov</span><span class="go">Open ↗</span></span></a>
+      <a class="plink" href="https://claude.ai/artifact/DJS5WvuQjkc7Fks1SoB4ir"><span class="pi">🖼️</span><b>Landing page design</b><span class="d">The design canvas for the landing page.</span><span class="pm"><span class="badge">22 Nov</span><span class="go">Open ↗</span></span></a>
+      <a class="plink" href="https://claude.ai/artifact/DVAcmuSfscZmMTPQbCVGEU"><span class="pi">🎨</span><b>Design system</b><span class="d">Colours, type and components for ThinkBound pages.</span><span class="pm"><span class="badge">23 Nov</span><span class="go">Open ↗</span></span></a>
+      <a class="plink" href="https://claude.ai/artifact/VbQwMq7qKaLd7GzaZGWzgq"><span class="pi">✨</span><b>Animated logo options</b><span class="d">The logo candidates. The header uses option D, the bounded token stream.</span><span class="pm"><span class="badge">23 Nov</span><span class="go">Open ↗</span></span></a>
+    </div>
+  </div>
+  <div class="panel">
+    <span class="lbl">Missing or retired · links kept for the record</span>
+    <div class="plinks">
+      <div class="plink gone"><span class="pi">📓</span><b>Lab journal</b><span class="d">Not found in the account since 29 Nov; entries are kept in PROGRESS.md for now.</span><span class="pm"><span class="badge bad">missing</span><a class="go" href="https://claude.ai/artifact/9XUoPmAXTzh7wBFYR5oGZo">old link ↗</a></span></div>
+      <div class="plink gone"><span class="pi">☑️</span><b>Publication checklist</b><span class="d">Not found in the account since 29 Nov.</span><span class="pm"><span class="badge bad">missing</span><a class="go" href="https://claude.ai/artifact/775tnmLvaWBw6WtRfU6P1H">old link ↗</a></span></div>
+      <div class="plink gone"><span class="pi">🚦</span><b>Start options</b><span class="d">Not found in the account since 29 Nov.</span><span class="pm"><span class="badge bad">missing</span><a class="go" href="https://claude.ai/artifact/5vNuuZ7bDFp722WPYKKvou">old link ↗</a></span></div>
+      <div class="plink gone"><span class="pi">🗂️</span><b>Old problem statement</b><span class="d">Replaced by the 🎯 Problem tab. Not maintained.</span><span class="pm"><span class="badge">retired</span><a class="go" href="https://claude.ai/artifact/EDHWFKFNrTLbjmEcTfgcKf">old link ↗</a></span></div>
+    </div>
+    <p class="note">List checked on 7 Dec 2026. New project pages are added here when they are made.</p>
   </div>
 </section>
 
@@ -2034,7 +2099,7 @@ const botPkt=mountBot($('pkt-bot'));
 const runA=mountBot($('runner-a').querySelector('svg')),runB=mountBot($('runner-b').querySelector('svg'));
 
 /* ================= TABS ================= */
-const TABS=['paper','problem','why','reading','timeline','toolkit','story','playground','race','offline','video','fixed','inside','live','figure'];
+const TABS=['paper','problem','why','reading','timeline','toolkit','links','story','playground','race','offline','video','fixed','inside','live','figure'];
 let curTab='paper';
 function showTab(t,push){
   if(!TABS.includes(t))t='paper';
@@ -2093,7 +2158,7 @@ const SRC_LBL={};
 document.querySelectorAll('[id^="src-"]').forEach(el=>{const p=el.previousElementSibling;if(p&&p.classList.contains('lbl'))SRC_LBL[el.id]=p.textContent});
 
 /* ---- fold-open sections: every label in a long tab becomes a header that opens and closes its block ---- */
-const FOLD_VIEWS=['paper','problem','why','reading','toolkit'];
+const FOLD_VIEWS=['paper','problem','why','reading','toolkit','links'];
 let foldN=0;
 function foldSummary(inner){
   const n=(sel,word)=>{const k=inner.querySelectorAll(sel).length;return k?k+' '+word+(k>1?'s':''):''};

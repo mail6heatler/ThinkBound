@@ -349,6 +349,39 @@ main a:hover{text-decoration-thickness:2px}
 .gg small{display:block;font-size:11px;color:var(--muted);font-weight:400;line-height:1.3;margin-top:2px}
 .rleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
 .rleg .dt{width:12px;height:12px;margin-right:5px}
+/* the three hard columns, explained with pictures you can play with */
+.ez{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper)}
+.ez h3 .ezn{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--paper);font-family:var(--sans);font-size:14px;margin-right:8px;vertical-align:2px}
+.ez .say{font-size:15px;background:var(--hi);border-radius:10px;padding:9px 12px;margin:0}
+.ezrow{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;align-items:center}
+.ezrow>b{font-size:13px}
+.ezq{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px}
+.ezq i{font-style:normal;aspect-ratio:1;max-height:34px;display:grid;place-items:center;border-radius:6px;font-size:13px;font-weight:600;background:var(--soft);color:var(--muted);transition:background-color .3s,color .3s}
+.ezq i.r{background:var(--okbg);color:var(--ok)}
+.ezq i.w{background:var(--soft);color:var(--muted)}
+.ezq i.l{background:var(--bad);color:var(--paper)}
+.ezq i.k{background:var(--goldbg);color:var(--gold)}
+.ezq.num i{background:transparent;font-size:10.5px;font-family:var(--mono);color:var(--muted);aspect-ratio:auto}
+.ezbtns{display:flex;flex-wrap:wrap;gap:6px}
+.ezmeter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.ezbar{height:14px;border-radius:7px;background:var(--soft);position:relative;overflow:hidden}
+.ezbar b{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:7px;transition:width .4s,background-color .3s}
+.ezbar.bad b{background:var(--bad)}
+.ezbar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--fg)}
+.ezv{font-family:var(--mono);font-size:13px;font-weight:600;white-space:nowrap}
+.ezv.ok{color:var(--ok)} .ezv.bad{color:var(--bad)}
+.ez2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ezbox{background:var(--soft);border-radius:10px;padding:10px 12px;display:grid;gap:6px;align-content:start}
+.ezbox.good{background:var(--okbg)}
+.ezbig{font-size:24px;font-weight:600;font-family:var(--mono);line-height:1.1}
+.ezkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.ezkey i{font-style:normal;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;margin-right:5px;font-size:11px;font-weight:600}
+.ez3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ezwait{display:flex;align-items:flex-end;gap:1px;height:110px;padding-top:16px;position:relative}
+.ezwait i{flex:1;background:var(--accent);opacity:.55;border-radius:2px 2px 0 0;transition:height .4s}
+.ezwait i.p{opacity:1;background:var(--bad)}
+.ezwait em{position:absolute;right:0;top:0;font-style:normal;font-size:11.5px;font-weight:600;color:var(--bad)}
+@media (max-width:900px){.ez2col,.ez3{grid-template-columns:1fr}.ezrow{grid-template-columns:1fr;gap:3px}}
 @media (max-width:900px){.rtrack{grid-template-columns:repeat(2,minmax(0,1fr))}.rtwo{grid-template-columns:1fr}}
 @media (max-width:600px){.gg small{display:none}}
 
@@ -940,6 +973,99 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
       </tbody>
     </table></div>
     <div class="rleg"><span><span class="dt y"></span>does it</span><span><span class="dt p"></span>partly</span><span><span class="dt"></span>no</span><span><span class="dt q"></span>found in the scan, not read yet</span></div>
+    <span class="lbl">The 3 hard columns, made easy · guarantee, abstain, serving check</span>
+    <p>Think of a student taking a test. <b>The full run</b> is the student using all the time they have (16K tokens of thinking). <b>The shortcut</b> is the same student told to stop early to save time. The pictures below use made-up numbers. Click the buttons.</p>
+
+    <div class="ez">
+      <h3><span class="ezn">1</span>Guarantee vs the full run</h3>
+      <p class="say">A promise: <b>stopping early will not lose more than 5 out of every 100 answers that full thinking gets right.</b> It only counts the damage <i>we</i> caused by stopping early.</p>
+      <div class="ezrow"><b>Question</b><div class="ezq num" style="--n:20" id="ez1n"></div></div>
+      <div class="ezrow"><b>Full run</b><div class="ezq" style="--n:20" id="ez1f"></div></div>
+      <div class="ezrow"><b>Shortcut</b><div class="ezq" style="--n:20" id="ez1s"></div></div>
+      <div class="ezkey"><span><i style="background:var(--okbg);color:var(--ok)">✓</i>right</span><span><i style="background:var(--soft);color:var(--muted)">✗</i>wrong, but full thinking was wrong too (not our fault)</span><span><i style="background:var(--bad);color:var(--paper)">✗</i>LOST: full thinking was right, the shortcut was wrong</span></div>
+      <div class="ezbtns" role="group" aria-label="How early the shortcut stops"><button type="button" data-ez1="0" aria-pressed="true">Stop late</button><button type="button" data-ez1="1" aria-pressed="false">Stop in the middle</button><button type="button" data-ez1="2" aria-pressed="false">Stop very early</button></div>
+      <div class="ezmeter"><div class="ezbar" id="ez1bar"><b></b><u style="left:25%"></u></div><span class="ezv" id="ez1v"></span></div>
+      <p class="note">The black tick on the bar is the limit (5%). The bar shows lost answers as a share of all 20 questions, drawn so that 20% fills it.</p>
+      <div class="rex"><p><b>Why "vs the full run" and not "vs the right answer"?</b> Question 4 is wrong for both: the model just can't solve it. Stopping early did no harm there, so we don't blame the shortcut. Conformal Thinking counts every wrong answer instead, so its promise mixes "the model is weak" with "we stopped too early". Ours measures only the second.</p></div>
+    </div>
+
+    <div class="ez">
+      <h3><span class="ezn">2</span>Abstains inside the guarantee</h3>
+      <p class="say">Abstain = the model says <b>"🤷 I don't know"</b> instead of guessing. "Inside the guarantee" means a wrong "I don't know" <b>also counts</b> in the same 5% limit.</p>
+      <div class="ezrow"><b>Question</b><div class="ezq num" style="--n:10" id="ez2n"></div></div>
+      <div class="ezrow"><b>Full run</b><div class="ezq" style="--n:10" id="ez2f"></div></div>
+      <div class="ezrow"><b>Our system</b><div class="ezq" style="--n:10" id="ez2s"></div></div>
+      <div class="ezbtns" role="group" aria-label="How the system behaves"><button type="button" data-ez2="0" aria-pressed="true">Normal day</button><button type="button" data-ez2="1" aria-pressed="false">Lazy: says "I don't know" to everything</button></div>
+      <div class="ez2col">
+        <div class="ezbox"><b>Rule A: count only wrong answers</b><span class="ezbig" id="ez2a"></span><span id="ez2at"></span><span class="note">Like Knowing When to Quit: "I don't know" is never checked.</span></div>
+        <div class="ezbox good"><b>Rule B (ThinkBound): wrong answers + wrong "I don't know"</b><span class="ezbig" id="ez2b"></span><span id="ez2bt"></span><span class="note">A "🤷" only costs us when full thinking would have got it right.</span></div>
+      </div>
+      <div class="rex warn"><p><b>The trap Rule B closes:</b> press "Lazy". Under Rule A the lazy system looks perfect, with 0 mistakes, while it actually answers nothing. Under Rule B every lazy "I don't know" on a solvable question is counted, so the promise catches it.</p></div>
+    </div>
+
+    <div class="ez">
+      <h3><span class="ezn">3</span>Serving check (load, p99, risk online)</h3>
+      <p class="say">Testing at home is not enough. We also test on a <b>real server with many users at the same time</b>, like a restaurant at rush hour instead of a quiet test kitchen.</p>
+      <div class="ez3">
+        <div class="ezbox"><b>🚦 Load</b><span>How many users arrive per second. Busy servers make everyone wait longer.</span><div class="ezbtns" role="group" aria-label="Users per second"><button type="button" data-ez3="0" aria-pressed="true">Quiet: 2/s</button><button type="button" data-ez3="1" aria-pressed="false">Busy: 6/s</button><button type="button" data-ez3="2" aria-pressed="false">Rush: 10/s</button></div></div>
+        <div class="ezbox"><b>🐢 p99</b><span>Line up 100 users from fastest to slowest. p99 is the wait of user no. 99, so 99 of 100 users waited less. It shows the <i>bad</i> waits, which an average hides.</span></div>
+        <div class="ezbox"><b>✅ Risk online</b><span>Check the answers the live server <i>really sent</i>. Is "lost ≤ 5%" still true when the server is busy, and not only on saved test data?</span></div>
+      </div>
+      <div class="ezwait" id="ez3w" aria-label="Wait time of 100 users, sorted"><em id="ez3p"></em></div>
+      <div class="ez2col">
+        <div class="ezbox"><b>Average wait</b><span class="ezbig" id="ez3a"></span></div>
+        <div class="ezbox"><b>p99 wait (the slow ones)</b><span class="ezbig" id="ez3q"></span></div>
+      </div>
+      <div class="rex"><p><b>What we will show:</b> at every load, ThinkBound gives a shorter average <i>and</i> a shorter p99 than "always think 16K", and the lost share on served answers stays ≤ 5%. Learning to Stop only measured speed, and says its server run "does not test the risk bound".</p></div>
+    </div>
+    <script>
+    {
+    const $e=id=>document.getElementById(id);
+    const num=(el,n)=>{el.innerHTML=Array.from({length:n},(_,i)=>'<i>'+(i+1)+'</i>').join('')};
+    /* 1: twenty questions; full run misses 4, 11, 17 */
+    const F1='rrrwrrrrrrwrrrrrwrrr';
+    const S1=['rrrwrrrrlrrrrrrrwrrr','rrrwrrrrlrwrrlrrwrrr','rlrwrrrrlrwrrlrrwrlr'];
+    num($e('ez1n'),20);
+    const cell=c=>c==='r'?'<i class="r">✓</i>':c==='l'?'<i class="l">✗</i>':'<i class="w">✗</i>';
+    $e('ez1f').innerHTML=[...F1].map(cell).join('');
+    function ez1(k){
+      $e('ez1s').innerHTML=[...S1[k]].map(cell).join('');
+      const lost=[...S1[k]].filter(c=>c==='l').length,pct=lost*5,ok=pct<=5;
+      const bar=$e('ez1bar');bar.classList.toggle('bad',!ok);bar.querySelector('b').style.width=Math.min(100,pct*5)+'%';
+      const v=$e('ez1v');v.className='ezv '+(ok?'ok':'bad');v.textContent=lost+' lost of 20 = '+pct+'% · '+(ok?'promise kept ✓':'promise broken ✗');
+      document.querySelectorAll('[data-ez1]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ez1==k?'true':'false'));
+    }
+    document.querySelectorAll('[data-ez1]').forEach(b=>b.addEventListener('click',()=>ez1(+b.dataset.ez1)));
+    ez1(0);
+    /* 2: ten questions; full run misses 7. r right, x wrong answer, a "I don't know" */
+    const F2='rrrrrrwrrr';
+    const S2=['rrarxaarrr','aaaaaaaaaa'];
+    num($e('ez2n'),10);
+    $e('ez2f').innerHTML=[...F2].map(cell).join('');
+    function ez2(k){
+      const s=S2[k];
+      $e('ez2s').innerHTML=[...s].map((c,i)=>{const lost=F2[i]==='r'&&c!=='r';return c==='r'?'<i class="r">✓</i>':c==='x'?'<i class="'+(lost?'l':'w')+'">✗</i>':'<i class="'+(lost?'l':'k')+'">🤷</i>'}).join('');
+      const a=[...s].filter(c=>c==='x').length,b=[...s].filter((c,i)=>F2[i]==='r'&&c!=='r').length;
+      $e('ez2a').textContent=a+' of 10';$e('ez2at').textContent=a===0?'"0 mistakes, perfect!" Really? It answered nothing.':'Only the ✗ counts. The 🤷 are ignored.';
+      $e('ez2b').textContent=b+' of 10 lost';$e('ez2bt').textContent=k===1?'Caught: '+b+' solvable questions were given up.':'The ✗ and the wrong 🤷 on questions 3 and 6 all count. The 🤷 on question 7 is free, because full thinking failed it too.';
+      document.querySelectorAll('[data-ez2]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ez2==k?'true':'false'));
+    }
+    document.querySelectorAll('[data-ez2]').forEach(x=>x.addEventListener('click',()=>ez2(+x.dataset.ez2)));
+    ez2(0);
+    /* 3: 100 users' waits, sorted; the tail grows with load (made-up numbers) */
+    const LOAD=[[3,4],[4,10],[6,24]];
+    const w=$e('ez3w');w.insertAdjacentHTML('beforeend',Array.from({length:100},(_,i)=>'<i'+(i===98?' class="p"':'')+'></i>').join(''));
+    function ez3(k){
+      const [base,tail]=LOAD[k],vals=Array.from({length:100},(_,i)=>base*(0.6+0.8*i/99)+tail*Math.pow(i/99,6));
+      const mx=34;w.querySelectorAll('i').forEach((el,i)=>{el.style.height=(vals[i]/mx*100).toFixed(1)+'%'});
+      const avg=vals.reduce((s,v)=>s+v,0)/100,p99=vals[98];
+      $e('ez3a').textContent=avg.toFixed(1)+' s';$e('ez3q').textContent=p99.toFixed(1)+' s';$e('ez3p').textContent='user 99: '+p99.toFixed(1)+' s';
+      document.querySelectorAll('[data-ez3]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ez3==k?'true':'false'));
+    }
+    document.querySelectorAll('[data-ez3]').forEach(x=>x.addEventListener('click',()=>ez3(+x.dataset.ez3)));
+    ez3(0);
+    }
+    </script>
     <span class="lbl">Novelty and lessons · what to say, what to remember</span>
     <div class="rtwo">
       <div class="rex us"><p><b>Our novelty in one paragraph (draft).</b> For each request, ThinkBound picks a start cap from the prompt before any thinking, accepts or continues at each cap, and abstains when no cap is good enough. One Learn-then-Test certificate keeps the excess error against the full-budget run ≤ ε with probability ≥ 1 − δ, with abstention counted as a loss. We then re-check that guarantee, together with throughput, p99 and goodput, on traffic served by vLLM. Certified stopping with KV continuation (Learning to Stop) and abstention without a certificate (Knowing When to Quit, Conformal Thinking's lower threshold) are prior work we build on.</p></div>

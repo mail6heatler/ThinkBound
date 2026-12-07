@@ -435,8 +435,11 @@ main a:hover{text-decoration-thickness:2px}
 .plinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px}
 .plink{background:var(--paper);border:1px solid var(--line);border-radius:12px;display:grid;grid-template-rows:auto 1fr;overflow:hidden;transition:transform .2s,border-color .2s;min-width:0}
 .plink:hover{transform:translateY(-3px);border-color:var(--accent)}
-.ppv{display:block;aspect-ratio:16/9;max-height:150px;background:var(--soft);border-bottom:1px solid var(--line);overflow:hidden}
+.ppv{display:block;width:100%;aspect-ratio:16/9;background:var(--soft);border-bottom:1px solid var(--line);overflow:hidden}
 .ppv svg{display:block;width:100%;height:100%}
+.ppv{position:relative}.ppv img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.pshot{position:absolute;left:6px;bottom:6px;font:600 10.5px/1 var(--mono,monospace);padding:3px 6px;border-radius:6px;background:rgba(15,19,25,.78);color:#e3e8f0}
+.pshot.sk{background:rgba(15,19,25,.55);color:#b4bcc8}
 .ptx{padding:10px 12px 12px;display:grid;gap:5px;align-content:start}
 .ptx b{font-size:14px;line-height:1.3;display:flex;gap:7px;align-items:baseline}
 .ptx b a{color:var(--fg);text-decoration:none}
@@ -1294,23 +1297,23 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
   <div class="panel">
     <span class="lbl">Missing or retired · links kept for the record</span>
     <div class="plinks" data-g="gone"></div>
-    <p class="note">Previews are small sketches of each page, not live screenshots: a page can't show other artifacts inside itself. 🗑 Delete can't delete by itself either: it copies a delete request. Paste it to Claude, and Claude asks you to confirm before deleting the artifact for good. List checked on 7 Dec 2026; new project pages are added here when they are made.</p>
+    <p class="note">Previews are real screenshots of each page's first screen, taken on 7 Dec 2026 (the task board with its data of that day). A page can't show other artifacts live inside itself, so they are refreshed when Claude republishes this page. Pages made from a template (A to Z doc, design canvas, design system, logo options) can't be opened outside Claude, so they keep a drawn sketch. 🗑 Delete can't delete by itself either: it copies a delete request. Paste it to Claude, and Claude asks you to confirm before deleting the artifact for good. List checked on 7 Dec 2026; new project pages are added here when they are made.</p>
   </div>
 <script>
 {
 const P=[
- {g:'main',pv:'explainer',i:'📘',t:'ThinkBound explainer (this page)',d:'The one main file: Paper, Problem, Why now, Reading, Timeline, Toolkit and the method tabs.',u:'https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n',b:'you are here',bc:'run',here:1},
- {g:'main',pv:'board',i:'✅',t:'Task board',d:'Phases P0–P8 and R, every task and step. Tick steps, copy task ids for Claude.',u:'https://claude.ai/artifact/KjQhWA6aJNwejC7HkfVDRS',s:'97b056bd-8f13-44ff-b113-d0e11875d7d9',b:'live',bc:'ok'},
+ {g:'main',pv:'explainer',img:'explainer',i:'📘',t:'ThinkBound explainer (this page)',d:'The one main file: Paper, Problem, Why now, Reading, Timeline, Toolkit and the method tabs.',u:'https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n',b:'you are here',bc:'run',here:1},
+ {g:'main',pv:'board',img:'taskboard',i:'✅',t:'Task board',d:'Phases P0–P8 and R, every task and step. Tick steps, copy task ids for Claude.',u:'https://claude.ai/artifact/KjQhWA6aJNwejC7HkfVDRS',s:'97b056bd-8f13-44ff-b113-d0e11875d7d9',b:'live',bc:'ok'},
  {g:'main',pv:'code',i:'💻',t:'Code on GitHub',d:'The repo: pipeline, tests, Kaggle notebook, paper draft. Private for now.',u:'https://github.com/mail6heatler/ThinkBound',b:'private repo'},
- {g:'read',pv:'reading',i:'📚',t:'Phase R reading guide',d:'All of phase R on one page: gap grid, R.1–R.5 with every step. Same content as the 📚 Reading tab.',u:'https://claude.ai/artifact/LwPBD9rteV6ZmPxdXQUeeF',s:'a17576ee-d240-4d5b-915a-630652ea5e8c',b:'7 Dec',bc:'ok'},
- {g:'read',pv:'lts',i:'🛑',t:'Learning to Stop, explained',d:'The closest paper in plain English: what they certify, timelines, what stays ours.',u:'https://claude.ai/artifact/82zacQGjrDZuAa7y9B5ccr',s:'38f732f2-601c-43b3-99ab-7b992255444b',b:'7 Dec',bc:'ok'},
- {g:'read',pv:'story',i:'🧒',t:'ThinkBound in one story',d:'Three students, one exam night: the five key terms as a story.',u:'https://claude.ai/artifact/8jSHMerMWA9DK8VQLVjAKj',s:'3e9cca1f-be04-4342-8f02-acbc0ad49e72',b:'temporary',bc:'warn'},
+ {g:'read',pv:'reading',img:'readguide',i:'📚',t:'Phase R reading guide',d:'All of phase R on one page: gap grid, R.1–R.5 with every step. Same content as the 📚 Reading tab.',u:'https://claude.ai/artifact/LwPBD9rteV6ZmPxdXQUeeF',s:'a17576ee-d240-4d5b-915a-630652ea5e8c',b:'7 Dec',bc:'ok'},
+ {g:'read',pv:'lts',img:'lts',i:'🛑',t:'Learning to Stop, explained',d:'The closest paper in plain English: what they certify, timelines, what stays ours.',u:'https://claude.ai/artifact/82zacQGjrDZuAa7y9B5ccr',s:'38f732f2-601c-43b3-99ab-7b992255444b',b:'7 Dec',bc:'ok'},
+ {g:'read',pv:'story',img:'story',i:'🧒',t:'ThinkBound in one story',d:'Three students, one exam night: the five key terms as a story.',u:'https://claude.ai/artifact/8jSHMerMWA9DK8VQLVjAKj',s:'3e9cca1f-be04-4342-8f02-acbc0ad49e72',b:'temporary',bc:'warn'},
  {g:'read',pv:'doc',i:'📄',t:'ThinkBound A to Z',d:'A document on how the whole mechanism works, from start to end.',u:'https://claude.ai/artifact/KCNnhq1VF7g7sJk6Qpzffb',s:'935b1acc-617d-400a-9bdc-5feed4e63e0e',b:'doc, 22 Nov'},
- {g:'cal',pv:'steps',i:'🧮',t:'How ε, δ, τ and λ get fixed (offline)',d:'The 9-step worked example.',u:'https://claude.ai/artifact/9HtPhCEhAt9FKVyR3X2Zeu',s:'4324ae3b-0886-4ac2-8450-6719f372f45e',b:'28 Nov'},
- {g:'cal',pv:'video',i:'🎥',t:'The offline part, animated',d:'The calibration video page.',u:'https://claude.ai/artifact/AXhdtCZMwTvrx58xMivztf',s:'4d2b9a93-37af-4b9d-a009-22adfc735250',b:'28 Nov'},
- {g:'cal',pv:'flow',i:'🔬',t:'Inside calibration',d:'Probe → replay → pass line → strict test.',u:'https://claude.ai/artifact/P42bamczkkawNJtmo1APLa',s:'b29543fb-24e3-43c0-8728-66669fcae12f',b:'23 Nov'},
- {g:'cal',pv:'sliders',i:'🎛️',t:'ε, δ, τ and λ live',d:'Move ε, δ and n and watch τ and λ change.',u:'https://claude.ai/artifact/4jCjNrm7u9RHbbcqrs3PAE',s:'1e2fe232-5cc6-4268-8056-8d9b1bf7b9bf',b:'23 Nov'},
- {g:'look',pv:'site',i:'🌐',t:'Project website',d:'The dark, scrolling landing page for ThinkBound.',u:'https://claude.ai/artifact/73hH1heRRN2JVDHJ9ykmfD',s:'30f723f8-7a44-41e6-9e7d-8dfa5df4ca50',b:'28 Nov'},
+ {g:'cal',pv:'steps',img:'fixed',i:'🧮',t:'How ε, δ, τ and λ get fixed (offline)',d:'The 9-step worked example.',u:'https://claude.ai/artifact/9HtPhCEhAt9FKVyR3X2Zeu',s:'4324ae3b-0886-4ac2-8450-6719f372f45e',b:'28 Nov'},
+ {g:'cal',pv:'video',img:'video',i:'🎥',t:'The offline part, animated',d:'The calibration video page.',u:'https://claude.ai/artifact/AXhdtCZMwTvrx58xMivztf',s:'4d2b9a93-37af-4b9d-a009-22adfc735250',b:'28 Nov'},
+ {g:'cal',pv:'flow',img:'inside',i:'🔬',t:'Inside calibration',d:'Probe → replay → pass line → strict test.',u:'https://claude.ai/artifact/P42bamczkkawNJtmo1APLa',s:'b29543fb-24e3-43c0-8728-66669fcae12f',b:'23 Nov'},
+ {g:'cal',pv:'sliders',img:'live',i:'🎛️',t:'ε, δ, τ and λ live',d:'Move ε, δ and n and watch τ and λ change.',u:'https://claude.ai/artifact/4jCjNrm7u9RHbbcqrs3PAE',s:'1e2fe232-5cc6-4268-8056-8d9b1bf7b9bf',b:'23 Nov'},
+ {g:'look',pv:'site',img:'website',i:'🌐',t:'Project website',d:'The dark, scrolling landing page for ThinkBound.',u:'https://claude.ai/artifact/73hH1heRRN2JVDHJ9ykmfD',s:'30f723f8-7a44-41e6-9e7d-8dfa5df4ca50',b:'28 Nov'},
  {g:'look',pv:'canvas',i:'🖼️',t:'Landing page design',d:'The design canvas for the landing page.',u:'https://claude.ai/artifact/DJS5WvuQjkc7Fks1SoB4ir',s:'639cc346-51be-41a5-8aa2-61b5c4f74ff7',b:'22 Nov'},
  {g:'look',pv:'system',i:'🎨',t:'Design system',d:'Colours, type and components for ThinkBound pages.',u:'https://claude.ai/artifact/DVAcmuSfscZmMTPQbCVGEU',s:'651c6a81-b0cc-4c14-a3bc-003635a44c39',b:'23 Nov'},
  {g:'look',pv:'logos',i:'✨',t:'Animated logo options',d:'The logo candidates. The header uses option D, the bounded token stream.',u:'https://claude.ai/artifact/VbQwMq7qKaLd7GzaZGWzgq',s:'e78dec28-ef21-47bd-9e92-0146bffdac42',b:'23 Nov'},
@@ -1344,7 +1347,8 @@ const PV={
 };
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function card(p){
-  const pv=`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PV[p.pv]()}</svg>`;
+  const pv=p.img?`<img src="previews/${p.img}.png" alt="" loading="lazy" width="640" height="360"><span class="pshot">screenshot · 7 Dec</span>`
+   :`<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${PV[p.pv]()}</svg>`+(p.gone?'':`<span class="pshot sk">sketch</span>`);
   const del=p.s?`<button type="button" class="pdel" data-s="${p.s}" data-t="${esc(p.t)}">🗑 Delete</button>`:'';
   return `<div class="plink${p.here?' here':''}${p.gone?' gone':''}"><a class="ppv" href="${p.u}" aria-label="Open ${esc(p.t)}">${pv}</a>`+
    `<div class="ptx"><b><span class="pi">${p.i}</span><a href="${p.u}">${esc(p.t)}</a></b><span class="d">${esc(p.d)}</span>`+

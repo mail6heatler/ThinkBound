@@ -318,6 +318,40 @@ main a:hover{text-decoration-thickness:2px}
 .tg{font-family:var(--mono);font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--soft);color:var(--muted);margin-left:4px;white-space:nowrap}
 .tg.ok{background:var(--okbg);color:var(--ok)} .tg.warn{background:var(--goldbg);color:var(--gold)} .tg.vio{background:var(--violetbg);color:var(--violet)}
 
+/* ---- reading (phase R): one panel per task, one fold per step ---- */
+#v-reading{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;overflow:auto}
+#v-reading .panel{display:grid;gap:10px;align-content:start}
+#v-reading .lbl .tg{text-transform:none;letter-spacing:0;vertical-align:1px}
+.rd p,.rd li{font-size:14px;line-height:1.6}
+.rd p{margin:0;max-width:82ch}
+.rd ul,.rd ol{margin:0;padding-left:20px;display:grid;gap:5px;max-width:84ch}
+.rd h3{margin:0;font-family:var(--serif);font-size:1.12rem;font-weight:600;line-height:1.3;text-wrap:balance}
+.rd .rmeta{font-size:12.5px;color:var(--muted)}
+.rd .pitch{font-size:15px}
+.rtrack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rtk{background:var(--soft);border-radius:10px;padding:9px 11px;display:grid;gap:3px;font-size:13px}
+.rtk b{font-size:13.5px}
+.rtk span{color:var(--muted);font-size:12px}
+.rpills{display:flex;gap:3px;margin-top:4px}
+.rpills i{flex:1;height:7px;border-radius:4px;background:var(--line)}
+.rpills i.d{background:var(--ok)} .rpills i.w{background:var(--gold)}
+.rtwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.rex{background:var(--soft);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 13px;display:grid;gap:6px;align-content:start}
+.rex.warn{border-left-color:var(--bad)} .rex.open{border-left-color:var(--gold)} .rex.us{border-left-color:var(--ok);background:var(--okbg)}
+.rf{font-family:var(--mono);font-size:12.5px;background:var(--soft);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+.gg td,.gg th{text-align:center;vertical-align:top}
+.gg td:first-child,.gg th:first-child{text-align:left}
+.gg tr.newp td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.dt{display:inline-block;width:15px;height:15px;border-radius:50%;border:2px solid var(--muted);vertical-align:-3px;box-sizing:border-box}
+.dt.y{background:var(--ok);border-color:var(--ok)}
+.dt.p{background:linear-gradient(90deg,var(--ok) 50%,transparent 50%);border-color:var(--ok)}
+.dt.q{border-style:dashed;border-color:var(--gold)}
+.gg small{display:block;font-size:11px;color:var(--muted);font-weight:400;line-height:1.3;margin-top:2px}
+.rleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted)}
+.rleg .dt{width:12px;height:12px;margin-right:5px}
+@media (max-width:900px){.rtrack{grid-template-columns:repeat(2,minmax(0,1fr))}.rtwo{grid-template-columns:1fr}}
+@media (max-width:600px){.gg small{display:none}}
+
 /* ---- timeline ---- */
 #v-timeline{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;overflow:auto}
 #v-timeline .panel{display:grid;gap:10px;align-content:start}
@@ -508,7 +542,7 @@ body.focus-lock{overflow:hidden}
 .jprog{position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:1px;background:var(--soft);overflow:hidden}
 .jprog b{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left center;transform:scaleX(0)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-@media (max-width:900px),(max-height:540px){#v-paper,#v-problem,#v-why,#v-toolkit{overflow:visible}}
+@media (max-width:900px),(max-height:540px){#v-paper,#v-problem,#v-why,#v-reading,#v-toolkit{overflow:visible}}
 
 /* ---- phones: tabs become one row you swipe; edges fade where more tabs are hidden ---- */
 @media (max-width:700px){
@@ -584,6 +618,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <button role="tab" id="tab-paper" data-tab="paper" aria-selected="true">📄 Paper</button>
     <button role="tab" id="tab-problem" data-tab="problem" aria-selected="false">🎯 Problem</button>
     <button role="tab" id="tab-why" data-tab="why" aria-selected="false">🔥 Why now</button>
+    <button role="tab" id="tab-reading" data-tab="reading" aria-selected="false">📚 Reading</button>
     <button role="tab" id="tab-timeline" data-tab="timeline" aria-selected="false">🗓️ Timeline</button>
     <button role="tab" id="tab-toolkit" data-tab="toolkit" aria-selected="false">🧰 Toolkit</button>
     <button role="tab" id="tab-story" data-tab="story" aria-selected="false">🎬 Story</button>
@@ -726,7 +761,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
       <li>Where to Start, When to Stop: Certified Reasoning Budgets for Latency-Bound LLM Serving</li>
       <li>From Token Savings to Latency Savings: Certified Adaptive Reasoning Compute in Production LLM Serving</li>
     </ul>
-    <p class="note">The other tabs: 🎯 the full problem statement (why it matters, impact, success criteria, risks), 🔥 why it is a hot topic with references, 🗓️ the A-to-Z timeline with phases and gates, 🧰 every free tool and resource, 🎬 one request end to end, 🧪 the knobs and the guarantee, 🏁 restart vs. continue, 🏗️ the offline preparation, 🗺️ the figure for the paper.</p>
+    <p class="note">The other tabs: 🎯 the full problem statement (why it matters, impact, success criteria, risks), 🔥 why it is a hot topic with references, 📚 what the closest papers do (phase R reading), 🗓️ the A-to-Z timeline with phases and gates, 🧰 every free tool and resource, 🎬 one request end to end, 🧪 the knobs and the guarantee, 🏁 restart vs. continue, 🏗️ the offline preparation, 🗺️ the figure for the paper.</p>
   </div>
 </section>
 
@@ -873,6 +908,175 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
       <li>Zhang et al. <a href="https://arxiv.org/abs/2504.05419">Reasoning Models Know When They're Right</a>. arXiv 2504.05419. <span class="tg warn">to verify</span></li>
     </ol>
     <p class="note">"read" = full text opened on 21 Nov 2026; "abstract only" and "to verify" must be checked before the paper cites them.</p>
+  </div>
+</section>
+
+<!-- ================= READING (phase R) ================= -->
+<section id="v-reading" class="view rd" role="tabpanel" aria-labelledby="tab-reading" hidden>
+  <div class="panel">
+    <span class="lbl">Phase R in one look · read 7 Dec 2026</span>
+    <p class="pitch"><b>ThinkBound's claim mostly holds; two new papers need a check first.</b> Certified stopping, KV continuation and abstention without a certificate are all prior work. None of the papers read so far picks a start cap per request before thinking, abstains inside one certificate, and re-checks the guarantee on served traffic. Two papers from the December scan could not be opened yet (R.5), so the gap grid stays a draft.</p>
+    <div class="rtrack">
+      <div class="rtk"><b>R.1 Closest work</b><span>3 of 4 done, 1 draft</span><span class="rpills"><i class="d"></i><i class="d"></i><i class="d"></i><i class="w"></i></span></div>
+      <div class="rtk"><b>R.2 The statistics</b><span>3 of 3 done</span><span class="rpills"><i class="d"></i><i class="d"></i><i class="d"></i></span></div>
+      <div class="rtk"><b>R.3 Background</b><span>4 of 4 done</span><span class="rpills"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i></span></div>
+      <div class="rtk"><b>R.5 Monthly scans</b><span>December done, 2 to read</span><span class="rpills"><i class="w"></i><i></i><i></i></span></div>
+    </div>
+    <p class="note">Green = done, amber = done with something left to check, grey = later (January scan, final scan before writing).</p>
+    <span class="lbl">Gap grid · who does what (draft, R.1.4)</span>
+    <p>Each row is a paper, each column one of the five things ThinkBound claims together.</p>
+    <div class="tblwrap"><table class="ptbl gg">
+      <thead><tr><th>Paper</th><th>Guarantee vs the full run</th><th>Start cap per request, before thinking</th><th>Continues from KV cache</th><th>Abstains inside the guarantee</th><th>Serving check (load, p99, risk online)</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://arxiv.org/abs/2606.30852">Learning to Stop</a> (Nov 2026)</td><td><span class="dt y"></span></td><td><span class="dt"></span><small>one budget for all</small></td><td><span class="dt y"></span></td><td><span class="dt"></span><small>"do not study giving up"</small></td><td><span class="dt p"></span><small>latency only</small></td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2602.03814">Conformal Thinking</a> (ICML 2026)</td><td><span class="dt p"></span><small>vs right answer, looser bound</small></td><td><span class="dt"></span></td><td><span class="dt"></span></td><td><span class="dt p"></span><small>quits "too hard", no own guarantee</small></td><td><span class="dt"></span></td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2604.18419">Knowing When to Quit</a> (2026)</td><td><span class="dt"></span><small>theory assumes a perfect probe</small></td><td><span class="dt"></span></td><td><span class="dt"></span></td><td><span class="dt p"></span><small>abstains, no certificate</small></td><td><span class="dt"></span></td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2412.20993">Dynasor / Certaindex</a> (2025)</td><td><span class="dt"></span></td><td><span class="dt"></span><small>adapts while running</small></td><td><span class="dt"></span></td><td><span class="dt p"></span><small>ends hopeless queries</small></td><td><span class="dt y"></span><small>SGLang, throughput</small></td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2609.27981">Risk-controlled KV eviction</a> (Sep 2026)</td><td><span class="dt p"></span><small>same test, for memory</small></td><td><span class="dt"></span></td><td><span class="dt"></span></td><td><span class="dt"></span></td><td><span class="dt"></span></td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2605.26849">UAB</a> (2026)</td><td><span class="dt"></span></td><td><span class="dt"></span><small>splits after 2 samples</small></td><td><span class="dt"></span></td><td><span class="dt"></span></td><td><span class="dt"></span></td></tr>
+        <tr class="newp"><td><a href="https://arxiv.org/abs/2611.31065">Tail-CRC</a> (v3, 30 Nov 2026)<small>not read yet</small></td><td><span class="dt q"></span></td><td><span class="dt q"></span></td><td><span class="dt q"></span></td><td><span class="dt q"></span><small>title says certified abstention</small></td><td><span class="dt q"></span></td></tr>
+        <tr class="newp"><td><a href="https://arxiv.org/abs/2605.11625">Nice Fold or Hero Call</a> (2026)<small>not read yet</small></td><td><span class="dt q"></span></td><td><span class="dt q"></span><small>model states a budget first</small></td><td><span class="dt q"></span></td><td><span class="dt q"></span><small>can "fold"</small></td><td><span class="dt q"></span></td></tr>
+        <tr class="us"><td><b>ThinkBound (ours)</b></td><td><span class="dt y"></span></td><td><span class="dt y"></span></td><td><span class="dt y"></span></td><td><span class="dt y"></span></td><td><span class="dt y"></span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="rleg"><span><span class="dt y"></span>does it</span><span><span class="dt p"></span>partly</span><span><span class="dt"></span>no</span><span><span class="dt q"></span>found in the scan, not read yet</span></div>
+    <span class="lbl">Novelty and lessons · what to say, what to remember</span>
+    <div class="rtwo">
+      <div class="rex us"><p><b>Our novelty in one paragraph (draft).</b> For each request, ThinkBound picks a start cap from the prompt before any thinking, accepts or continues at each cap, and abstains when no cap is good enough. One Learn-then-Test certificate keeps the excess error against the full-budget run ≤ ε with probability ≥ 1 − δ, with abstention counted as a loss. We then re-check that guarantee, together with throughput, p99 and goodput, on traffic served by vLLM. Certified stopping with KV continuation (Learning to Stop) and abstention without a certificate (Knowing When to Quit, Conformal Thinking's lower threshold) are prior work we build on.</p></div>
+      <div class="rex warn"><ul>
+        <li>Say "certified start cap + certified abstention + serving check". Never claim certified stopping or KV continuation as ours.</li>
+        <li>Our real competitor for G4 is Learning to Stop's best policy: it saves 25–50% on math.</li>
+        <li>Hidden-state probes work mid-generation (Knowing When to Quit) but were weak as a stop rule (Learning to Stop, AUC 0.69–0.73). Check our prefill probe early (task 3.1).</li>
+        <li>Exact binomial, not Hoeffding: the loose bound erases most of the savings.</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <span class="lbl">R.1.1 · Learning to Stop (v3) <span class="tg ok">done 7 Dec</span></span>
+    <p class="rmeta">Dong, Qin, Shah · <a href="https://arxiv.org/abs/2606.30852v3">arXiv 2606.30852</a> · preprint, v3 18 Nov 2026 · long version: <a href="https://claude.ai/artifact/82zacQGjrDZuAa7y9B5ccr">Learning to Stop, explained</a></p>
+    <p>They peek at the answer at up to 14 checkpoints and stop when a small classifier says "safe". Their loss, test and read-outs match ours exactly: a question is lost when the full run was right and the shortcut was not; Learn-then-Test with an exact binomial; probe tokens counted; probes branch off the KV cache.</p>
+    <div class="rtwo">
+      <div class="rex"><p><b>Example.</b> "What is 17 × 24?" At 128 tokens the probe says 398 (score 0.12). From 256 tokens it keeps saying 408, and the score climbs to 0.93 at 1,024 tokens, above τ = 0.9, so it returns 408. Cost: 1,024 thinking tokens plus 6 probes of about 6 tokens each, about 1,060, against perhaps 3,000 for the full run.</p></div>
+      <div class="rex warn"><p><b>What stays ours:</b> they use one budget for everyone (no start cap from the prompt), they "do not study the option to give up", and their vLLM run "does not test the risk bound". They save 25–50% on math with Qwen3, and in their shift test 18 of 44 task pairs broke the target.</p></div>
+    </div>
+
+    <span class="lbl">R.1.2 · Conformal Thinking: what it stops and what it guarantees <span class="tg ok">done 7 Dec</span></span>
+    <p class="rmeta">Wang, Suresh, Zhang, More, Jurayj, Van Durme, Farajtabar, Khashabi, Nalisnick (JHU, Apple) · <a href="https://arxiv.org/abs/2602.03814">arXiv 2602.03814</a> v2 May 2026 · ICML 2026 (authors' note) · <a href="https://github.com/xidulu/reasoning_risk_control/">code</a></p>
+    <div class="rtwo">
+      <div><p><b>The idea.</b> Watch a confidence score after every paragraph of thinking, with two lines. When confidence rises above the <b>upper line λ+</b>, stop and answer. The <b>lower line λ−</b> is a floor that rises as tokens are used: if confidence stays under it, the problem looks too hard, so stop and give up. Signals tried: answer confidence, entropy after <span class="rf">&lt;/think&gt;</span> (EAT), and a small hidden-state probe.</p></div>
+      <div class="rex"><p><b>Example.</b> Budget 8,000 tokens. On an easy question confidence goes 0.3, 0.6, 0.92: it crosses λ+ = 0.9 and answers. On a very hard one it sits near 0.1; by 4,000 tokens the floor is at 0.2, so it quits and saves 4,000 tokens. That question counts as wrong.</p></div>
+    </div>
+    <ul>
+      <li><b>Loss against the right answer, not the full run.</b> They control "gave an answer and it was wrong"; we control "lost an answer the full run would have got".</li>
+      <li><b>Looser test.</b> A Hoeffding-style margin, not an exact binomial. The two lines are calibrated one after the other, "with some loss of theoretical rigor", and the risk is assumed monotone.</li>
+      <li><b>Giving up has no guarantee of its own.</b> Lower-line exits are scored as wrong, but nothing bounds how many solvable questions are given up.</li>
+      <li>No start cap, no KV continuation, and vLLM is only used to generate: no serving numbers. Read-out cost is not stated. Calibration on just 50 questions, over 40 splits.</li>
+    </ul>
+    <div class="rex warn"><p><b>For us:</b> it is the closest work on "stop when unsolvable", so our claim must say abstention <i>inside a certificate against the full run</i>. It is our baseline in task 4.3, and its code is public.</p></div>
+
+    <span class="lbl">R.1.3 · Knowing When to Quit: is its abstention certified? <span class="tg ok">done 7 Dec</span></span>
+    <p class="rmeta">Davidov (Oxford), Cohen, Kalinsky, Fairstein, Kushilevitz, Yazdi (Amazon), Rebeschini (Oxford) · <a href="https://arxiv.org/abs/2604.18419">arXiv 2604.18419</a> v6 Jul 2026 · venue not confirmed on the page (our notes said ICML 2026) · <a href="https://github.com/HenDav/mid-gen-abs">code</a></p>
+    <div class="rtwo">
+      <div><p><b>The idea.</b> Give the model a "quit" button. After every token, a small probe on the hidden state guesses the chance that the answer ends correct. If that drops below the value of the fallback r⊥ (asking a human, or a bigger model), it quits. It only gives up: the output is either the full answer or "I quit", never an early answer.</p></div>
+      <div class="rex"><p><b>Example.</b> The fallback is worth 0.3. After 300 tokens on an olympiad problem the probe says 0.12, which is below 0.3, so it quits and hands the problem on. On an easy problem the probe stays near 0.9, and it finishes normally.</p></div>
+    </div>
+    <ul>
+      <li><b>No finite-sample certificate.</b> The theorems "assume access to an oracle value function", meaning a perfect probe. With a real probe there is no bound.</li>
+      <li>The threshold is a quantile on a small held-out set, chosen to hit a set abstention rate: tuning, not a risk certificate.</li>
+      <li>OlympiadBench, Qwen2.5-Math-7B, 90% abstention: accuracy on the kept answers is 0.91, against 0.75 for the best fixed-position baseline.</li>
+    </ul>
+    <div class="rex warn"><p><b>For us:</b> our claim becomes "abstention <i>inside</i> a certified guarantee". It is also good news: a hidden-state probe can predict success mid-generation, which supports our probe. Their own limit applies to us too: it fails "when hidden states do not encode sufficient information about eventual correctness".</p></div>
+
+    <span class="lbl">R.1.4 · Update the gap table and the novelty paragraph <span class="tg warn">draft</span></span>
+    <p>Both are in the first panel of this tab. Changes from the Paper tab's current table:</p>
+    <ul>
+      <li>Conformal Thinking: guarantee <b>partial</b> (against the right answer, not the full run); KV continuation <b>no</b>; abstention <b>partial, no guarantee</b>.</li>
+      <li>Knowing When to Quit: guarantee <b>no</b> (oracle assumption); start cap, KV and serving <b>no</b>; abstains <b>yes, without a certificate</b>.</li>
+      <li>Dynasor: now titled "Efficiently Scaling LLM Reasoning with Certaindex"; KV continuation <b>no</b>.</li>
+    </ul>
+    <div class="rex open"><p><b>Still to do:</b> read Tail-CRC and Nice Fold or Hero Call (R.5.1), finish the grid, then copy it into the Paper, Problem and Why-now tabs.</p></div>
+  </div>
+
+  <div class="panel">
+    <span class="lbl">R.2.1 · Learn-then-Test (LTT) <span class="tg ok">done 7 Dec</span></span>
+    <p class="rmeta">Angelopoulos, Bates, Candès, Jordan, Lei · <a href="https://arxiv.org/abs/2110.01052">arXiv 2110.01052</a> · Annals of Applied Statistics 2025</p>
+    <p><b>The trick:</b> turn "pick a safe setting" into yes/no tests. For each setting (for us, each (τ, λ) pair), start by assuming the worst: <i>"this setting is too risky, its risk is above ε"</i>. Only call it safe if the calibration data makes that very unlikely.</p>
+    <div class="rtwo">
+      <ol>
+        <li><b>Count losses.</b> Run the setting on n calibration questions; k are lost.</li>
+        <li><b>p-value.</b> If the risk really were ε, how likely is a count as low as k? That is <span class="rf">P[Bin(n, ε) ≤ k]</span>. Small means "too lucky to be risky".</li>
+        <li><b>Fixed sequence.</b> Line settings up from safest to boldest, decided <i>without</i> the calibration data. Test in order, certify while p ≤ δ, and stop at the first failure.</li>
+        <li><b>Promise</b> (Theorem 1): with probability ≥ 1 − δ, <i>every</i> certified setting has risk ≤ ε, so you can pick the cheapest.</li>
+      </ol>
+      <div class="rex"><p><b>Example.</b> n = 500, ε = 5%, δ = 5%. Setting A, the safest, has 4 losses: p ≈ 0.000, certified. B has 16 losses: p = 0.034, certified. C has 17 losses: p = 0.056, fails, so testing stops. Pick B. A setting D after C is never tested, even if it would pass.</p></div>
+    </div>
+    <p class="note">Why the order must not use the calibration data: if you peek, you can line up the settings that got lucky on this exact draw, and the δ promise breaks. We order the grid on the train split.</p>
+
+    <span class="lbl">R.2.2 · Conformal Risk Control (CRC), and how it differs <span class="tg ok">done 7 Dec</span></span>
+    <p class="rmeta">Angelopoulos, Bates, Fisch, Lei, Schuster · <a href="https://arxiv.org/abs/2208.02814">arXiv 2208.02814</a> · ICLR 2024</p>
+    <p><b>The rule:</b> pick the smallest λ with <span class="rf">(n/(n+1))·R̂(λ) + B/(n+1) ≤ α</span>, where R̂ is the average calibration loss and B the largest possible loss. <b>The promise</b> (Theorem 1): the expected loss on the next question is ≤ α.</p>
+    <div class="tblwrap"><table class="ptbl">
+      <thead><tr><th></th><th>LTT (ours)</th><th>CRC</th></tr></thead>
+      <tbody>
+        <tr><td>Promise</td><td>risk ≤ ε in at least 95% of calibration draws</td><td>risk ≤ α <i>on average</i> over draws</td></tr>
+        <tr><td>Losses allowed, n = 500 at 5%</td><td>16</td><td>24</td></tr>
+        <tr><td>Settings</td><td>any grid, even 2-D like (τ, λ)</td><td>one knob; loss must fall as it grows</td></tr>
+        <tr><td>An unlucky draw</td><td>covered by δ</td><td>can give risk above α</td></tr>
+      </tbody>
+    </table></div>
+    <div class="rex"><p><b>Example of "on average".</b> CRC is like a scale that is right on average: some days it reads 2 kg high, some days low. LTT is a scale certified to be within 5% on 95 days out of 100. A server that must keep its promise for the calibration it actually ran needs LTT. Our loss is also not monotone in (τ, λ) together, which CRC requires. So we use LTT; CRC is the 24-loss comparison, not our method.</p></div>
+
+    <span class="lbl">R.2.3 · Proof sketch: the joint (τ, λ) policy keeps excess error ≤ ε with probability ≥ 1 − δ <span class="tg ok">done 7 Dec</span></span>
+    <ol>
+      <li><b>Setup.</b> Grid G of (τ, λ) pairs. The probe is trained and the grid is ordered on the train split only, so both are fixed before we look at calibration. Calibration and future questions are drawn from the same mix, independently (i.i.d.).</li>
+      <li><b>Loss.</b> <span class="rf">L_i(g) = 1</span> if the 16K run was right and policy g did not give a right answer. Policy g starts at the cap chosen by τ, accepts at the first cap whose score is ≥ λ, and abstains after 16K; abstaining counts as not right. Risk <span class="rf">R(g) = E[L(g)]</span>. Each question has one trajectory, the same one for every g, as in deployment.</li>
+      <li><b>One test per pair.</b> The claim to reject is H_g: R(g) > ε. With k_g losses out of n, <span class="rf">p_g = P[Bin(n, ε) ≤ k_g]</span>. The losses are independent 0/1 draws, so k_g ~ Bin(n, R(g)). If R(g) > ε, k_g tends to be larger than a Bin(n, ε) count, so P(p_g ≤ u) ≤ u: the p-value is valid.</li>
+      <li><b>Fixed sequence.</b> Test g_1, g_2, … in the train-split order, certify while p ≤ δ, and stop at the first failure. Ĝ is the certified set.</li>
+      <li><b>Only one way to go wrong.</b> Let g* be the first truly risky pair in the order; the order is fixed, so g* is too. A risky pair can only be certified if every pair before it was certified, which includes g*. So "a risky pair in Ĝ" implies "g* certified", which has probability P(p_{g*} ≤ δ) ≤ δ.</li>
+      <li><b>Conclusion.</b> With probability ≥ 1 − δ, every pair in Ĝ has R(g) ≤ ε. Choosing the cheapest pair in Ĝ by calibration tokens keeps the promise. If Ĝ is empty, run the full 16K budget, which has zero excess error by definition.</li>
+    </ol>
+    <div class="rex warn"><p><b>Where it can break</b> (for the paper's limitations): test questions differ from calibration (Learning to Stop saw 18 of 44 task pairs fail); deployment does something calibration did not, such as different read-out branches or seed; the probe or grid order touched calibration data; or ε, δ or the grid change after test results are seen.</p></div>
+  </div>
+
+  <div class="panel">
+    <span class="lbl">R.3.1 · Dynasor / Certaindex <span class="tg ok">done 7 Dec</span></span>
+    <p class="rmeta">Fu, Chen, Zhu, … Stoica, Zhang · <a href="https://arxiv.org/abs/2412.20993">arXiv 2412.20993</a> v2 May 2025, now titled "Efficiently Scaling LLM Reasoning with Certaindex" · NeurIPS 2025 per citing papers</p>
+    <p>Dynasor is a scheduler inside SGLang, about 500 lines. It measures how sure a reasoning program is ("certaindex": agreement of answers across samples, or "probe-in-the-middle" for one chain) and stops spending on queries that are already sure or look hopeless. It reports up to 50% compute saved and up to 3.3× more queries, or a 4.7× tighter latency target. There is no risk certificate (thresholds are tuned by hand) and no start cap per request. <b>For us:</b> the best example of measuring savings <i>under serving load</i>, which is our P5. It has no guarantee, which is our edge.</p>
+
+    <span class="lbl">R.3.2 · UAB: uncertainty-aware budget allocation <span class="tg ok">done 7 Dec</span></span>
+    <p class="rmeta">Nguyen, Gupta, Le (Deakin) · <a href="https://arxiv.org/abs/2605.26849">arXiv 2605.26849</a> v2 Oct 2026 · preprint</p>
+    <p>For majority voting with a fixed total number of samples, UAB first draws 2 samples per question. Questions where the 2 disagree get more of the remaining samples. It gains about 2.3 accuracy points over equal sharing (45.0 → 47.0 on Qwen2.5-1.5B). It has no guarantee, no abstention and no serving metrics. <b>For us:</b> it spends <i>more samples</i> on hard questions, while we choose <i>how long one chain thinks</i>. It decides after seeing 2 samples; we decide from the prompt alone.</p>
+
+    <span class="lbl">R.3.3 · Risk-controlled KV-cache eviction <span class="tg ok">done 7 Dec</span></span>
+    <p class="rmeta">Kang, Yun, Kim, Seo (Korea University) · <a href="https://arxiv.org/abs/2609.27981">arXiv 2609.27981</a> Sep 2026 · preprint</p>
+    <p>Same statistics as ours, used for memory. They test how much of the KV cache to keep (80% down to 20%) with Learn-then-Test fixed-sequence testing. Risk is the share of requests whose quality drops by more than 0.10, with ε = δ = 5%. If nothing passes, they keep the full cache. On LongBench with Llama-3.1-8B they certify keeping 75% (test risk 2.5%); on RULER-32K nothing passes, so the full cache is kept. No serving latency is measured. <b>For us:</b> it shows LTT moving into serving systems (Why now) and confirms the fallback design. Their warning applies to us: "policies with empirical degradation rates below the 5% target can still fail" certification.</p>
+
+    <span class="lbl">R.3.4 · Recent efficient-reasoning surveys <span class="tg ok">done 7 Dec</span></span>
+    <p class="rmeta"><a href="https://arxiv.org/abs/2503.16419">Stop Overthinking</a> (Sui et al., TMLR 2025, v4 Aug 2025) · <a href="https://arxiv.org/abs/2507.02076">Reasoning on a Budget</a> (Alomrani et al., Jul 2025)</p>
+    <p><b>Stop Overthinking</b> sorts methods three ways: change the model (RL with length rewards, fine-tuning on shorter chains), change the output at run time (early exit on confidence, consistency or a reward), or change the prompt (ask for brevity, route by difficulty). ThinkBound sits in "dynamic reasoning at inference". <b>Reasoning on a Budget</b> splits methods into L1, working under a fixed budget, and L2, adapting to difficulty or confidence. ThinkBound is L2. It found only one guarantee in the area (hypothesis tests for stopping self-consistency) and no certified abstention. <b>For us:</b> certified, per-request budgets are rare, which is good framing for the introduction.</p>
+  </div>
+
+  <div class="panel">
+    <span class="lbl">R.5.1 · December scan, 7 Dec 2026 <span class="tg warn">done, 2 to read</span></span>
+    <p>Searched arXiv for certified reasoning budgets, risk-controlled early exit, budget prediction from the prompt, abstention with guarantees, and conformal methods in LLM serving.</p>
+    <div class="rtwo">
+      <div class="rex warn"><p><b>Must read: <a href="https://arxiv.org/abs/2611.31065">Tail-CRC</a></b> (arXiv 2611.31065, v3 30 Nov 2026), "Decoupling Solving from Abstention: Single-Rollout Conformal Risk Control for Hard-Budget LLM Reasoning". From the search result: under a hard token budget, it uses Learn-then-Test to certify the error among the answers it submits, and abstains otherwise. This is the closest threat to "abstention inside a certificate". To check: is the loss against the full run, does it pick a start cap per request, does it test serving?</p></div>
+      <div class="rex warn"><p><b>Must read: <a href="https://arxiv.org/abs/2605.11625">Nice Fold or Hero Call</a></b> (arXiv 2605.11625, 2026). From the search result: the model itself declares a token budget before reasoning, or "folds" with a zero budget, and cuts reasoning tokens by about 55% across seven benchmarks. No guarantee was visible. To check: is the budget chosen before thinking (close to our start cap), and is there any certificate?</p></div>
+    </div>
+    <p><b>Also found, lower risk:</b></p>
+    <ul>
+      <li><a href="https://arxiv.org/abs/2509.07820">Certainty-Guided Reasoning</a> (2025): probes certainty during thinking, then stops early or abstains at a threshold. No certificate.</li>
+      <li>Thought Calibration (Wu et al., EMNLP 2025, <a href="https://doi.org/10.18653/v1/2025.emnlp-main.722">doi</a>): an earlier use of Learn-then-Test to calibrate probe-based stopping. Cite it as prior LTT-for-stopping.</li>
+      <li><a href="https://www.researchsquare.com/article/rs-11982054/v1">Calibrated Admission for LLM gateways</a> (Research Square, Dec 2026): online conformal control of which requests to admit over vLLM. Serving-level conformal, but not about reasoning budgets.</li>
+    </ul>
+    <p class="note">Both arXiv pages failed to open on 7 Dec because of a temporary error in our fetch tool, not on arXiv's side. Read them next.</p>
+
+    <span class="lbl">R.5.2 · January scan <span class="tg">January 2027</span></span>
+    <p>Same searches, plus anything citing Learning to Stop, Conformal Thinking or Tail-CRC.</p>
+
+    <span class="lbl">R.5.3 · Final scan before related work <span class="tg">before writing (P7)</span></span>
+    <p>Re-scan right before writing the related-work section, then update the gap grid one last time.</p>
   </div>
 </section>
 
@@ -1744,7 +1948,7 @@ const botPkt=mountBot($('pkt-bot'));
 const runA=mountBot($('runner-a').querySelector('svg')),runB=mountBot($('runner-b').querySelector('svg'));
 
 /* ================= TABS ================= */
-const TABS=['paper','problem','why','timeline','toolkit','story','playground','race','offline','video','fixed','inside','live','figure'];
+const TABS=['paper','problem','why','reading','timeline','toolkit','story','playground','race','offline','video','fixed','inside','live','figure'];
 let curTab='paper';
 function showTab(t,push){
   if(!TABS.includes(t))t='paper';
@@ -1803,7 +2007,7 @@ const SRC_LBL={};
 document.querySelectorAll('[id^="src-"]').forEach(el=>{const p=el.previousElementSibling;if(p&&p.classList.contains('lbl'))SRC_LBL[el.id]=p.textContent});
 
 /* ---- fold-open sections: every label in a long tab becomes a header that opens and closes its block ---- */
-const FOLD_VIEWS=['paper','problem','why','toolkit'];
+const FOLD_VIEWS=['paper','problem','why','reading','toolkit'];
 let foldN=0;
 function foldSummary(inner){
   const n=(sel,word)=>{const k=inner.querySelectorAll(sel).length;return k?k+' '+word+(k>1?'s':''):''};
@@ -1980,7 +2184,7 @@ const PH=[
  {id:'P0',name:'Setup',ico:'🧰',w:0,len:1,c:'var(--accent)',where:'Laptop + Kaggle account',goal:'A versioned project, a working laptop environment, the dataset, and a free GPU ready.',
   subs:[['0.1','Git repo and first commit','done','Local commit c04cde7'],['0.2','Private GitHub repo and push','done','Private repo mail6heatler/ThinkBound, main at 33740d8'],['0.3','Laptop environment: core packages, tests pass','done','.venv rebuilt on Python 3.15.2 (29 Nov), 13/13 tests pass'],['0.4','Build the dataset on the CPU','done','Run data-002: 11,995 questions; train 4,598; 20 splits of calib 3,448 / test 3,449; MATH-500 test-only'],['0.5','Kaggle: phone verified, GPU notebook, code uploaded','done','Smoke test smoke-001: R1-Distill-1.5B in fp16 on a T4, forced read-out works (conf 0.88); vLLM 0.34.0 pinned']]},
  {id:'R',name:'Reading & related work',ico:'📚',w:0,len:3,c:'var(--violet)',where:'Laptop',goal:'Know the closest work exactly, so the novelty claim is safe.',
-  subs:[['R.1','Learning to Stop (v3 PDF), Conformal Thinking and Knowing When to Quit in full','todo','Verified gap table'],['R.2','Learn-then-Test and Conformal Risk Control','todo','Proof sketch for the guarantee'],['R.3','Skim Dynasor, UAB, KV eviction, surveys','todo','One paragraph each'],['R.4','Settle the title and the one-paragraph novelty','done','Title chosen: ThinkBound (21 Nov); novelty drafted in the Paper tab'],['R.5','Re-scan arXiv every month','todo','New close work logged']]},
+  subs:[['R.1','Learning to Stop (v3), Conformal Thinking and Knowing When to Quit in full','now','All three read 7 Dec (📚 Reading tab); gap table is a draft until Tail-CRC and Nice Fold or Hero Call are read'],['R.2','Learn-then-Test and Conformal Risk Control','done','Read 7 Dec; proof sketch for the joint (τ, λ) guarantee in the 📚 Reading tab'],['R.3','Skim Dynasor, UAB, KV eviction, surveys','done','One paragraph each, 7 Dec (📚 Reading tab)'],['R.4','Settle the title and the one-paragraph novelty','done','Title chosen: ThinkBound (21 Nov); novelty drafted in the Paper tab'],['R.5','Re-scan arXiv every month','now','December scan done 7 Dec: 2 close papers to read; January and final scans to come']]},
  {id:'P1',name:'Pilot',ico:'🧪',w:1,len:1,c:'var(--gold)',where:'Kaggle T4',goal:'Prove the collector works before spending real GPU hours.',gate:'G1',
   subs:[['1.1','Collect 200 questions with R1-Distill-1.5B, read-outs at 1K–16K','todo','Trajectories for 200 questions'],['1.2','Hand-check 50 random read-outs against the grader','todo','Parser error rate known and fixed'],['1.3','Check fp16 stability on the T4','todo','No NaNs or garbage outputs'],['1.4','Measure throughput; plan GPU hours and pool sizes','todo','Tokens/s and hours per 1K questions'],['1.5','Stop a session mid-run and resume','todo','No duplicates, no gaps']]},
  {id:'P2',name:'Collection',ico:'🏭',w:2,len:3,c:'var(--ok)',where:'Kaggle T4 × 2',goal:'All trajectories collected once; every later experiment reuses them.',gate:'G2',

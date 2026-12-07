@@ -26,9 +26,9 @@ Models: R1-Distill-Qwen-1.5B on ~4K questions (main) and Qwen3-4B thinking on ~2
 - **Stage:** Pilot, phase P1 (Setup P0 finished 29 Nov)
 - **Focus:** The model runs on Kaggle: smoke test `smoke-001` (R1-Distill-1.5B, fp16, one T4) answered correctly and the forced read-out works (conf 0.88). All GPU work goes through one Kaggle notebook, **ThinkBound** (`notebooks/ThinkBound.ipynb`): set `RUN_TASKS`, Run All. vLLM 0.34.0 / torch 2.14.0 / transformers 5.20.2 pinned; the pipeline is fixed for the vLLM warm-up bug (#49920) and transformers 5.
 - **Next up:**
-  1. Pilot task 1.1: collect 200 train-split questions with read-outs at 1K–16K (new section in the ThinkBound notebook)
-  2. Decide what the caps count after `</think>` (the smoke test used all 2,048 tokens on an easy question), with pilot data (tasks 1.1–1.2)
-  3. Read Learning to Stop (v3 PDF), Conformal Thinking and Knowing When to Quit in full (task R.1)
+  1. Read Learning to Stop (v3 PDF), Conformal Thinking and Knowing When to Quit in full (task R.1; phase R comes right after P0 on the task board)
+  2. Pilot task 1.1: collect 200 train-split questions with read-outs at 1K–16K (new section in the ThinkBound notebook)
+  3. Decide what the caps count after `</think>` (the smoke test used all 2,048 tokens on an easy question), with pilot data (tasks 1.1–1.2)
 - **Blockers:** Free GPU quota limits collection speed, so collection must resume across Kaggle sessions. `vllm serve` (P5) needs its own launcher for bug #49920.
 
 ## Novelty in one line (after the 21 Nov finding)

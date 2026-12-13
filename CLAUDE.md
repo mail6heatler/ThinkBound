@@ -27,8 +27,11 @@ Read-only checks (listing files, reading code, `git status`) are fine without as
 
 Gone, confirmed 29 Nov and again 13 Dec 2026 — don't look for them or recreate them: the lab journal (`9XUoPmAX…`), the publication checklist (`775tnmLv…`) and the start options (`5vNuuZ7b…`). Progress now lives on the **task board** and in `PROGRESS.md`. The old Claude Doc problem statement (https://claude.ai/artifact/EDHWFKFNrTLbjmEcTfgcKf) is superseded by the explainer's Problem tab; don't maintain it.
 
-Novelty position (21 Nov 2026): certified stopping + KV continuation are prior work (Learning to Stop, arXiv 2606.30852 v3).
-ThinkBound claims the certified start cap + abstention and the serving-level check of the guarantee. Re-scan arXiv before writing.
+Novelty position (13 Dec 2026, as the explainer's Paper tab states it): one promise — lose at most ε more answers than the full run —
+covers where to start, when to stop and when to abstain per question, and is re-checked inside a real server. Certified stopping and KV
+continuation are prior work (Learning to Stop, arXiv 2606.30852 v3) and are built on, never claimed. Knowing When to Quit (arXiv 2604.18419,
+read 7 Dec) has no finite-sample certificate. The claim is gated on reading Tail-CRC (2611.31065) and Nice Fold / Hero Call (2605.11625),
+and on the key test: joint (τ, λ) under the best certified stop-only policy at the same ε. Re-scan arXiv before writing.
 
 - After any step, finding, decision or problem, propose a log entry; once approved, run the `log-progress` skill (task board card + `PROGRESS.md` + `notes/experiment-log.md` + the explainer's Timeline together).
 - Before logging any experimental result, run the `trust-check` skill.

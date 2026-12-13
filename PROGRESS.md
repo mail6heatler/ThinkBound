@@ -33,9 +33,13 @@ Models: R1-Distill-Qwen-1.5B on ~4K questions (main) and Qwen3-4B thinking on ~2
   3. Finish R.1.4: read Tail-CRC (arXiv 2611.31065) and Nice Fold / Hero Call (arXiv 2605.11625), then finalise the gap table and the one-paragraph novelty
 - **Blockers:** Free GPU quota limits collection speed, so collection must resume across Kaggle sessions. `vllm serve` (P5) needs its own launcher for bug #49920. The two December-scan papers could not be fetched on 7 Dec.
 
-## Novelty in one line (after the 21 Nov finding)
+## Novelty in one line (as the explainer states it, 13 Dec)
 
-Certified stopping and KV continuation are prior work (Learning to Stop, arXiv 2606.30852 v3). ThinkBound's claim is a certified **start cap** + **abstention** in one policy, and a **serving-level check** of the guarantee (throughput, p99, goodput, realised risk on served traffic). Key test: joint (τ, λ) beats the best certified stop-only policy at the same ε. Knowing When to Quit (ICML 2026, arXiv 2604.18419) abstains with a learned threshold; whether it carries a finite-sample guarantee is still to verify, so our abstention claim is "abstention inside a certified guarantee". Never claim certified stopping or KV continuation as ours.
+ThinkBound is the first method where **one statistical promise** ("lose at most ε more answers than the full run") covers **where to start, when to stop and when to say "I don't know"** for each question, and where that promise is **checked inside a real serving system** (throughput, p50/p99, goodput, realised risk on served traffic).
+
+**Built on, not claimed:** the guarantee against the full run via Learn-then-Test, certified early stopping, and KV continuation (Learning to Stop, arXiv 2606.30852 v3). Never claim certified stopping or KV continuation as ours.
+
+**Before the claim can stand:** (1) the two December finds — Tail-CRC (arXiv 2611.31065) and Nice Fold / Hero Call (arXiv 2605.11625) — must not already do the start cap or the counted abstention under a promise; (2) the key test must pass: joint (τ, λ) uses fewer tokens than the best certified stop-only policy at the same ε. Knowing When to Quit (ICML 2026, arXiv 2604.18419) was read on 7 Dec and carries **no finite-sample certificate**, so abstention inside a certificate stays ours to claim.
 
 ## Checklist progress
 
@@ -48,7 +52,7 @@ Kept here, because the lab journal page is gone.
 
 | Date | Type | Entry |
 | --- | --- | --- |
-| 2026-12-13 | Progress | Pages reorganised: the explainer is now **Blackbox**, a Phase R reading guide page and a website page were added, and a pinned artifacts index links all four |
+| 2026-12-13 | Progress | Pages reorganised: the explainer is now **Blackbox**, a Phase R reading guide page and a website page were added, and a pinned artifacts index links all four. Its novelty claim was rewritten as one promise covering start, stop and abstain, gated on the two December papers |
 | 2026-12-07 | Progress | Phase R reading: R.1's three core papers, R.2 (LTT, CRC, proof sketch) and R.3 (one paragraph each) done; written up in the explainer's 📚 Reading tab and the reading guide; explainer gained Reading and All pages tabs |
 | 2026-12-07 | Finding | December arXiv scan found two close papers — Tail-CRC (2611.31065) and Nice Fold / Hero Call (2605.11625) — neither readable yet (fetch failed), so the gap table stays a draft |
 | 2026-11-29 | Progress | Setup (P0) finished. Task 0.5 done: Kaggle 2 × T4, private repo cloned with a read-only token, vLLM 0.34.0 stack pinned, dataset on Kaggle identical to data-002; smoke test smoke-001: boxed 12 correct, forced read-out at 256 tokens correct (conf 0.881), 914 tok/s for 32 requests |

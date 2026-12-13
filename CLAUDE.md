@@ -30,10 +30,10 @@ Gone, confirmed 29 Nov and again 13 Dec 2026 — don't look for them or recreate
 Novelty position (21 Nov 2026): certified stopping + KV continuation are prior work (Learning to Stop, arXiv 2606.30852 v3).
 ThinkBound claims the certified start cap + abstention and the serving-level check of the guarantee. Re-scan arXiv before writing.
 
-- After any step, finding, decision or problem, propose a log entry; once approved, update the task board (tick the steps, set `col` and `doneAt`, write the `notes`), `PROGRESS.md` and, if a run happened, `notes/experiment-log.md`. The `log-progress` skill still writes to the removed journal and checklist, so fix the skill before relying on it.
+- After any step, finding, decision or problem, propose a log entry; once approved, run the `log-progress` skill (task board card + `PROGRESS.md` + `notes/experiment-log.md` + the explainer's Timeline together).
 - Before logging any experimental result, run the `trust-check` skill.
 - Only the explainer has a local source (`ThinkBound.html`, plus `video.html`, `fixed.html`, `inside.html`, `live.html`). The task board, reading guide, website and index live only on claude.ai: read them with the Artifact tools by slug and republish with `url` set, never as a new artifact. Task state is in the board's `tasks` collection — read it with `db_list`/`db_query`, write it with `db_write`.
-- Board phases: P0 Setup, P1 Pilot, P2 Full collection, P3 Probe + calibration, P4 Baselines, P5 Serving benchmark, P6 Shift test, P7 Writing, P8 Submission + release, and R Reading (R runs right after P0).
+- Board phases: P0 Setup, R Reading & related work (right after P0), P1 Pilot, P2 Collection, P3 Probe + calibration, P4 Baselines, P5 Serving benchmark, P6 Shift test, P7 Writing, P8 Submission + release.
 
 ## Working rules
 

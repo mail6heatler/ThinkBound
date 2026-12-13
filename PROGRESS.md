@@ -14,7 +14,7 @@ Ctrl+click a link to open it in the browser. The pinned **ThinkBound artifacts**
 | Website | The dark, scrolling landing page | https://claude.ai/artifact/73hH1heRRN2JVDHJ9ykmfD |
 | Artifacts index (pinned) | A launcher card for each of the four pages above | https://claude.ai/artifact/68d3Nx2zwYSJchXV5pJB6h |
 
-**Gone, do not hunt for them again:** the lab journal (`9XUoPmAX…`), publication checklist (`775tnmLv…`) and start options (`5vNuuZ7b…`) returned "not found" on 29 Nov and again on 13 Dec. The **task board** replaces the journal and the checklist. The explainer's All pages tab and the `log-progress` skill still link the dead three.
+**Gone, do not hunt for them again:** the lab journal (`9XUoPmAX…`), publication checklist (`775tnmLv…`) and start options (`5vNuuZ7b…`) returned "not found" on 29 Nov and again on 13 Dec. The **task board** replaces the journal and the checklist. The explainer's All pages tab still links the dead three; the `log-progress` skill was rewritten against the board on 14 Dec.
 
 Local source: `ThinkBound.html` (explainer), plus `video.html`, `fixed.html`, `inside.html`, `live.html`. The task board, reading guide, website and index live only on claude.ai.
 

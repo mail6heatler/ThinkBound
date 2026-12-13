@@ -1,6 +1,8 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
-<title>ThinkBound</title>
+<title>Blackbox</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Blackbox, the main explainer of a research project on certified per-request reasoning budgets for language models. Tabs cover the paper pitch and novelty, the problem statement, why now with references, reading notes, a timeline of phases and gates, a toolkit of free compute, and interactive method walkthroughs with a video. A one-screen tabbed app with blue accents, like a project notebook or briefing deck.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
 <style>
 /* Layout: one-screen app. Top bar (title, tabs, sound, present) + one view that fills the rest of the window. */
@@ -737,10 +739,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <article class="gl new rise" data-k="new" data-more="src-new" data-goto="why" style="--i:4">
       <span class="glk">What is new</span>
       <ul>
-        <li><b>Certified start + stop + abstain</b> in one policy: (τ, λ) certified jointly with fixed-sequence Learn-then-Test.</li>
-        <li><b>Abstention inside the bound</b>, counted as a loss.</li>
-        <li><b>Guarantee re-measured in a vLLM server</b>: throughput, p50/p99, goodput and realised risk on served requests.</li>
-        <li><b>Which signal pays for itself</b>: probe vs. confidence vs. verifier, cost included.</li>
+        <li><b>Start cap per question</b>, picked by a prefill probe before thinking, inside the promise.</li>
+        <li><b>"I don't know" inside the promise</b>: abstaining on a question the full run solves counts as a miss.</li>
+        <li><b>Promise re-checked in a vLLM server</b>: throughput, p50/p99, goodput and realised risk on served requests.</li>
+        <li>Built on, not claimed: certified stopping and KV continuation (Learning to Stop).</li>
       </ul>
     </article>
     <article class="gl key rise" data-k="key" data-more="src-success" data-goto="problem" style="--i:5">
@@ -760,9 +762,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <article class="gl chk rise" data-k="chk" data-more="src-verify src-risks" data-goto="why" style="--i:7">
       <span class="glk">Still to verify</span>
       <ul>
-        <li><b>Knowing When to Quit</b> (ICML 2026): does its abstention carry a finite-sample guarantee?</li>
-        <li><b>Learning to Stop v3</b>: method and vLLM details, partly read from a summary.</li>
-        <li><b>New 2026 papers</b> choosing a start budget per request with a guarantee: re-scan arXiv before writing.</li>
+        <li><b>Tail-CRC</b> (arXiv 2611.31065): certified abstention under a hard budget. Is its loss against the full run, and does it pick a start cap?</li>
+        <li><b>Nice Fold or Hero Call</b> (arXiv 2605.11625): the model states its budget before thinking. Is there any certificate?</li>
+        <li><b>New papers</b> choosing a start budget per request with a guarantee: re-scan arXiv before writing. Read on 7 Dec: Knowing When to Quit has no finite-sample certificate.</li>
       </ul>
     </article>
     <article class="gl how rise" data-k="how" data-more="src-scope" data-goto="timeline" style="--i:8">
@@ -778,14 +780,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <div class="panel">
     <div class="chips"><span class="badge run">about 10 weeks · an estimate, not a deadline</span><span class="badge ok">free compute only: laptop + Kaggle / Colab</span><span class="badge">then arXiv preprint + public code</span><span class="badge warn">target: ICML 2027 · fallback: workshop or TMLR</span></div>
     <p class="pitch">Reasoning models spend most of their cost thinking, and most questions need far less than the full budget. ThinkBound decides per request where to start on a ladder of token caps, when an answer is good enough, when to keep thinking from the KV cache, and when to abstain. It is calibrated so that, with probability at least 1 − δ, accuracy drops by at most ε compared with always running the full budget, and it is measured inside a vLLM server under real load.</p>
-    <span class="lbl">What is new</span>
+    <span class="lbl">Our novelty</span>
+    <p class="pitch"><b>ThinkBound is the first method where one statistical promise ("lose at most ε more answers than the full run") covers where to start, when to stop, and when to say "I don't know" for each question, and where that promise is checked inside a real serving system.</b></p>
     <ol class="plist" id="src-new">
-      <li><b>Certified start, stop and abstain in one policy.</b> A prefill probe picks each request's starting cap (τ), a read-out score decides acceptance (λ), the request continues from the KV cache or abstains. The (τ, λ) grid is certified jointly with fixed-sequence Learn-then-Test. Prior certified work only stops; none chooses where to start.</li>
-      <li><b>Abstention inside the guarantee.</b> Abstaining counts as a loss, so the bound still holds, and wrong-but-accepted answers are reported separately. Learning to Stop excludes abstention by design; Knowing When to Quit (ICML 2026) abstains with a learned threshold, and whether it carries a finite-sample guarantee is still to verify.</li>
-      <li><b>The guarantee checked where it is used.</b> A vLLM load test reports throughput, p50/p99 and goodput and re-measures the realised risk on served requests. The closest paper reports only time per token and does not test its bound online.</li>
-      <li><b>Which signal pays for itself.</b> Prefill probe vs. answer confidence vs. a small verifier, each with its own cost counted.</li>
+      <li><b>A starting budget per question, before thinking, under the promise.</b> Before the model thinks, a prefill probe reads how the model sees the question and picks the starting cap (τ): 1K for easy, 8K for hard. Prior certified work gives every question one budget and only decides when to stop. <i>Quiz: the teacher glances at each question and sets its first time limit.</i></li>
+      <li><b>"I don't know" counted inside the promise.</b> If the model is still unsure at the end (score below λ), it abstains, and giving up on a question the full run would have solved counts as a miss within the same ε. Others give up without limiting how many solvable questions they drop: Knowing When to Quit tunes its threshold with no finite-sample certificate (read 7 Dec), and Conformal Thinking's give-up line has no guarantee of its own. <i>Quiz: "I don't know" is allowed, but it can't hide mistakes.</i></li>
+      <li><b>The promise checked in a real server.</b> A vLLM load test reports throughput, p50/p99 and goodput and re-measures the realised risk on served requests. Others measure only speed (Dynasor) or report latency without testing their bound (Learning to Stop). <i>Quiz: the rules are tested on exam day in a full hall, not only on the practice quiz.</i></li>
     </ol>
-    <p class="note">Certified stopping and continuing from the KV cache are now prior work (Learning to Stop, Nov 2026) and are used here as building blocks. Abstention during reasoning also appears in Knowing When to Quit (ICML 2026, to verify). The 🎯 Problem tab has the full problem statement.</p>
+    <p class="note"><b>Built on, not claimed:</b> the guarantee against the full run with Learn-then-Test, certified early stopping, and continuing from the KV cache (Learning to Stop, Nov 2026). <b>Also reported:</b> which signal pays for itself (prefill probe vs. answer confidence vs. a small verifier, each with its own cost counted).</p>
+    <p class="note"><b>Before we can claim it:</b> (1) the two December finds, Tail-CRC (arXiv 2611.31065) and Nice Fold or Hero Call (arXiv 2605.11625), must not already do 1 or 2 under a promise; (2) the key test must pass: joint (τ, λ) uses fewer tokens than the best certified stop-only policy at the same ε. If it fails, the novelty rests on 2 and 3. The 🎯 Problem tab has the full problem statement.</p>
     <span class="lbl">Research questions</span>
     <ol class="plist">
       <li>Can accuracy loss stay ≤ ε with a finite-sample guarantee while choosing among many (τ, λ) policies?</li>
@@ -1056,7 +1059,7 @@ where      R(π) = P[ full budget right, policy not right ]</pre>
     </script>
     <span class="lbl">Novelty and lessons · what to say, what to remember</span>
     <div class="rtwo">
-      <div class="rex us"><p><b>Our novelty in one paragraph (draft).</b> For each request, ThinkBound picks a start cap from the prompt before any thinking, accepts or continues at each cap, and abstains when no cap is good enough. One Learn-then-Test certificate keeps the excess error against the full-budget run ≤ ε with probability ≥ 1 − δ, with abstention counted as a loss. We then re-check that guarantee, together with throughput, p99 and goodput, on traffic served by vLLM. Certified stopping with KV continuation (Learning to Stop) and abstention without a certificate (Knowing When to Quit, Conformal Thinking's lower threshold) are prior work we build on.</p></div>
+      <div class="rex us"><p><b>Our novelty (13 Dec; a draft until the two R.5.1 papers are read).</b> ThinkBound is the first method where one statistical promise ("lose at most ε more answers than the full run") covers where to start, when to stop and when to say "I don't know" for each question, and where that promise is checked inside a real serving system. New: the start cap, abstention inside the promise, and the serving check. Built on: certified stopping and KV continuation (Learning to Stop). The full version is on the 📄 Paper tab.</p></div>
       <div class="rex warn"><ul>
         <li>Say "certified start cap + certified abstention + serving check". Never claim certified stopping or KV continuation as ours.</li>
         <li>Our real competitor for G4 is Learning to Stop's best policy: it saves 25–50% on math.</li>
@@ -2912,3 +2915,5 @@ oRender(0,false);
 showTab(location.hash.slice(1)||'paper',false);
 })();
 </script>
+
+</body></html>

@@ -1,20 +1,22 @@
 # ThinkBound progress
 
-Claude keeps this file and the pages below up to date, after asking you first (rules in `CLAUDE.md`). Last updated: **29 Nov 2026**.
+Claude keeps this file and the pages below up to date, after asking you first (rules in `CLAUDE.md`). Last updated: **14 Dec 2026**.
 
 ## Project pages
 
-Ctrl+click a link to open it in the browser.
+Ctrl+click a link to open it in the browser. The pinned **ThinkBound artifacts** index links all four.
 
 | Page | What it's for | Link |
 | --- | --- | --- |
-| Explainer (the one main file) | Paper, 🎯 Problem, 🔥 Why now + references, 🗓️ Timeline (phases + subphases), 🧰 Toolkit, method walkthroughs, and the calibration tabs (🎥 video, 🧮 how τ, λ, ε, δ get fixed, 🔬 inside calibration, 🎛️ ε, δ, τ, λ live) | https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n |
-| Task board | Phases P0–P8 and R, tasks and steps; tick steps, copy task ids to Claude | https://claude.ai/artifact/KjQhWA6aJNwejC7HkfVDRS |
-| Lab journal | ⚠ not found in the account on 29 Nov (link returns "no such artifact") | https://claude.ai/artifact/9XUoPmAXTzh7wBFYR5oGZo |
-| Publication checklist | ⚠ not found in the account on 29 Nov | https://claude.ai/artifact/775tnmLvaWBw6WtRfU6P1H |
-| Start options | ⚠ not found in the account on 29 Nov | https://claude.ai/artifact/5vNuuZ7bDFp722WPYKKvou |
+| Blackbox (the main explainer) | Paper, 🎯 Problem, 🔥 Why now, 📚 Reading (phase R), 🗓️ Timeline, 🧰 Toolkit, All pages, method walkthroughs and the calibration tabs (🎥 video, 🧮 how τ, λ, ε, δ get fixed, 🔬 inside calibration, 🎛️ ε, δ, τ, λ live) | https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n |
+| Task board | Phases P0–P8 and R, 43 tasks and their steps; tick steps, copy task ids to Claude | https://claude.ai/artifact/KjQhWA6aJNwejC7HkfVDRS |
+| Reading guide | Phase R: the gap grid, the five claims with a toy quiz, our novelty, notes on each paper, the proof sketch, monthly arXiv scans | https://claude.ai/artifact/LwPBD9rteV6ZmPxdXQUeeF |
+| Website | The dark, scrolling landing page | https://claude.ai/artifact/73hH1heRRN2JVDHJ9ykmfD |
+| Artifacts index (pinned) | A launcher card for each of the four pages above | https://claude.ai/artifact/68d3Nx2zwYSJchXV5pJB6h |
 
-Local source: `ThinkBound.html` (explainer, incl. problem statement, timeline and toolkit). The other pages live only on claude.ai.
+**Gone, do not hunt for them again:** the lab journal (`9XUoPmAX…`), publication checklist (`775tnmLv…`) and start options (`5vNuuZ7b…`) returned "not found" on 29 Nov and again on 13 Dec. The **task board** replaces the journal and the checklist. The explainer's All pages tab and the `log-progress` skill still link the dead three.
+
+Local source: `ThinkBound.html` (explainer), plus `video.html`, `fixed.html`, `inside.html`, `live.html`. The task board, reading guide, website and index live only on claude.ai.
 
 ## Compute: free only
 
@@ -23,33 +25,34 @@ Models: R1-Distill-Qwen-1.5B on ~4K questions (main) and Qwen3-4B thinking on ~2
 
 ## Where we are now
 
-- **Stage:** Pilot, phase P1 (Setup P0 finished 29 Nov)
-- **Focus:** The model runs on Kaggle: smoke test `smoke-001` (R1-Distill-1.5B, fp16, one T4) answered correctly and the forced read-out works (conf 0.88). All GPU work goes through one Kaggle notebook, **ThinkBound** (`notebooks/ThinkBound.ipynb`): set `RUN_TASKS`, Run All. vLLM 0.34.0 / torch 2.14.0 / transformers 5.20.2 pinned; the pipeline is fixed for the vLLM warm-up bug (#49920) and transformers 5.
+- **Stage:** Pilot, phase P1. Setup (P0) finished 29 Nov; reading (phase R) runs alongside and is nearly done.
+- **Focus:** Reading, not compute. On 7 Dec R.2 (Learn-then-Test + Conformal Risk Control, with the proof sketch) and R.3 (Dynasor, UAB, KV eviction, surveys) finished, and R.1's three core papers were read; the gap table and novelty paragraph are still drafts. No GPU run since `smoke-001`. All GPU work goes through one Kaggle notebook, **ThinkBound** (`notebooks/ThinkBound.ipynb`): set `RUN_TASKS`, Run All. vLLM 0.34.0 / torch 2.14.0 / transformers 5.20.2 pinned; `thinkbound.compat` fixes the vLLM warm-up bug (#49920) and the transformers 5 chat template for `collect` and `probe`.
 - **Next up:**
-  1. Read Learning to Stop (v3 PDF), Conformal Thinking and Knowing When to Quit in full (task R.1; phase R comes right after P0 on the task board)
-  2. Pilot task 1.1: collect 200 train-split questions with read-outs at 1K–16K (new section in the ThinkBound notebook)
-  3. Decide what the caps count after `</think>` (the smoke test used all 2,048 tokens on an easy question), with pilot data (tasks 1.1–1.2)
-- **Blockers:** Free GPU quota limits collection speed, so collection must resume across Kaggle sessions. `vllm serve` (P5) needs its own launcher for bug #49920.
+  1. Pilot task 1.1: collect 200 train-split questions with read-outs at 1K–16K (new section in the ThinkBound notebook)
+  2. Task 1.2: hand-check 50 read-outs against the grader, and decide what the caps count after `</think>` (the smoke test used all 2,048 tokens on an easy question)
+  3. Finish R.1.4: read Tail-CRC (arXiv 2611.31065) and Nice Fold / Hero Call (arXiv 2605.11625), then finalise the gap table and the one-paragraph novelty
+- **Blockers:** Free GPU quota limits collection speed, so collection must resume across Kaggle sessions. `vllm serve` (P5) needs its own launcher for bug #49920. The two December-scan papers could not be fetched on 7 Dec.
 
 ## Novelty in one line (after the 21 Nov finding)
 
-Certified stopping and KV continuation are now prior work (Learning to Stop, arXiv 2606.30852 v3). ThinkBound's claim is a certified **start cap** + **abstention** in one policy, and a **serving-level check** of the guarantee (throughput, p99, goodput, realised risk on served traffic). Key test: joint (τ, λ) beats the best certified stop-only policy at the same ε. Abstention without a certificate exists in Knowing When to Quit (ICML 2026, arXiv 2604.18419; to verify), so our abstention claim is "abstention inside a certified guarantee".
+Certified stopping and KV continuation are prior work (Learning to Stop, arXiv 2606.30852 v3). ThinkBound's claim is a certified **start cap** + **abstention** in one policy, and a **serving-level check** of the guarantee (throughput, p99, goodput, realised risk on served traffic). Key test: joint (τ, λ) beats the best certified stop-only policy at the same ε. Knowing When to Quit (ICML 2026, arXiv 2604.18419) abstains with a learned threshold; whether it carries a finite-sample guarantee is still to verify, so our abstention claim is "abstention inside a certified guarantee". Never claim certified stopping or KV continuation as ours.
 
 ## Checklist progress
 
-4 of 69 core items done · 0 of 4 stretch items done (last known on 21 Nov; the checklist page could not be found on 29 Nov). Task board: 2 of 43 tasks done (0.4, 0.5).
+Task board: **4 of 43 tasks done** (0.4, 0.5, R.2, R.3); R.1 and R.5 in progress; everything P1–P8 still to do. R.4 (title and novelty paragraph) is marked done in the explainer's Timeline but has no board card.
+The old publication checklist page is gone; its last known count was 4 of 69 core items and 0 of 4 stretch items on 21 Nov.
 
-## Recent journal entries
+## Recent entries
 
-The 29 Nov rows are kept here only, because the lab journal page could not be found.
+Kept here, because the lab journal page is gone.
 
 | Date | Type | Entry |
 | --- | --- | --- |
+| 2026-12-13 | Progress | Pages reorganised: the explainer is now **Blackbox**, a Phase R reading guide page and a website page were added, and a pinned artifacts index links all four |
+| 2026-12-07 | Progress | Phase R reading: R.1's three core papers, R.2 (LTT, CRC, proof sketch) and R.3 (one paragraph each) done; written up in the explainer's 📚 Reading tab and the reading guide; explainer gained Reading and All pages tabs |
+| 2026-12-07 | Finding | December arXiv scan found two close papers — Tail-CRC (2611.31065) and Nice Fold / Hero Call (2605.11625) — neither readable yet (fetch failed), so the gap table stays a draft |
 | 2026-11-29 | Progress | Setup (P0) finished. Task 0.5 done: Kaggle 2 × T4, private repo cloned with a read-only token, vLLM 0.34.0 stack pinned, dataset on Kaggle identical to data-002; smoke test smoke-001: boxed 12 correct, forced read-out at 256 tokens correct (conf 0.881), 914 tok/s for 32 requests |
 | 2026-11-29 | Problem | GPU stack bugs fixed: vLLM 0.34.0 warm-up imports MiniMax-M3 code needing `cutlass` (#49920, stubbed); transformers 5 returns a dict from the chat template; probe loaded bf16 (T4 has none). New `thinkbound.compat`, collector test with a fake vLLM (16/16 tests) |
 | 2026-11-29 | Progress | Task 0.4 done, run data-002: 11,995 questions (MATH train 7,495 + DeepScaleR 4,000 + MATH-500 500), train 4,598, 20 splits of 3,448 / 3,449, no leakage; empty answer keys fixed (git `da8ffb7`); `.venv` rebuilt on Python 3.15.2 |
 | 2026-11-29 | Progress | Explainer: calibration pages merged as tabs that fit one screen, Present shows only the page, ε and δ explained through the bad-coin binomial |
-| 2026-11-21 | Progress | Explainer: new header and a live (simulated) demo on the Paper tab |
-| 2026-11-21 | Progress | Code on GitHub and package reinstalled as `thinkbound`: subphases 0.2 and 0.3 done (repo still public) |
 | 2026-11-21 | Finding | Abstention also appears in "Knowing When to Quit" (ICML 2026); our abstention claim needs checking |
-| 2026-11-21 | Progress | Explainer became the single main file (`ThinkBound.html`): Why now + references, Timeline (phases, subphases, gates), Toolkit |

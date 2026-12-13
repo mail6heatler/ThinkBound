@@ -19,20 +19,21 @@ Read-only checks (listing files, reading code, `git status`) are fine without as
 
 | Page | URL | Data |
 | --- | --- | --- |
-| Lab journal | https://claude.ai/artifact/9XUoPmAXTzh7wBFYR5oGZo | `meta/now` {stage, focus, next[], blockers[], updated}; `entries` {date, type, stage, title, body, nums, createdAt} |
-| Publication checklist | https://claude.ai/artifact/775tnmLvaWBw6WtRfU6P1H | `items` {sec, ord, text, why, tier core/stretch, done, doneAt, note} |
-| Start options | https://claude.ai/artifact/5vNuuZ7bDFp722WPYKKvou | static |
-| Explainer: the one main file (Paper, Problem, Why now + references, Timeline, Toolkit, method walkthroughs) | https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n | static; source `ThinkBound.html` (publish with `url` set to this link); keep Paper, Problem, Timeline and Toolkit in sync with the novelty position, the plan and the free-compute setup |
+| Blackbox: the one main explainer (Paper, Problem, Why now + references, Reading, Timeline, Toolkit, All pages, method walkthroughs) | https://claude.ai/artifact/DGwq8Xg9rEVqKvLjBNYH1n | static; source `ThinkBound.html` (publish with `url` set to this link); keep Paper, Problem, Reading, Timeline and Toolkit in sync with the novelty position, the plan and the free-compute setup |
+| Task board (replaces the journal and the checklist) | https://claude.ai/artifact/KjQhWA6aJNwejC7HkfVDRS | `tasks` {code, title, phase, col todo/doing/done, order, doneWhen, doneAt, nextStep, notes, steps[{sid, t, done}]} |
+| Reading guide (phase R: gap grid, five claims, per-paper notes, proof sketch, arXiv scans) | https://claude.ai/artifact/LwPBD9rteV6ZmPxdXQUeeF | static, no local source |
+| Website (dark landing page) | https://claude.ai/artifact/73hH1heRRN2JVDHJ9ykmfD | static, no local source |
+| Artifacts index (pinned launcher for the four pages above) | https://claude.ai/artifact/68d3Nx2zwYSJchXV5pJB6h | static, no local source |
 
-The old Claude Doc problem statement (https://claude.ai/artifact/EDHWFKFNrTLbjmEcTfgcKf) is superseded by the explainer's Problem tab; don't maintain it.
+Gone, confirmed 29 Nov and again 13 Dec 2026 — don't look for them or recreate them: the lab journal (`9XUoPmAX…`), the publication checklist (`775tnmLv…`) and the start options (`5vNuuZ7b…`). Progress now lives on the **task board** and in `PROGRESS.md`. The old Claude Doc problem statement (https://claude.ai/artifact/EDHWFKFNrTLbjmEcTfgcKf) is superseded by the explainer's Problem tab; don't maintain it.
 
 Novelty position (21 Nov 2026): certified stopping + KV continuation are prior work (Learning to Stop, arXiv 2606.30852 v3).
 ThinkBound claims the certified start cap + abstention and the serving-level check of the guarantee. Re-scan arXiv before writing.
 
-- After any step, finding, decision or problem, propose a log entry; once approved, run the `log-progress` skill (journal + now + checklist + PROGRESS.md together).
+- After any step, finding, decision or problem, propose a log entry; once approved, update the task board (tick the steps, set `col` and `doneAt`, write the `notes`), `PROGRESS.md` and, if a run happened, `notes/experiment-log.md`. The `log-progress` skill still writes to the removed journal and checklist, so fix the skill before relying on it.
 - Before logging any experimental result, run the `trust-check` skill.
-- Only the explainer has a local source (`ThinkBound.html`). To change the journal, checklist or start options, read them with the Artifact tool by URL and republish with `url` set, never as a new artifact.
-- Journal stages (index): 0 Setup, 1 Reading, 2 Pilot, 3 Full collection, 4 Probe + calibration, 5 Baselines, 6 Serving benchmark, 7 Shift test, 8 Writing, 9 Submission, 10 Release.
+- Only the explainer has a local source (`ThinkBound.html`, plus `video.html`, `fixed.html`, `inside.html`, `live.html`). The task board, reading guide, website and index live only on claude.ai: read them with the Artifact tools by slug and republish with `url` set, never as a new artifact. Task state is in the board's `tasks` collection — read it with `db_list`/`db_query`, write it with `db_write`.
+- Board phases: P0 Setup, P1 Pilot, P2 Full collection, P3 Probe + calibration, P4 Baselines, P5 Serving benchmark, P6 Shift test, P7 Writing, P8 Submission + release, and R Reading (R runs right after P0).
 
 ## Working rules
 
